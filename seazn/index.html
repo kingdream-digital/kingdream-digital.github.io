@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEAZN Production · Studio d'enregistrement · Aiglun (04)</title>
+  <meta name="description" content="SEAZN Production, agence de production et studio d'enregistrement à Aiglun (04) : enregistrement, mix, master et instrus." />
+  <meta name="theme-color" content="#05040b" />
+  <meta name="robots" content="noindex, nofollow" />
+  <script type="module" crossorigin src="./assets/index-7UUzUsCt.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Dp1Yin5j.css">
+</head>
+<body>
+  <div class="loader" id="loader">
+    <div class="logo logo--big"><span class="logo__mark">SEAZN</span><span class="logo__sub">PRODUCTION</span></div>
+    <div class="loader__bar"><span id="loaderBar"></span></div>
+  </div>
+
+  <!-- En-tête -->
+  <header class="head">
+    <button class="head__burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <a href="#top" class="logo head__logo" aria-label="SEAZN Production, accueil"><span class="logo__mark">SEAZN</span><span class="logo__sub">PRODUCTION</span></a>
+    <nav class="head__menu" id="menu">
+      <a href="#top" class="is-active">Accueil</a>
+      <a href="#ecran" data-slide="titre">Offres</a>
+      <a href="#ecran" data-slide="dimanche">Dimanche Studio</a>
+      <a href="#ecran" data-slide="instrus">Instrus</a>
+      <a href="#reserver">Contact</a>
+    </nav>
+    <div class="head__right">
+      <a href="#reserver" class="head__book">Réserver</a>
+      <div class="head__icons" id="headIcons"></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Accueil : boucle vidéo rendue dans Blender -->
+    <section class="hero" id="top">
+      <div class="hero__media">
+        <video class="hero__video" id="heroVideo" muted loop playsinline autoplay preload="auto" aria-label="Le studio SEAZN Production : micro au premier plan, néon SEAZN, écrans et console de mixage"></video>
+      </div>
+      <h1 class="sr-only">SEAZN Production, studio d'enregistrement à Aiglun (04)</h1>
+      <div class="hero__cta">
+        <a href="#ecran" data-slide="titre" class="pill">Titre complet <b>150 €</b> <span aria-hidden="true">→</span></a>
+        <a href="#ecran" class="pill pill--ghost">Scroll</a>
+      </div>
+    </section>
+
+    <!-- L'écran : les offres défilent dans la dalle -->
+    <section class="screen-sec" id="ecran">
+      <div class="monitor" id="monitor">
+        <img class="monitor__img" src="./monitor.webp" alt="" width="912" height="846" />
+        <div class="monitor__screen" id="screen"></div>
+        <button class="monitor__nav monitor__nav--prev" id="prev" aria-label="Offre précédente">←</button>
+        <button class="monitor__nav monitor__nav--next" id="next" aria-label="Offre suivante">→</button>
+      </div>
+      <div class="product">
+        <h2 class="product__name" id="pName"></h2>
+        <span class="product__price" id="pPrice"></span>
+        <button class="pill pill--ghost pill--voir" id="pMore">Voir <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="dots" id="dots" role="tablist" aria-label="Choisir une offre"></div>
+    </section>
+
+    <!-- Réserver -->
+    <section class="book" id="reserver">
+      <p class="kicker">Réserver</p>
+      <h2 class="book__title">Envoie « STUDIO » en DM</h2>
+      <p class="book__lead">avec la date voulue et ce que tu veux enregistrer.</p>
+      <div class="contacts" id="contacts"></div>
+      <p class="book__fine">Réserve en DM · acompte 50 %</p>
+    </section>
+  </main>
+
+  <!-- Panneau de détails -->
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer__scrim" data-close></div>
+    <div class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+      <button class="drawer__close" data-close aria-label="Fermer">×</button>
+      <p class="kicker" id="dKicker"></p>
+      <h3 class="drawer__title" id="dTitle"></h3>
+      <div class="drawer__body" id="dBody"></div>
+      <a class="pill drawer__cta" id="dCta" href="https://www.instagram.com/seazn.production/" target="_blank" rel="noopener"></a>
+    </div>
+  </aside>
+
+  <footer class="foot">
+    <a href="#top" class="logo foot__logo"><span class="logo__mark">SEAZN</span><span class="logo__sub">PRODUCTION</span></a>
+    <p class="foot__demo">Maquette de démonstration réalisée par <b>KingDream Digital</b> · site non officiel, en cours de conception</p>
+    <p>© 2026, SEAZN Production <i>·</i> Agence de production <i>·</i> Studio d'enregistrement, Aiglun (04)</p>
+  </footer>
+
+  <p class="demo-flag">Maquette de démonstration · KingDream Digital</p>
+
+</body>
+</html>
