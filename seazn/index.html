@@ -7,8 +7,8 @@
   <meta name="description" content="SEAZN Production, agence de production et studio d'enregistrement à Aiglun (04) : enregistrement, mix, master et instrus." />
   <meta name="theme-color" content="#05040b" />
   <meta name="robots" content="noindex, nofollow" />
-  <script type="module" crossorigin src="./assets/index-7UUzUsCt.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Dp1Yin5j.css">
+  <script type="module" crossorigin src="./assets/index-Bwt5Gmur.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CLVMbnup.css">
 </head>
 <body>
   <div class="loader" id="loader">
@@ -34,10 +34,17 @@
   </header>
 
   <main>
-    <!-- Accueil : boucle vidéo rendue dans Blender -->
+    <!-- Accueil : image 4K rendue dans Blender + animations de lumière par-dessus -->
     <section class="hero" id="top">
       <div class="hero__media">
-        <video class="hero__video" id="heroVideo" muted loop playsinline autoplay preload="auto" aria-label="Le studio SEAZN Production : micro au premier plan, néon SEAZN, écrans et console de mixage"></video>
+        <div class="hero__stage" role="img" aria-label="Le studio SEAZN Production : micro au premier plan, néon SEAZN, écrans et console de mixage">
+          <img class="hero__img" alt="" decoding="async" fetchpriority="high" />
+          <img class="hero__off hero__off--neon" alt="" />
+          <img class="hero__off hero__off--rec" alt="" />
+        </div>
+        <div class="smoke smoke--a" aria-hidden="true"></div>
+        <div class="smoke smoke--b" aria-hidden="true"></div>
+        <canvas class="hero__fx" aria-hidden="true"></canvas>
       </div>
       <h1 class="sr-only">SEAZN Production, studio d'enregistrement à Aiglun (04)</h1>
       <div class="hero__cta">
