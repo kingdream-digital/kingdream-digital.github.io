@@ -1,139 +1,51 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Créations & démos — KingDream Digital</title>
-<meta name="description" content="Les sites et démos réalisés par KingDream Digital pour ses clients.">
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" href="assets/kingdream-digital.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700;800&display=swap" rel="stylesheet">
+<title>KingDream Digital · Espace démos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --blue: #0b57d0;
-    --navy: #0a2a7a;
-    --ink: #0f172a;
-    --muted: #5b6475;
-    --bg: #f4f7fd;
-    --card: #ffffff;
-    --line: #dfe6f3;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font: 400 16px/1.6 "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
-  }
-  .wrap { width: min(100% - 32px, 1080px); margin-inline: auto; }
-  header { padding: 40px 0 8px; }
-  header img { height: 44px; width: auto; display: block; }
-  .hero { padding: 40px 0 32px; }
-  .hero h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 .4em; letter-spacing: -.02em; }
-  .hero p { color: var(--muted); font-size: 1.1rem; margin: 0; max-width: 60ch; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 22px; padding-bottom: 64px; }
-  .card {
-    display: flex; flex-direction: column; background: var(--card); border-radius: 18px; overflow: hidden;
-    text-decoration: none; color: inherit; border: 1px solid var(--line);
-    box-shadow: 0 12px 30px -18px rgba(10, 42, 122, .35); transition: transform .25s, box-shadow .25s;
-  }
-  .card:hover { transform: translateY(-4px); box-shadow: 0 24px 40px -20px rgba(10, 42, 122, .45); }
-  .card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; display: block; background: #e6ecf7; }
-  .card-body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: .35rem; flex: 1; }
-  .badge {
-    align-self: flex-start; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
-    color: #8a5a00; background: #fff3c4; padding: .3em .7em; border-radius: 6px;
-  }
-  .card h2 { margin: .2rem 0 0; font-size: 1.3rem; letter-spacing: -.01em; }
-  .card p { margin: 0; color: var(--muted); font-size: .95rem; }
-  .go { margin-top: auto; padding-top: 12px; font-weight: 700; color: var(--blue); }
-  footer { border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--muted); font-size: .85rem; }
+  :root{--bleu:#005BD1;--marine:#001F7A;--nuit:#030a24}
+  *{box-sizing:border-box;margin:0}
+  body{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:48px 24px 80px;
+    background:radial-gradient(ellipse 70% 55% at 50% 34%,#0a2a8a 0%,#04124a 42%,var(--nuit) 100%);color:#fff;text-align:center;
+    font-family:Montserrat,system-ui,sans-serif;overflow-x:hidden}
+  /* bandes obliques bleues de la charte, en fond */
+  body::before{content:"";position:fixed;inset:-30% -10%;z-index:-1;pointer-events:none;
+    background:repeating-linear-gradient(-28deg,transparent 0 120px,rgba(0,91,209,.10) 120px 160px,transparent 160px 300px);
+    animation:glisse 30s linear infinite}
+  @keyframes glisse{to{transform:translateX(340px)}}
+  .marque{position:relative;display:flex;flex-direction:column;align-items:center;gap:22px;opacity:0;animation:ouvre 1.1s .1s cubic-bezier(.2,.8,.2,1) forwards}
+  .marque::before{content:"";position:absolute;left:50%;top:38%;width:min(90vw,520px);aspect-ratio:1;transform:translate(-50%,-50%);z-index:-1;
+    background:radial-gradient(circle,rgba(0,91,209,.55) 0%,rgba(0,91,209,.18) 40%,transparent 70%);filter:blur(10px)}
+  .mono{width:min(52vw,250px);height:auto;filter:drop-shadow(0 10px 30px rgba(0,91,209,.55))}
+  .mot{width:min(74vw,360px);height:auto;filter:drop-shadow(0 4px 18px rgba(0,91,209,.45))}
+  .k{font-size:12px;font-weight:700;letter-spacing:.34em;text-transform:uppercase;color:#7fb0ff;opacity:0;animation:monte .9s .55s ease forwards}
+  h1{font-size:clamp(28px,6vw,50px);font-weight:900;line-height:1.05;letter-spacing:-.01em;opacity:0;animation:monte .9s .7s ease forwards}
+  h1 b{color:#3d8bff}
+  p{max-width:450px;font-size:clamp(14px,2.2vw,16px);font-weight:500;line-height:1.6;color:rgba(255,255,255,.75);opacity:0;animation:monte .9s .85s ease forwards}
+  .pills{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;opacity:0;animation:monte .9s 1s ease forwards}
+  .pills span{padding:10px 18px;border-radius:999px;background:var(--bleu);font-size:14px;font-weight:700;box-shadow:0 6px 20px rgba(0,91,209,.45)}
+  .lock{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:rgba(255,255,255,.55);opacity:0;animation:monte .9s 1.15s ease forwards}
+  footer{position:fixed;bottom:18px;font-size:12px;font-weight:500;color:rgba(255,255,255,.4)}
+  @keyframes monte{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  @keyframes ouvre{from{opacity:0;transform:scale(.94);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+  @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;opacity:1!important}}
 </style>
 </head>
 <body>
-  <header class="wrap"><img src="assets/kingdream-digital.png" alt="KingDream Digital"></header>
-  <main class="wrap">
-    <section class="hero">
-      <h1>Créations &amp; démos</h1>
-      <p>Les sites et les démos réalisés par KingDream Digital pour ses clients.</p>
-    </section>
-    <section class="grid" aria-label="Projets clients">
-      <!-- Un bloc <a class="card"> par démo : copier-coller et adapter pour en ajouter une.
-           Lien relatif (ex. delice-market/) pour un site publié par publier.py. -->
-      <a class="card" href="seazn/">
-        <img src="assets/seazn.jpg" alt="Aperçu de l’accueil du site SEAZN Production">
-        <div class="card-body">
-          <span class="badge">Démo · Accueil 3D</span>
-          <h2>SEAZN Production — la cabine</h2>
-          <p>Studio d’enregistrement à Aiglun : la cabine en 3D (Blender) en vidéo d’accueil, puis les offres qui défilent dans l’écran.</p>
-          <span class="go">Voir la démo →</span>
-        </div>
-      </a>
-      <a class="card" href="aurenov/">
-        <img src="assets/aurenov.jpg" alt="Aperçu du site immersif Aurénov">
-        <div class="card-body">
-          <span class="badge">Démo · Site immersif</span>
-          <h2>Aurénov — le chantier en film</h2>
-          <p>Électricité, plomberie, chauffage : le défilement fait entrer dans le chantier, jusqu’à l’intérieur terminé.</p>
-          <span class="go">Voir la démo →</span>
-        </div>
-      </a>
-      <a class="card" href="dashboard/">
-        <img src="assets/kingdream-control.jpg" alt="Aperçu du tableau de bord KingDream Control">
-        <div class="card-body">
-          <span class="badge">Démo · Dashboard</span>
-          <h2>KingDream Control — le cockpit</h2>
-          <p>Clients, serveurs, factures et alertes réunis dans un tableau de bord façon Apple. Données fictives : tout est cliquable.</p>
-          <span class="go">Ouvrir le dashboard →</span>
-        </div>
-      </a>
-      <a class="card" href="le-bon-degre/">
-        <img src="assets/le-bon-degre.jpg" alt="Aperçu de la page d’accueil Le Bon Degré">
-        <div class="card-body">
-          <span class="badge">Démo · Service KingDream</span>
-          <h2>Le Bon Degré</h2>
-          <p>Pompe à chaleur et climatisation réversible : aides simulées en 1 minute, un seul artisan RGE rappelle.</p>
-          <span class="go">Voir la démo →</span>
-        </div>
-      </a>
-      <a class="card" href="https://kingdream-digital.github.io/deep-clean/v2/">
-        <img src="assets/deep-clean-v2.jpg" alt="Aperçu de la V2 du site Deep Clean">
-        <div class="card-body">
-          <span class="badge">Démo · V2</span>
-          <h2>Deep Clean — « La Plongée »</h2>
-          <p>Proposition V2 du site vitrine : nettoyage, entretien et conciergerie à Manosque.</p>
-          <span class="go">Voir la démo →</span>
-        </div>
-      </a>
-      <a class="card" href="https://kingdream-digital.github.io/deep-clean/site/">
-        <img src="assets/deep-clean.jpg" alt="Aperçu du site Deep Clean">
-        <div class="card-body">
-          <span class="badge">Démo</span>
-          <h2>Deep Clean — site actuel</h2>
-          <p>Site vitrine : nettoyage haut de gamme, conciergerie et entretien à Manosque.</p>
-          <span class="go">Voir la démo →</span>
-        </div>
-      </a>
-      <a class="card" href="delice-market/v2/">
-        <img src="assets/delice-market-v2.jpg" alt="Aperçu de la visite immersive Délice Market">
-        <div class="card-body">
-          <span class="badge">Démo · V2 immersive</span>
-          <h2>Délice Market — « La visite »</h2>
-          <p>Poussez la porte du magasin en 3D, puis visite rayon par rayon, avec vidéos.</p>
-          <span class="go">Faire la visite →</span>
-        </div>
-      </a>
-      <a class="card" href="delice-market/">
-        <img src="assets/delice-market.jpg" alt="Aperçu de la démo du site Délice">
-        <div class="card-body">
-          <span class="badge">Démo</span>
-          <h2>Délice Market</h2>
-          <p>Site multi-boutiques : supermarchés, boucheries et primeur halal à Manosque, Digne-les-Bains et Gap.</p>
-          <span class="go">Voir la démo →</span>
-        </div>
-      </a>
-    </section>
-  </main>
-  <footer class="wrap">© KingDream Digital</footer>
+  <div class="marque">
+    <img class="mono" src="assets/kd_mono.png" alt="KD">
+    <img class="mot" src="assets/wordmark.png" alt="KingDream Digital">
+  </div>
+  <div class="k">Espace démos</div>
+  <h1>Les démos sont <b>privées.</b></h1>
+  <p>Chaque maquette est créée sur mesure et partagée uniquement par lien personnel, avec son destinataire.</p>
+  <div class="pills"><span>Sites web</span><span>Applications</span><span>Automatisations</span></div>
+  <div class="lock"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Accès sur invitation</div>
+  <footer>© KingDream Digital</footer>
 </body>
 </html>
