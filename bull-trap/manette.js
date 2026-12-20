@@ -1,16 +1,18 @@
-// PULL ! : la manette (téléphone). Vise au gyroscope ou au doigt, tire, recharge.
+// Soirée jeux : la manette (téléphone). Rejoindre, choisir un jeu, puis
+// PULL ! (viser, tirer, recharger) ou BARILLET (faire tourner, appuyer sur la détente).
 {
   const P = window.PULL;
   const $ = (s) => document.querySelector(s);
-  const ecran = (id) => document.querySelectorAll('.ecran').forEach((e) => e.classList.toggle('on', e.id === id));
+  const $$ = (s) => document.querySelectorAll(s);
+  const ecran = (id) => $$('.ecran').forEach((e) => e.classList.toggle('on', e.id === id));
   const vibre = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
 
   let peer = null, conn = null, nom = '', code = '', connecte = false, voulu = false;
+  let jeu = 'menu';
   let mode = 'gyro', ori = null, centre = null, gyroVu = false;
   const vise = { x: 0, y: 0 }, envoye = { x: 9, y: 9 };
   const chambre = [true, true];
-  let phaseJeu = 'salle';
-  P.debug = { vise, envoye, etat: () => ({ mode, ori, centre, ouvert: !!(conn && conn.open) }) };
+  P.debug = { vise, envoye, etat: () => ({ mode, ori, centre, jeu, ouvert: !!(conn && conn.open) }) };
 
   // ----- Accueil -----
   $('#code').value = (location.hash.slice(1) || '').toUpperCase().slice(0, 4);
@@ -27,11 +29,8 @@
     try { localStorage.setItem('pull-prenom', nom); } catch {}
     // iPhone : l'accès au gyroscope se demande au moment du clic
     try {
-      if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') {
-        await DeviceOrientationEvent.requestPermission();
-      }
+      if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') await DeviceOrientationEvent.requestPermission();
     } catch {}
-    // si aucun mouvement n'arrive, la manette passe d'elle-même en visée au doigt
     reveil();
     voulu = true;
     msg('Connexion…');
@@ -43,7 +42,7 @@
     if (!P.Peer) return msg('Bibliothèque réseau introuvable.');
     if (peer) try { peer.destroy(); } catch {}
     peer = new P.Peer(P.options());
-    const delai = setTimeout(() => { if (!connecte) { msg('La télé ne répond pas. Vérifiez le code.'); } }, 12000);
+    const delai = setTimeout(() => { if (!connecte) msg('La télé ne répond pas. Vérifiez le code.'); }, 12000);
     peer.on('open', () => {
       conn = peer.connect(P.prefixe + code, { serialization: 'json', reliable: true });
       conn.on('open', () => { clearTimeout(delai); connecte = true; conn.send({ t: 'bonjour', nom }); });
@@ -52,7 +51,12 @@
       conn.on('error', perdu);
     });
     peer.on('error', (e) => {
-      if (e.type === 'peer-unavailable') { clearTimeout(delai); msg('Code introuvable : vérifiez celui affiché sur la télé.'); if (connecte) perdu(); return; }
+      if (e.type === 'peer-unavailable') {
+        clearTimeout(delai);
+        if ($('#accueil').classList.contains('on')) msg('Code introuvable : vérifiez celui affiché sur la télé.');
+        else setTimeout(() => voulu && !connecte && connecter(), 3000); // la télé se recharge : on réessaie
+        return;
+      }
       if (!connecte) msg('Problème réseau (' + e.type + '), nouvel essai…');
       setTimeout(() => voulu && !connecte && connecter(), 2500);
     });
@@ -70,50 +74,57 @@
     if (d.t === 'complet') { voulu = false; msg('La partie est complète (4 joueurs).'); return; }
     if (d.t === 'bienvenue') {
       document.documentElement.style.setProperty('--c', d.couleur);
-      $('#num').textContent = d.slot + 1;
-      $('#nom').textContent = d.nom;
-      $('#score').textContent = d.score;
-      ecran('jeu');
-      choisirMode(mode);
-      majArme();
-      envoyer({ t: 'munitions', n: charge() });
-      setPhase(d.phase);
+      $$('.num').forEach((e) => { e.textContent = d.slot + 1; });
+      $$('.nom').forEach((e) => { e.textContent = d.nom; });
       return;
     }
-    if (d.t === 'phase') setPhase(d.phase);
+    if (d.t === 'ecran') {
+      if (d.jeu !== jeu || d.phase !== 'fin') voile('');
+      jeu = d.jeu;
+      if (jeu === 'menu') ecran('menu-m');
+      if (jeu === 'pull') {
+        ecran('pull');
+        if (typeof d.score === 'number') $('#score').textContent = d.score;
+        choisirMode(mode); majArme(); envoyer({ t: 'munitions', n: charge() });
+        setPhase(d.phase);
+      }
+      if (jeu === 'barillet') { ecran('bar-m'); majBarillet(d); }
+      return;
+    }
     if (d.t === 'touche') {
       $('#score').textContent = d.score;
       vibre([40, 40, 80]);
       info(d.pts === 2 ? 'DOUBLÉ ! +2' : d.pts ? 'Touché ! +1' : 'Touché !');
     }
-    if (d.t === 'resultat') {
-      $('#score').textContent = d.score;
-      voile(d.rang === 1 ? '1er' : d.rang + 'e', `${d.score} plateau${d.score > 1 ? 'x' : ''} cassé${d.score > 1 ? 's' : ''} · ${d.nb} joueur${d.nb > 1 ? 's' : ''}`, 'Rejouer');
-    }
-  }
-  function setPhase(p) {
-    phaseJeu = p;
-    if (p === 'salle') { voile(''); info('Entraînement : la partie démarre quand quelqu\'un appuie sur « Lancer ».'); $('#lancer').style.display = ''; }
-    else $('#lancer').style.display = 'none';
-    if (p === 'compte') { voile(''); info('Prêt… visez !'); }
-    if (p === 'jeu') { voile(''); info('Cassez un maximum de plateaux !'); }
+    if (d.t === 'resultat') voile(d.rang === 1 ? '1er' : d.rang + 'e', d.texte || '', true);
   }
 
-  // ----- Voile (résultats) -----
-  function voile(grand, texte, bouton) {
+  // ----- Menu -----
+  $$('[data-choix]').forEach((b) => b.onclick = () => { vibre(20); envoyer({ t: 'choisir', jeu: b.dataset.choix }); });
+  function voile(grand, texte, boutons) {
     $('#voile').classList.toggle('on', !!grand);
     $('#vGrand').textContent = grand || '';
     $('#vTexte').textContent = texte || '';
-    $('#vBouton').textContent = bouton || '';
-    $('#vBouton').style.display = bouton ? '' : 'none';
+    $('#vRejouer').style.display = boutons ? '' : 'none';
+    $('#vMenu').style.display = boutons ? '' : 'none';
   }
-  $('#vBouton').onclick = () => { envoyer({ t: 'lancer' }); voile(''); };
+  $('#vRejouer').onclick = () => { envoyer({ t: 'lancer' }); voile(''); };
+  $('#vMenu').onclick = () => { envoyer({ t: 'menu' }); voile(''); };
+
+  // ================= PULL ! =================
+  function setPhase(p) {
+    const repos = p === 'salle' || p === 'fin';
+    $('#lancer').style.display = repos ? '' : 'none';
+    $('#p-menu').style.display = repos ? '' : 'none';
+    if (p === 'salle') info('Entraînement : la partie démarre quand quelqu\'un appuie sur « Lancer ».');
+    if (p === 'compte') info('Prêt… visez !');
+    if (p === 'jeu') info('Cassez un maximum de plateaux !');
+  }
   $('#lancer').onclick = () => envoyer({ t: 'lancer' });
+  $('#p-menu').onclick = () => envoyer({ t: 'menu' });
+  function info(t) { $('#info').textContent = t; }
 
-  let infoT = 0;
-  function info(t) { $('#info').textContent = t; clearTimeout(infoT); }
-
-  // ----- Visée -----
+  // visée
   addEventListener('deviceorientation', (e) => {
     if (e.alpha == null || e.beta == null) return;
     gyroVu = true;
@@ -155,6 +166,7 @@
     pave.addEventListener('pointerup', fin); pave.addEventListener('pointercancel', fin);
   }
   setInterval(() => {
+    if (jeu !== 'pull') return;
     if (mode === 'gyro' && ori && centre) {
       const da = ((ori.a - centre.a + 540) % 360) - 180; // tourner à gauche = alpha augmente
       const db = ori.b - centre.b; // lever le haut du téléphone = beta augmente
@@ -167,23 +179,23 @@
     }
   }, 33);
 
-  // ----- Arme : tirer et recharger -----
+  // tirer et recharger
   const charge = () => chambre.filter(Boolean).length;
   function majArme() {
-    document.querySelectorAll('.trou').forEach((t, i) => t.classList.toggle('plein', chambre[i]));
+    $$('.trou').forEach((t, i) => t.classList.toggle('plein', chambre[i]));
     const vides = 2 - charge();
-    document.querySelectorAll('.cart').forEach((c, i) => c.classList.toggle('vide', i >= vides));
+    $$('.cart').forEach((c, i) => c.classList.toggle('vide', i >= vides));
     $('#feu').classList.toggle('vide', !charge());
     $('#indice').textContent = vides ? 'Glissez les cartouches dans les canons' : 'Chargé !';
   }
-  let clic = null;
+  let ac = null;
   function sonClic() {
     try {
-      clic = clic || new (window.AudioContext || window.webkitAudioContext)();
-      const o = clic.createOscillator(), g = clic.createGain();
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ac.createOscillator(), g = ac.createGain();
       o.type = 'square'; o.frequency.value = 1800;
-      g.gain.setValueAtTime(.15, clic.currentTime); g.gain.exponentialRampToValueAtTime(.001, clic.currentTime + .05);
-      o.connect(g).connect(clic.destination); o.start(); o.stop(clic.currentTime + .05);
+      g.gain.setValueAtTime(.15, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .05);
+      o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .05);
     } catch {}
   }
   $('#feu').addEventListener('pointerdown', (e) => {
@@ -196,7 +208,7 @@
     envoyer({ t: 'munitions', n: charge() });
     majArme();
   });
-  document.querySelectorAll('.cart').forEach((c) => {
+  $$('.cart').forEach((c) => {
     let dep = null;
     c.addEventListener('pointerdown', (e) => { dep = { x: e.clientX, y: e.clientY }; c.setPointerCapture(e.pointerId); c.classList.remove('tire'); });
     c.addEventListener('pointermove', (e) => { if (dep) c.style.transform = `translate(${e.clientX - dep.x}px,${e.clientY - dep.y}px)`; });
@@ -216,8 +228,94 @@
     c.addEventListener('pointerup', lacher); c.addEventListener('pointercancel', lacher);
   });
 
+  // ================= BARILLET =================
+  let bEtat = '', angle = 0, cle = '';
+  const cyl = $('#b-cyl'), rot = $('#b-rot');
+  const tourneCyl = (a, dur = 0) => {
+    rot.style.transition = dur ? `transform ${dur}s cubic-bezier(.15,.85,.25,1)` : 'none';
+    rot.style.transform = `rotate(${a}deg)`;
+  };
+  function majBarillet(d) {
+    bEtat = d.etape;
+    const t = $('#b-titre'), x = $('#b-texte');
+    const k = d.etape + '|' + d.resultat + '|' + d.courant;
+    const nouveau = k !== cle; cle = k;
+    $('#b-tourner').style.display = d.etape === 'tourner' ? '' : 'none';
+    $('#b-detente').style.display = d.etape === 'tirer' ? '' : 'none';
+    $('#b-lancer').style.display = d.phase === 'attente' ? '' : 'none';
+    $('#b-lancer').disabled = d.nb < 2;
+    $('#b-menu').style.display = d.phase !== 'jeu' ? '' : 'none';
+    cyl.classList.toggle('actif', d.etape === 'tourner');
+    if (d.phase === 'attente') { t.textContent = 'BARILLET'; x.textContent = d.nb < 2 ? 'Il faut au moins 2 joueurs.' : 'Prêts ? Lancez la partie.'; }
+    else if (d.phase === 'fin') { t.textContent = 'Fin de la partie'; x.textContent = 'Les résultats arrivent sur la télé.'; }
+    else if (d.etape === 'tourner') { t.textContent = 'À vous !'; x.textContent = 'Balayez le barillet pour le faire tourner'; if (nouveau) vibre([30, 60, 30]); }
+    else if (d.etape === 'rotation') { t.textContent = 'Ça tourne…'; x.textContent = ''; if (nouveau) { angle += 360 * (3 + Math.random() * 3) + Math.random() * 360; tourneCyl(angle, d.duree || 2.5); } }
+    else if (d.etape === 'tirer') { t.textContent = 'Appuyez sur la détente'; x.textContent = 'Maintenez le bouton jusqu\'au bout…'; if (nouveau) vibre(40); }
+    else if (d.etape === 'suspense') { t.textContent = '…'; x.textContent = ''; }
+    else if (d.etape === 'resultat') {
+      t.textContent = d.resultat === 'clic' ? 'Clic… ouf !' : 'PAN !'; x.textContent = d.resultat === 'clic' ? 'Vous êtes sauvé pour ce tour.' : '';
+      if (nouveau) { flash(d.resultat); vibre(d.resultat === 'clic' ? 50 : [300, 100, 500]); }
+    } else if (d.etape === 'elimine') {
+      t.textContent = d.resultat === 'pan' && nouveau ? 'PAN ! Éliminé' : 'Éliminé !'; x.textContent = 'Regardez la suite à la télé.';
+      if (nouveau && d.resultat === 'pan') { flash('pan'); vibre([300, 100, 500]); }
+    } else { // regarde
+      t.textContent = d.courant ? `Au tour de ${d.courant}` : 'BARILLET';
+      x.textContent = d.resultat === 'clic' ? `Clic… ${d.courant} s'en sort.` : d.resultat === 'pan' ? `PAN ! ${d.courant} est éliminé.` : `${d.balles} balle${d.balles > 1 ? 's' : ''} sur 6 · croisez les doigts…`;
+      if (nouveau && d.resultat === 'pan') vibre(80);
+    }
+  }
+  function flash(c) { const e = $('#bar-m'); e.classList.remove('pan', 'clic'); void e.offsetWidth; e.classList.add(c); }
+  // balayer le barillet
+  {
+    let dep = null, derniers = [];
+    cyl.addEventListener('pointerdown', (e) => {
+      if (bEtat !== 'tourner') return;
+      cyl.setPointerCapture(e.pointerId);
+      const r = cyl.getBoundingClientRect();
+      dep = { cx: r.left + r.width / 2, cy: r.top + r.height / 2, a0: angle };
+      dep.prec = Math.atan2(e.clientY - dep.cy, e.clientX - dep.cx);
+      derniers = [{ a: angle, t: performance.now() }];
+    });
+    cyl.addEventListener('pointermove', (e) => {
+      if (!dep) return;
+      const a = Math.atan2(e.clientY - dep.cy, e.clientX - dep.cx);
+      let da = (a - dep.prec) * 180 / Math.PI; if (da > 180) da -= 360; if (da < -180) da += 360;
+      dep.prec = a; angle += da; tourneCyl(angle);
+      derniers.push({ a: angle, t: performance.now() }); if (derniers.length > 6) derniers.shift();
+    });
+    const lacher = () => {
+      if (!dep) return; dep = null;
+      const a = derniers[0], b = derniers[derniers.length - 1];
+      const vitesse = Math.abs(b.a - a.a) / Math.max(16, b.t - a.t); // degrés par ms
+      if (vitesse > .25) lancerRotation(Math.min(1, vitesse / 2.5));
+    };
+    cyl.addEventListener('pointerup', lacher); cyl.addEventListener('pointercancel', lacher);
+  }
+  function lancerRotation(force) { if (bEtat !== 'tourner') return; bEtat = 'envoye'; vibre(30); envoyer({ t: 'tourne', force }); }
+  $('#b-tourner').onclick = () => lancerRotation(.5 + Math.random() * .5);
+  // maintenir la détente
+  {
+    const b = $('#b-detente'); let debut = 0, raf = 0;
+    const DUREE = 900;
+    const stop = () => { cancelAnimationFrame(raf); debut = 0; b.style.setProperty('--p', 0); };
+    b.addEventListener('pointerdown', (e) => {
+      if (bEtat !== 'tirer') return;
+      b.setPointerCapture(e.pointerId); debut = performance.now();
+      const pas = () => {
+        const p = Math.min(1, (performance.now() - debut) / DUREE);
+        b.style.setProperty('--p', p);
+        if (p >= 1) { stop(); bEtat = 'envoye'; vibre(80); envoyer({ t: 'detente' }); return; }
+        if (p > .3) vibre(8);
+        raf = requestAnimationFrame(pas);
+      };
+      raf = requestAnimationFrame(pas);
+    });
+    b.addEventListener('pointerup', stop); b.addEventListener('pointercancel', stop);
+  }
+  $('#b-lancer').onclick = () => envoyer({ t: 'lancer' });
+  $('#b-menu').onclick = () => envoyer({ t: 'menu' });
+
   // ----- Écran toujours allumé -----
-  let verrou = null;
-  async function reveil() { try { verrou = await navigator.wakeLock?.request('screen'); } catch {} }
+  async function reveil() { try { await navigator.wakeLock?.request('screen'); } catch {} }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && voulu) reveil(); });
 }

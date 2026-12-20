@@ -1,0 +1,70 @@
+// Soirée jeux : ce que partagent tous les jeux côté télé (couleurs, sons, textes à l'écran).
+export const $ = (s) => document.querySelector(s);
+export const COULEURS = ['#e8433a', '#2f7de1', '#f2a900', '#8b4fd8'];
+export const CHEVEUX = ['#c4471b', '#f3c84b', '#2b2018', '#e9b44c'];
+export const PEAUX = ['#f2c7a5', '#f6d2b5', '#8d5a3b', '#f0c09a'];
+export const STYLES = ['pics', 'meche', 'boucles', 'chignon'];
+export const rnd = (a, b) => a + Math.random() * (b - a);
+export const pick = (a) => a[(Math.random() * a.length) | 0];
+
+// ---------- Audio synthétisé (aucun fichier) ----------
+let AC = null, bruit = null;
+export function audio() {
+  if (!AC) {
+    try {
+      AC = new (window.AudioContext || window.webkitAudioContext)();
+      bruit = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
+      const d = bruit.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    } catch { return null; }
+  }
+  if (AC.state === 'suspended') AC.resume();
+  return AC.state === 'running' ? AC : null;
+}
+function sonBruit(f, q, vol, dur, type = 'lowpass', f2, retard = 0) {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime + retard;
+  const s = a.createBufferSource(); s.buffer = bruit;
+  const fl = a.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(f, t); fl.Q.value = q;
+  if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  const g = a.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  s.connect(fl).connect(g).connect(a.destination); s.start(t); s.stop(t + dur);
+}
+function sonOsc(f, f2, vol, dur, type = 'sine', retard = 0) {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime + retard;
+  const o = a.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t);
+  o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  const g = a.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur);
+}
+export const SON = {
+  tir: () => { sonBruit(2400, .7, .9, .45, 'lowpass', 250); sonOsc(110, 35, .8, .22); },
+  lance: () => { sonOsc(180, 60, .35, .12, 'triangle'); sonBruit(900, 1, .15, .15, 'bandpass'); },
+  casse: () => { sonBruit(3200, 1.2, .7, .16, 'bandpass'); sonBruit(1400, 2, .35, .25, 'bandpass'); },
+  bravo: () => sonBruit(1100, .4, .12, 1.4, 'bandpass', 700),
+  bip: (f) => sonOsc(f, f, .25, .18, 'square'),
+  cliquet: () => { sonBruit(5000, 3, .25, .03, 'bandpass'); sonOsc(2200, 1800, .06, .025, 'square'); },
+  clic: () => { sonBruit(4200, 4, .7, .05, 'bandpass'); sonBruit(1800, 3, .4, .08, 'bandpass', null, .03); },
+  pan: () => { sonBruit(3000, .6, 1, .7, 'lowpass', 180); sonOsc(90, 30, 1, .35); sonBruit(6000, 1, .3, .2, 'highpass'); },
+  roulement: (dur) => { for (let i = 0; i < dur * 22; i++) sonBruit(300 + i * 4, 1.5, .08 + i / (dur * 22) * .12, .05, 'bandpass', null, i / 22); },
+  ouf: () => { sonOsc(392, 392, .18, .16, 'triangle'); sonOsc(523, 523, .18, .25, 'triangle', .14); },
+  fanfare: () => [523, 659, 784, 1046].forEach((f, i) => sonOsc(f, f, .2, i === 3 ? .6 : .16, 'triangle', i * .15)),
+};
+const btnSon = $('#son');
+export function majSon() { if (btnSon) btnSon.style.display = AC && AC.state === 'running' ? 'none' : ''; }
+addEventListener('pointerdown', () => { audio(); setTimeout(majSon, 100); }, true);
+addEventListener('keydown', () => { audio(); setTimeout(majSon, 100); }, true);
+if (btnSon) btnSon.onclick = () => { audio(); setTimeout(majSon, 100); };
+
+// ---------- Textes à l'écran ----------
+export function popup(txt, x, y, c) {
+  const d = document.createElement('div');
+  d.className = 'pop'; d.textContent = txt; d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.setProperty('--c', c);
+  document.body.appendChild(d); setTimeout(() => d.remove(), 1200);
+}
+export function grand(txt, c = '#e8433a') {
+  const centre = $('#centre');
+  centre.style.display = txt ? 'grid' : 'none';
+  const b = centre.querySelector('.big'); b.textContent = txt; b.style.setProperty('--c', c);
+  b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
+}

@@ -110,6 +110,12 @@ export function creerRendu2D(THREE, canvas, camera, D) {
     poly([pente(0, 0), pente(1, 0), pente(1, 1), pente(0, 1)], col('#2d5aa6', d));
     for (const p0 of tr.public) { const p = pente(p0.u, p0.v); if (p) { g.fillStyle = col(p0.c, d); g.fillRect(p.x - p.k * .25, p.y - p.k * .25, p.k * .5, p.k * .5); } }
     poly([M(-tr.w / 2 - 1, 9.6, -6), M(tr.w / 2 + 1, 9.6, -6), M(tr.w / 2 + 1, 9.6, 0), M(-tr.w / 2 - 1, 9.6, 0)], col('#e9e4d8', d));
+    // fanions de fête
+    const n = Math.floor(tr.w / 1.3);
+    for (let k = 0; k < n; k++) {
+      const fx = -tr.w / 2 + .65 + k * 1.3, fy = 9.25 - Math.sin(k / n * Math.PI * 4) ** 2 * .35;
+      poly([M(fx - .45, fy, .2), M(fx + .45, fy, .2), M(fx, fy - .9, .2)], col(['#e8433a', '#ffffff', '#f2a900', '#2f7de1', '#58c25e'][k % 5], d));
+    }
   }
   function cabane(c) {
     boite(c.x, .65, c.z, 2.6, 1.3, 1.8, c.rot, '#e3dccb');
@@ -186,11 +192,12 @@ export function creerRendu2D(THREE, canvas, camera, D) {
     grad.addColorStop(0, col(chemise, 0, .8)); grad.addColorStop(.45, col(chemise)); grad.addColorStop(1, col(chemise, 0, .75));
     g.fillStyle = grad; g.fill();
     rond(hautP, .5 * k, grad, .28 * k);
-    rond(P(x, 1.52, z), .14 * k, col(peau, 0, .85), .12 * k);
-    // tête vue de dos
+    rond(P(x, 1.55, z), .15 * k, col(peau, 0, .85), .13 * k);
+    rond(P(x, 1.47, z), .25 * k, '#ffffff', .07 * k);
+    // tête vue de dos, grosse comme dans un dessin animé
     const lacet = u.tete.rotation.y;
-    const t = P(x - Math.sin(lacet) * .05, 1.86 + u.tete.rotation.x * .1, z); if (!t) return;
-    const r = .37 * t.k;
+    const t = P(x - Math.sin(lacet) * .07, 2.02 + u.tete.rotation.x * .14, z); if (!t) return;
+    const r = .52 * t.k;
     rond({ x: t.x - r * .95, y: t.y + r * .05 }, r * .24, col(peau, 0, .9), r * .3);
     rond({ x: t.x + r * .95, y: t.y + r * .05 }, r * .24, col(peau, 0, .9), r * .3);
     rond(t, r, peau);

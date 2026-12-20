@@ -1,35 +1,59 @@
-# PULL ! : ball-trap entre amis
+# Soirée jeux : PULL ! et BARILLET
 
-Jeu de tir aux pigeons d'argile : la **télé** affiche le terrain en 3D, chaque **téléphone** devient
-un fusil. Jusqu'à 4 joueurs dans la même pièce.
+Des jeux entre amis : la **télé** affiche le jeu et chaque **téléphone** sert de manette. On peut
+jouer jusqu'à 4 dans la même pièce. Un menu permet de choisir le jeu, puis d'y revenir pour passer
+à un autre, sans que personne n'ait à se reconnecter.
 
-## Jouer
+En ligne : https://kingdream-digital.github.io/bull-trap/
 
-1. Sur la télé, ouvrir `index.html` (navigateur de la TV, ordinateur branché en HDMI, Chromecast
-   ou AirPlay depuis un Mac).
-2. Chaque joueur scanne le QR code affiché (ou ouvre `manette.html` et tape le code à 4 lettres),
-   puis entre son prénom.
-3. Tenir le téléphone à plat, le haut pointé vers la télé, et appuyer sur **Recentrer le viseur**
-   en visant le milieu de l'écran.
-4. **FEU** pour tirer. Deux cartouches : quand c'est vide, on **glisse les cartouches** du bas
-   vers les canons verts pour recharger.
-5. Pendant l'attente, des plateaux d'entraînement volent déjà. **Lancer la partie** (télé ou
-   téléphone) : 10, 20 ou 30 plateaux, 1 point par plateau cassé, +1 pour un doublé (les deux
-   plateaux d'une volée cassés par le même joueur).
+## Rejoindre
 
-Sans gyroscope (ou si l'iPhone refuse l'accès au mouvement), la manette passe en **visée au doigt**.
-Le bouton **Jouer à la souris** sur la télé permet de tester sans téléphone.
+1. Ouvrir `index.html` sur la télé. Ça marche avec le navigateur de la TV, un ordinateur branché
+   en HDMI, un Chromecast, ou en AirPlay depuis un Mac.
+2. Chaque joueur scanne le QR code (ou ouvre `manette.html` et tape le code à 4 lettres), puis
+   entre son prénom.
+3. On choisit le jeu sur la télé ou sur n'importe quel téléphone.
+
+## PULL ! (ball-trap, 1 à 4 joueurs)
+
+- Tenir le téléphone à plat, le haut tourné vers la télé, puis viser le milieu de l'écran et
+  appuyer sur **Recentrer le viseur**.
+- Appuyer sur **FEU** pour tirer. On a deux cartouches. Quand c'est vide, on **glisse les
+  cartouches** vers les canons pour recharger.
+- On choisit une partie de 10, 20 ou 30 plateaux. Chaque plateau cassé rapporte 1 point. Un
+  **doublé** (les deux plateaux d'une volée cassés par le même joueur) rapporte 1 point de plus.
+- Sans gyroscope, on vise au doigt. Si le navigateur de la télé n'a pas de 3D (WebGL), le jeu
+  s'affiche quand même, en 2D.
+
+## BARILLET (2 à 4 joueurs, autour d'une table)
+
+- Chacun son tour, on fait tourner le barillet en le **balayant du doigt** sur son téléphone,
+  puis on **maintient la détente**.
+- Si on entend « Clic », on est sauvé. Si c'est « PAN ! », on est éliminé et on reçoit une pluie
+  de confettis et de peinture (version dessin animé).
+- Au départ, il y a 1 balle sur 6. Après chaque tour de table, on en ajoute une, jusqu'à 3.
+  Après un PAN, on recharge avec 1 balle. Le dernier joueur en lice gagne.
+
+Sur la télé, le bouton **Jouer à la souris** permet de tester sans téléphone.
 
 ## Comment ça marche
 
-- Page statique, aucune installation : `index.html` + `jeu.js` (télé, Three.js),
-  `manette.html` + `manette.js` (téléphone), `reseau.js` (réglages partagés), `lib/` (Three.js,
-  PeerJS, QR code, licences MIT).
-- Les téléphones et la télé se parlent en direct (WebRTC, via PeerJS). Le serveur gratuit
-  `0.peerjs.com` sert seulement à les présenter ; il faut donc une connexion internet.
-- **Il faut l'héberger en HTTPS** (Netlify, GitHub Pages, Vercel…) : sur iPhone, le gyroscope
-  n'est accessible que sur une page en HTTPS.
-- Tous les sons sont synthétisés dans le navigateur (aucun fichier audio).
+- C'est une page statique, sans installation ni étape de build :
+  - pour la télé : `index.html` et `hote.js` (menu, joueurs, réseau), `pull.js` (PULL ! en 3D),
+    `rendu2d.js` (rendu 2D de secours), `barillet.js` (BARILLET), `commun.js` (sons et outils) ;
+  - pour le téléphone : `manette.html` et `manette.js` ;
+  - les réglages partagés sont dans `reseau.js`, et les bibliothèques (Three.js, PeerJS, QR code,
+    sous licence MIT) dans `lib/`.
+- Pour **ajouter un jeu**, on crée un module qui exporte `creerXxx(hote)`, sur le modèle de
+  `barillet.js`, puis on le déclare dans `JEUX` (`hote.js`) avec une carte dans le menu.
+- Les téléphones et la télé communiquent directement (WebRTC, avec PeerJS). Le serveur gratuit
+  `0.peerjs.com` sert seulement à les mettre en relation : il faut donc une connexion internet.
+- Le jeu doit être hébergé en **HTTPS**, car sur iPhone le gyroscope ne marche que sur une page
+  sécurisée.
+- Tous les sons sont créés par le navigateur : il n'y a aucun fichier audio.
+- Après une mise à jour, augmenter le numéro `?v=` des scripts dans `index.html` et
+  `manette.html`, ainsi que celui des `import`, pour que les navigateurs ne gardent pas l'ancienne
+  version.
 
 ## Tester en local
 

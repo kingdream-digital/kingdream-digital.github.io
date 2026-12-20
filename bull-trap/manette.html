@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#14202b">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>PULL ! Manette</title>
+<title>Soirée jeux : manette</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
 <style>
-:root{--c:#e8433a;--ink:#14202b;--card:#fffdf6}
+:root{--c:#e8433a;--ink:#14202b;--card:#fffdf6;--gold:#ffd34d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:none}
 html,body{margin:0;height:100%;background:var(--ink);color:var(--ink);font:16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
-h1,.big,button{font-family:'Lilita One',Impact,system-ui,sans-serif;font-weight:400}
+h1,h2,.big,button{font-family:'Lilita One',Impact,system-ui,sans-serif;font-weight:400}
 .ecran{position:fixed;inset:0;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 14px);gap:12px}
 .ecran.on{display:flex}
-#accueil{background:linear-gradient(#2a7fe0,#9fd3ff 55%,#5fbf3a 55%);justify-content:center}
-#accueil .carte{background:var(--card);border-radius:24px;padding:24px 20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 30px #0004}
-#accueil h1{margin:0;font-size:56px;line-height:.9;color:#e8433a}
+#accueil{background:radial-gradient(circle at 15% 12%,#e8433a 0 10px,transparent 11px),radial-gradient(circle at 85% 20%,#f2a900 0 14px,transparent 15px),radial-gradient(circle at 75% 90%,#2f7de1 0 12px,transparent 13px),linear-gradient(160deg,#1d2f4a,#14202b 60%,#2a1530);justify-content:center}
+.carte{background:var(--card);border-radius:24px;padding:24px 20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 30px #0004}
+#accueil h1{margin:0;font-size:46px;line-height:.95;color:#e8433a}
 #accueil h1 small{display:block;font-size:18px;color:var(--ink);margin-top:6px}
 label{font-weight:800;font-size:14px;display:flex;flex-direction:column;gap:4px}
 input{font:22px 'Lilita One',sans-serif;padding:12px 14px;border-radius:14px;border:3px solid #d8d0bd;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text;touch-action:auto;width:100%}
@@ -25,42 +25,73 @@ input:focus{outline:none;border-color:#2f7de1}
 #code{letter-spacing:.3em;text-transform:uppercase}
 button{border:0;border-radius:16px;padding:14px 18px;font-size:24px;background:#e8433a;color:#fff;box-shadow:0 6px 0 #a52a23;min-height:52px}
 button:active{transform:translateY(4px);box-shadow:0 2px 0 #a52a23}
+button:disabled{background:#c9c2b3;box-shadow:0 6px 0 #9b9586}
 button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-size:17px;padding:10px 14px;min-height:44px}
 #msg{font-weight:800;font-size:14px;min-height:20px;color:#a52a23}
-
-#jeu{background:var(--card)}
 .haut{display:flex;align-items:center;gap:10px}
 .pastille{width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:20px 'Lilita One',sans-serif;flex:none}
-#nom{font-weight:800;font-size:18px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#score{font:40px 'Lilita One',sans-serif;line-height:1;color:var(--c)}
-#info{text-align:center;font-weight:800;font-size:15px;min-height:21px}
+.nom{font-weight:800;font-size:18px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.score{font:40px 'Lilita One',sans-serif;line-height:1;color:var(--c)}
 .modes{display:flex;gap:8px}
 .modes button{flex:1}
 .modes button.on{background:var(--ink);color:#fff;box-shadow:0 5px 0 #000}
+
+/* menu */
+#menu-m{background:linear-gradient(160deg,#1d2f4a,#14202b 60%,#2a1530);color:#fff}
+#menu-m h2{margin:4px 0 0;font-size:34px;color:var(--gold)}
+#menu-m p{margin:0;font-weight:800;color:#f5ecd9}
+.choix{flex:1;display:flex;flex-direction:column;gap:14px;min-height:0}
+.choix button{position:relative;overflow:hidden;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:18px;border-radius:22px;font-size:38px;gap:4px}
+.choix button span{font:800 15px Nunito,sans-serif;opacity:.9}
+.choix svg{position:absolute;right:16px;top:12px;width:42%;height:52%;pointer-events:none}
+.choix .pull{background:linear-gradient(#2a7fe0 0 55%,#56b332 55%);box-shadow:0 8px 0 #2b6e22}
+.choix .barillet{background:linear-gradient(#2e1a10 0 55%,#1f8a50 55%);box-shadow:0 8px 0 #0d4426}
+
+/* pull */
+#pull{background:var(--card)}
+#info{text-align:center;font-weight:800;font-size:15px;min-height:21px}
 #pave{flex:1;min-height:90px;border-radius:20px;background:repeating-linear-gradient(45deg,#eee9dc 0 12px,#e6e0d0 12px 24px);display:none;place-items:center;font-weight:800;color:#8a8475;text-align:center;padding:10px}
 #arme{flex:1;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;min-height:150px}
 #chambre{background:#3f9a4a;border-radius:24px;padding:14px 26px;display:flex;gap:18px;box-shadow:inset 0 -6px 0 #2e7a38}
-.trou{width:68px;height:68px;border-radius:50%;background:#1d2a20;box-shadow:inset 0 6px 10px #000a;display:grid;place-items:center}
+.trou{width:68px;height:68px;border-radius:50%;background:#1d2a20;box-shadow:inset 0 6px 10px #000a}
 .trou.plein{background:radial-gradient(circle,#b47a1a 0 18%,#f0c357 19% 58%,#c89a3a 59% 70%,#1d2a20 71%)}
 #plateau{display:flex;gap:26px;height:96px;align-items:flex-end}
-.cart{width:34px;height:92px;border-radius:8px 8px 4px 4px;background:linear-gradient(#e8433a 0 70%,#f0c357 70% 92%,#b48a2e 92%);box-shadow:0 4px 0 #0003;touch-action:none;cursor:grab;position:relative}
+.cart{width:34px;height:92px;border-radius:8px 8px 4px 4px;background:linear-gradient(#e8433a 0 70%,#f0c357 70% 92%,#b48a2e 92%);box-shadow:0 4px 0 #0003;touch-action:none;cursor:grab}
 .cart.vide{visibility:hidden}
 .cart.tire{transition:transform .15s}
 #indice{font-weight:800;font-size:14px;color:#8a8475;text-align:center;min-height:20px}
-#feu{min-height:28vh;font-size:64px;border-radius:28px;background:#e8433a;box-shadow:0 10px 0 #a52a23}
-#feu:active,#feu.pan{transform:translateY(8px);box-shadow:0 2px 0 #a52a23}
+#feu{min-height:26vh;font-size:64px;border-radius:28px}
 #feu.vide{background:#c9c2b3;box-shadow:0 10px 0 #9b9586}
+
+/* barillet */
+#bar-m{background:radial-gradient(circle at 50% 30%,#5a3522,#1a0d07 75%);color:#fff}
+#bar-m .nom{color:#fff}
+#b-titre{margin:4px 0 0;text-align:center;font-size:34px;line-height:1.05;color:var(--gold)}
+#b-texte{margin:0;text-align:center;font-weight:800;font-size:16px;color:#f5e6c8;min-height:22px}
+#b-zone{flex:1;display:grid;place-items:center;min-height:0}
+#b-cyl{width:min(70vw,42vh);aspect-ratio:1;touch-action:none;filter:drop-shadow(0 14px 10px #0008)}
+#b-cyl svg{width:100%;height:100%;display:block}
+#b-cyl.actif{cursor:grab;animation:invite 1.2s ease-in-out infinite}
+@keyframes invite{50%{transform:scale(1.04)}}
+#b-actions{display:flex;flex-direction:column;gap:10px}
+#b-detente{position:relative;overflow:hidden;min-height:22vh;font-size:30px;border-radius:26px}
+#b-detente i{position:absolute;left:0;bottom:0;height:100%;width:calc(var(--p,0) * 100%);background:#ffffff40;pointer-events:none}
+#bar-m.pan{animation:rouge .9s ease-out}
+#bar-m.clic{animation:vert .9s ease-out}
+@keyframes rouge{from{box-shadow:inset 0 0 0 100vmax #e8433acc}}
+@keyframes vert{from{box-shadow:inset 0 0 0 100vmax #58c25ecc}}
+
 .voile{position:fixed;inset:0;background:#14202bee;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
 .voile.on{display:flex}
 .voile .big{font-size:84px;line-height:1;color:var(--c)}
 .voile p{margin:0;font-size:18px;font-weight:800;max-width:22em}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <section id="accueil" class="ecran on">
   <form class="carte" id="form">
-    <h1>PULL !<small>Votre téléphone devient le fusil</small></h1>
+    <h1>SOIRÉE JEUX<small>Votre téléphone devient la manette</small></h1>
     <label>Code affiché sur la télé<input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text"></label>
     <label>Votre prénom<input id="prenom" maxlength="14" autocomplete="given-name"></label>
     <button type="submit">Rejoindre</button>
@@ -68,13 +99,23 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
   </form>
 </section>
 
-<section id="jeu" class="ecran">
-  <div class="haut"><div class="pastille" id="num">1</div><div id="nom"></div><div id="score">0</div></div>
+<section id="menu-m" class="ecran">
+  <div class="haut"><div class="pastille num">1</div><div class="nom"></div></div>
+  <h2>Choisissez un jeu</h2>
+  <p>Il s'ouvre sur la télé pour tout le monde.</p>
+  <div class="choix">
+    <button class="pull" data-choix="pull"><svg viewBox="0 0 120 80" aria-hidden="true"><ellipse cx="24" cy="18" rx="16" ry="7" fill="#fff" opacity=".85"/><path d="M8 74 Q50 10 86 34" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 6" opacity=".8"/><circle cx="90" cy="38" r="20" fill="none" stroke="#e8433a" stroke-width="4"/><path d="M90 12v10M90 54v10M64 38h10M106 38h10" stroke="#fff" stroke-width="3"/><ellipse cx="90" cy="38" rx="12" ry="4.5" fill="#ff7a1f"/></svg>PULL !<span>Ball-trap · le téléphone sert de fusil</span></button>
+    <button class="barillet" data-choix="barillet"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M33 2h14v10l-7 7-7-7z" fill="#e8433a"/><circle cx="40" cy="44" r="32" fill="#a9b2bb" stroke="#2b3036" stroke-width="3"/><g fill="#15181c"><circle cx="40" cy="24" r="7"/><circle cx="57" cy="34" r="7"/><circle cx="57" cy="54" r="7"/><circle cx="40" cy="64" r="7"/><circle cx="23" cy="54" r="7"/><circle cx="23" cy="34" r="7"/></g><circle cx="40" cy="44" r="5" fill="#d8dee4"/></svg>BARILLET<span>Autour de la table · 2 à 4 joueurs</span></button>
+  </div>
+</section>
+
+<section id="pull" class="ecran">
+  <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="score">0</div></div>
   <div class="modes" role="group" aria-label="Visée">
     <button class="sec on" id="mGyro">Visée au mouvement</button>
     <button class="sec" id="mDoigt">Visée au doigt</button>
   </div>
-  <div class="modes"><button class="sec" id="centrer">Recentrer le viseur</button><button class="sec" id="lancer">Lancer la partie</button></div>
+  <div class="modes"><button class="sec" id="centrer">Recentrer le viseur</button><button class="sec" id="lancer">Lancer la partie</button><button class="sec" id="p-menu">Menu</button></div>
   <div id="info"></div>
   <div id="pave">Glissez le doigt ici pour viser</div>
   <div id="arme">
@@ -85,10 +126,31 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
   <button id="feu">FEU</button>
 </section>
 
-<div class="voile" id="voile"><div class="big" id="vGrand"></div><p id="vTexte"></p><button id="vBouton">Lancer la partie</button></div>
+<section id="bar-m" class="ecran">
+  <div class="haut"><div class="pastille num">1</div><div class="nom"></div></div>
+  <h2 id="b-titre">BARILLET</h2>
+  <p id="b-texte"></p>
+  <div id="b-zone">
+    <div id="b-cyl" aria-label="Barillet : balayez pour le faire tourner">
+      <svg viewBox="-60 -60 120 120"><defs><radialGradient id="ac" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#eef2f6"/><stop offset=".5" stop-color="#9aa4ae"/><stop offset="1" stop-color="#4a525b"/></radialGradient></defs>
+        <g id="b-rot"><circle r="56" fill="url(#ac)" stroke="#2f353c" stroke-width="2.5"/>
+        <g fill="#5f6872"><ellipse cx="0" cy="-48" rx="5" ry="11" transform="rotate(30)"/><ellipse cx="0" cy="-48" rx="5" ry="11" transform="rotate(90)"/><ellipse cx="0" cy="-48" rx="5" ry="11" transform="rotate(150)"/><ellipse cx="0" cy="-48" rx="5" ry="11" transform="rotate(210)"/><ellipse cx="0" cy="-48" rx="5" ry="11" transform="rotate(270)"/><ellipse cx="0" cy="-48" rx="5" ry="11" transform="rotate(330)"/></g>
+        <g fill="#15181c"><circle cx="0" cy="-30" r="11"/><circle cx="26" cy="-15" r="11"/><circle cx="26" cy="15" r="11"/><circle cx="0" cy="30" r="11"/><circle cx="-26" cy="15" r="11"/><circle cx="-26" cy="-15" r="11"/></g>
+        <circle r="9" fill="#c9d1d9"/><circle r="4" fill="#4a525b"/></g>
+      </svg>
+    </div>
+  </div>
+  <div id="b-actions">
+    <button id="b-tourner">Faire tourner</button>
+    <button id="b-detente"><i></i>MAINTENIR LA DÉTENTE</button>
+    <div class="modes"><button class="sec" id="b-lancer">Lancer la partie</button><button class="sec" id="b-menu">Menu</button></div>
+  </div>
+</section>
 
-<script src="lib/peerjs.min.js?v=3"></script>
-<script src="reseau.js?v=3"></script>
-<script src="manette.js?v=3"></script>
+<div class="voile" id="voile"><div class="big" id="vGrand"></div><p id="vTexte"></p><button id="vRejouer">Rejouer</button><button class="sec" id="vMenu">Menu</button></div>
+
+<script src="lib/peerjs.min.js?v=5"></script>
+<script src="reseau.js?v=5"></script>
+<script src="manette.js?v=5"></script>
 </body>
 </html>
