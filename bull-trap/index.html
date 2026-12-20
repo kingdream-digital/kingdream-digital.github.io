@@ -89,7 +89,7 @@ button.sec.on{background:var(--sky);box-shadow:0 .7vh 0 #1c5aa0}
       <div id="qr" aria-label="QR code pour rejoindre"></div>
       <div>
         <p><b>1.</b> Scannez le QR code avec votre téléphone<br>ou ouvrez <span id="lien">…</span> et tapez le code :</p>
-        <div id="code" class="big">…</div>
+        <div id="code" class="big">----</div>
         <p style="margin-top:1vh"><b>2.</b> Tenez le téléphone à plat, le haut pointé vers l'écran, et tirez sur les plateaux orange.</p>
       </div>
     </div>
@@ -117,9 +117,14 @@ button.sec.on{background:var(--sky);box-shadow:0 .7vh 0 #1c5aa0}
   <button id="son" class="sec">Activer le son</button>
   <div id="aide"></div>
 </div>
-<script src="lib/peerjs.min.js"></script>
-<script src="lib/qrcode.js"></script>
-<script src="reseau.js"></script>
-<script type="module" src="jeu.js"></script>
+<script>
+// Affiche à l'écran toute erreur (utile pour un diagnostic sur photo)
+window.onerror = (m, f, l) => { const e = document.getElementById('etat'); if (e) e.textContent = 'Erreur : ' + m + ' (' + String(f).split('/').pop() + ':' + l + ')'; };
+window.addEventListener('unhandledrejection', (ev) => window.onerror(String(ev.reason), 'promesse', 0));
+</script>
+<script src="lib/peerjs.min.js?v=3"></script>
+<script src="lib/qrcode.js?v=3"></script>
+<script src="reseau.js?v=3"></script>
+<script type="module" src="jeu.js?v=3"></script>
 </body>
 </html>

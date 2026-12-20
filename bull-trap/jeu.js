@@ -1,5 +1,5 @@
 // PULL ! : la partie télé (décor 3D, plateaux, scores, réseau hôte).
-import * as THREE from './lib/three.module.min.js';
+import * as THREE from './lib/three.module.min.js?v=3';
 
 const $ = (s) => document.querySelector(s);
 const COULEURS = ['#e8433a', '#2f7de1', '#f2a900', '#8b4fd8'];
