@@ -75,11 +75,12 @@ export function creerTennis(hote) {
   const S = {
     phase: 'salle', but: 3, niveau: 1, eq: [[], []], pts: [0, 0], jeux: [0, 0], servEq: 0, servK: [0, 0], faute: 0,
     etape: '', tEtape: 0, t: 0, tp: 0, balle: null, texte: null, sous: '', vitesse: null, marques: [], serveur: null,
-    double: false, gagnant: -1, attenteServ: 0, journal: [], bulles: [],
+    double: false, gagnant: -1, attenteServ: 0, journal: [], bulles: [], cible: null, secousse: 0,
   };
   const joueurs = [];
   const confettis = [];
   let actif = false, raf = 0, dernier = 0, minuteur = 0;
+  const cam = { s: 1, x: 0, y: 0, fx: 0, fy: 0 }; // caméra qui suit doucement la balle
   const salle = $('#te-salle'), boutonsSouris = $('#te-souris');
 
   // Un « P » est un joueur sur le court : humain (j) ou ordinateur (j = null)
@@ -205,6 +206,7 @@ export function creerTennis(hote) {
     tirer(b, tx, ty, 23 + 22 * p, 6, false);
     S.vitesse = { txt: `SERVICE ${Math.round(Math.hypot(b.vx, b.vy, b.vz) * 3.6)} KM/H`, t: 0 };
     b.frappeur = P; b.service = true; b.rebonds = 0;
+    prevoirRebond();
     S.etape = 'echange'; S.tEtape = 0; S.sous = '';
     P.st.coups++;
     SON.frappe(.6 + p * .4);
@@ -251,17 +253,24 @@ export function creerTennis(hote) {
     tx += rnd(-err, err); ty += P.f * rnd(-err, err);
     b.n = (b.n || 0) + 1;                                                 // l'échange s'accélère
     let vh = (14 + 20 * p) * (1 + Math.min(.3, b.n * .02)), spin = 3 + 7 * p;
-    if (p < .22) { vh = 10.5; spin = 0; ty = P.f * rnd(9, 10.8); }       // amorti : lob
-    if (b.z > 2.1 && p > .5) { vh = 27 + 10 * p; spin = 2; ty = P.f * rnd(6, 9); } // smash
+    const amorti = p < .22, smash = b.z > 2.1 && p > .5;
+    if (amorti) { vh = 10.5; spin = 0; ty = P.f * rnd(9, 10.8); }       // amorti : lob
+    if (smash) { vh = 27 + 10 * p; spin = 2; ty = P.f * rnd(6, 9); } // smash
     const corriger = Math.abs(tau) < .22 || Math.random() < .6;
     tirer(b, tx, ty, vh, spin, corriger);
-    b.frappeur = P; b.service = false; b.rebonds = 0;
+    b.frappeur = P; b.service = false; b.rebonds = 0; b.tente = false;
+    b.smash = smash; b.amorti = amorti;
+    prevoirRebond();
     P.st.coups++;
     S.vitesse = { txt: `${Math.round(Math.hypot(b.vx, b.vy, b.vz) * 3.6)} KM/H`, t: 0, petit: true };
     SON.frappe(.4 + p * .6);
     signal(P, Math.abs(tau) < .12 ? 'parfait' : 'ok');
-    if (P.j && Math.abs(tau) < .1) S.bulles.push({ P, txt: 'PARFAIT !', t: 0 });
-    else if (p > .85) S.bulles.push({ P, txt: 'PUISSANT !', t: 0 });
+    if (smash) { bulle({ P, txt: 'SMASH !', c: '#ff9f1c', gros: true, t: 0 }); S.secousse = .3; SON.boum(); }
+    else if (P.j && Math.abs(tau) < .1) bulle({ P, txt: 'PARFAIT !', t: 0 });
+    else if (P.j && tau < -.17) bulle({ P, txt: 'UN PEU TÔT', c: '#ffb04d', t: 0 });
+    else if (P.j && tau > .1) bulle({ P, txt: 'UN PEU TARD', c: '#ffb04d', t: 0 });
+    else if (amorti) bulle({ P, txt: 'AMORTI !', t: 0 });
+    else if (p > .85) bulle({ P, txt: 'PUISSANT !', t: 0 });
     plan();
   }
 
@@ -326,6 +335,14 @@ export function creerTennis(hote) {
     // le partenaire couvre l'autre moitié
     for (const Q of eq) if (Q !== P) { Q.cx = -Math.sign(P.cx || 1) * 2.4; Q.cy = -Q.f * 10.8; }
   }
+  // une seule bulle à la fois au-dessus d'un joueur
+  function bulle(o) { S.bulles = S.bulles.filter((u) => u.P !== o.P); S.bulles.push(o); }
+  // où la balle va-t-elle toucher le sol : on l'affiche par un rond sur le court
+  function prevoirRebond() {
+    const b = S.balle; S.cible = null; if (!b) return;
+    const r = simuler(b, 4, (c, t, ev) => (ev === 'rebond' ? { x: c.x, y: c.y, t } : null));
+    if (r) S.cible = { x: r.x, y: r.y, t: 0, c: COULEURS[b.frappeur.slot] };
+  }
   // dans combien de temps (temps de jeu) la balle traverse-t-elle le plan de frappe du joueur
   function arrivee(P) {
     const b = S.balle; if (!b) return null;
@@ -349,11 +366,11 @@ export function creerTennis(hote) {
     if (passe) {
       // balle déjà passée : un peu de retard est permis
       const retard = Math.abs(b.y - P.y) / Math.max(1, Math.abs(b.vy)) / TS;
-      if (retard > AR || Math.abs(b.x - P.x) > 1.8) { S.journal.push(`tard ${P.nom} ${retard.toFixed(2)}`); coupDansLeVide(P); return; }
+      if (retard > AR || Math.abs(b.x - P.x) > 1.8) { S.journal.push(`tard ${P.nom} ${retard.toFixed(2)}`); coupDansLeVide(P, Math.abs(b.x - P.x) > 1.8 ? 'loin' : 'tard'); return; }
       lancerCoup(P, p, retard, 0);
       return;
     }
-    if (dtR > AV || Math.abs(A.x - P.x) > 1.8 || A.z > 3) { S.journal.push(`vide ${P.nom} dtR ${dtR.toFixed(2)} dx ${(A.x - P.x).toFixed(2)} z ${A.z.toFixed(2)} P ${P.x.toFixed(1)},${P.y.toFixed(1)} cible ${P.cx.toFixed(1)},${P.cy.toFixed(1)}`); coupDansLeVide(P); return; }
+    if (dtR > AV || Math.abs(A.x - P.x) > 1.8 || A.z > 3) { S.journal.push(`vide ${P.nom} dtR ${dtR.toFixed(2)} dx ${(A.x - P.x).toFixed(2)} z ${A.z.toFixed(2)} P ${P.x.toFixed(1)},${P.y.toFixed(1)} cible ${P.cx.toFixed(1)},${P.cy.toFixed(1)}`); coupDansLeVide(P, dtR > AV ? 'tot' : A.z > 3 ? 'haut' : 'loin'); return; }
     lancerCoup(P, p, -dtR, dtR);
   }
   function lancerCoup(P, p, tau, dans) {
@@ -361,9 +378,12 @@ export function creerTennis(hote) {
     P.seq = [{ nom: P.cote, de, a: 5, dur: Math.max(.06, dans) }, { nom: P.cote, de: 5, a: 10, dur: .4 }];
     P.coup = { p, tau, t: S.t + dans };
   }
-  function coupDansLeVide(P) {
+  function coupDansLeVide(P, pourquoi) {
     P.seq = [{ nom: P.cote, de: 1, a: 10, dur: .55 }];
-    signal(P, 'vide');
+    const b = S.balle; if (b && pourquoi) b.tente = true;
+    const txt = { tot: 'TROP TÔT !', tard: 'TROP TARD !', loin: 'TROP LOIN !', haut: 'TROP HAUT !' }[pourquoi];
+    if (txt) bulle({ P, txt, c: '#ff6b5e', t: 0 });
+    signal(P, pourquoi === 'tot' || pourquoi === 'tard' ? pourquoi : 'vide');
   }
 
   // ----- fin d'un point -----
@@ -371,7 +391,7 @@ export function creerTennis(hote) {
     if (S.etape === 'point' || S.phase !== 'jeu') return;
     const b = S.balle; if (b) b.mort = true;
     S.journal.push(`${txt} → ${eqG} | frappeur ${b && b.frappeur.nom} serv ${b && b.service} reb ${b && b.rebonds} y ${b && b.y.toFixed(1)} x ${b && b.x.toFixed(1)}`);
-    S.etape = 'point'; S.tEtape = 0;
+    S.etape = 'point'; S.tEtape = 0; S.cible = null;
     for (const P of tous()) { P.coup = null; P.plan = null; }
     const fautif = b && b.frappeur;
     if (b && b.frappeur && b.frappeur.eq === eqG && !b.service) b.frappeur.st.gagnants++;
@@ -399,6 +419,7 @@ export function creerTennis(hote) {
     if (S.etape === 'point') return;
     const b = S.balle; if (b) b.mort = true;
     S.journal.push(`${txt} serv x ${b && b.x.toFixed(1)} y ${b && b.y.toFixed(1)}`);
+    S.cible = null;
     if (!S.faute) {
       S.faute = 1; S.etape = 'point'; S.tEtape = 0;
       S.texte = { txt, c: '#ff6b5e', t: 0 }; S.sous = '2e balle';
@@ -435,8 +456,16 @@ export function creerTennis(hote) {
       if (b.service) { P.st.aces++; S.faute = 0; return point(P.eq, 'ACE !', '#ffd34d'); }
       S.faute = 0;
       const g = P.eq;
-      return point(g, pick(['POINT !', 'GAGNANT !', 'IMPARABLE !']), '#ffd34d');
+      return point(g, ...texteGagnant(b));
     }
+  }
+
+  // le titre du point : un smash, une balle que l'adversaire n'a même pas touchée, ou une qu'il a ratée
+  function texteGagnant(b) {
+    if (b.smash) return ['SMASH GAGNANT !', '#ff9f1c'];
+    if (b.amorti) return ['AMORTI GAGNANT !', '#ffd34d'];
+    if (b.tente) return ['IMPARABLE !', '#ffd34d'];
+    return ['GAGNANT !', '#d9f03a'];
   }
 
   function terminer() {
@@ -484,7 +513,7 @@ export function creerTennis(hote) {
     const loin = Math.abs(A.x - P.x) > 1.6;
     let rate = nv.rate + (loin ? .5 : 0) + (Math.hypot(S.balle.vx, S.balle.vy) > 30 ? .08 : 0) + Math.min(.35, (S.balle.n || 0) * .02);
     if (P.j) rate = .02;
-    if (Math.random() < rate) { P.seq = [{ nom: P.cote, de: 1, a: 10, dur: .5 }]; return; }
+    if (Math.random() < rate) { P.seq = [{ nom: P.cote, de: 1, a: 10, dur: .5 }]; S.balle.tente = true; return; }
     const tau = rnd(-nv.prec, nv.prec);
     lancerCoup(P, rnd(...nv.p), tau, dtR);
   }
@@ -550,13 +579,14 @@ export function creerTennis(hote) {
           if (ev === 'filet' && S.etape === 'echange') {
             SON.filet();
             if (b.service) faute('FILET'); else point(1 - b.frappeur.eq, 'FILET !', '#ff6b5e');
-          } else if (ev === 'rebond') rebond();
+          } else if (ev === 'rebond') { S.cible = null; rebond(); }
         }
         b.trace.push({ x: b.x, y: b.y, z: b.z }); if (b.trace.length > 9) b.trace.shift();
-        if (S.etape === 'echange' && b.rebonds >= 1 && Math.abs(b.y) > 22) point(b.frappeur.eq, 'POINT !', '#ffd34d');
+        if (S.etape === 'echange' && b.rebonds >= 1 && Math.abs(b.y) > 22) point(b.frappeur.eq, ...texteGagnant(b));
       }
     }
     for (const m of S.marques) m.t += dt;
+    if (S.cible) S.cible.t += dt;
     for (const u of S.bulles) u.t += dt;
     S.bulles = S.bulles.filter((u) => u.t < 1.1);
     S.marques = S.marques.filter((m) => m.t < 1.6);
@@ -618,6 +648,21 @@ export function creerTennis(hote) {
       g.beginPath(); g.ellipse(p.x, p.y, p.k * .14 * (1 + m.t * .4), p.k * .06 * (1 + m.t * .4), 0, 0, TAU); g.stroke();
     }
   }
+  function dessinerCible() {
+    const c = S.cible; if (!c || !S.balle || S.balle.mort) return;
+    const r = .55, o = proj(c.x, c.y, 0);
+    const rx = Math.abs(proj(c.x + r, c.y, 0).x - proj(c.x - r, c.y, 0).x) / 2;
+    const ry = Math.abs(proj(c.x, c.y - r, 0).y - proj(c.x, c.y + r, 0).y) / 2;
+    const a = Math.min(1, c.t / .15), pulse = 1 + .12 * Math.sin(c.t * 14);
+    g.save(); g.globalAlpha = a;
+    g.fillStyle = c.c + '33'; g.beginPath(); g.ellipse(o.x, o.y, rx, ry, 0, 0, TAU); g.fill();
+    g.lineWidth = Math.max(2, rx * .09); g.strokeStyle = c.c;
+    g.beginPath(); g.ellipse(o.x, o.y, rx * pulse, ry * pulse, 0, 0, TAU); g.stroke();
+    g.lineWidth = Math.max(1.5, rx * .06); g.strokeStyle = '#ffffffcc';
+    g.beginPath(); g.ellipse(o.x, o.y, rx * .45, ry * .45, 0, 0, TAU); g.stroke();
+    g.fillStyle = '#fff'; g.beginPath(); g.ellipse(o.x, o.y, rx * .1, ry * .1, 0, 0, TAU); g.fill();
+    g.restore();
+  }
   function dessinerFilet() {
     const d = IMG.donnees; if (!IMG.filet || !d) return;
     const f = d.filet;
@@ -632,6 +677,7 @@ export function creerTennis(hote) {
       return;
     }
     dessinerMarques();
+    dessinerCible();
     const b = S.balle;
     if (b && !b.lance) ombreBalle(b);
     const objets = tous().map((P) => ({ y: P.y, f: () => dessinerJoueur(P) }));
@@ -687,14 +733,18 @@ export function creerTennis(hote) {
     }
     g.restore();
   }
-  function titres(dt) {
+  function bulles() {
     const u = H / 100;
     for (const b of S.bulles) {
-      const p = proj(b.P.x, b.P.y, 2.3 + b.t * .8), a = Math.min(1, (1.1 - b.t) * 3);
-      g.globalAlpha = a; g.font = `${u * 3.4}px 'Lilita One', sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.lineWidth = u * .7; g.strokeStyle = '#0a1830'; g.lineJoin = 'round'; g.strokeText(b.txt, p.x, p.y);
-      g.fillStyle = '#d9f03a'; g.fillText(b.txt, p.x, p.y); g.globalAlpha = 1;
+      const p = proj(b.P.x, b.P.y, 2.75 + b.t * .8), a = Math.min(1, (1.1 - b.t) * 3);
+      const e = b.gros ? 1 + .35 * Math.max(0, 1 - b.t / .2) : 1;
+      g.globalAlpha = a; g.font = `${u * (b.gros ? 5.2 : 3.4) * e}px 'Lilita One', sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.lineWidth = u * (b.gros ? 1 : .7); g.strokeStyle = '#0a1830'; g.lineJoin = 'round'; g.strokeText(b.txt, p.x, p.y);
+      g.fillStyle = b.c || '#d9f03a'; g.fillText(b.txt, p.x, p.y); g.globalAlpha = 1;
     }
+  }
+  function titres(dt) {
+    const u = H / 100;
     if (S.vitesse) S.vitesse.t += dt;
     if (S.texte) {
       S.texte.t += dt;
@@ -722,13 +772,35 @@ export function creerTennis(hote) {
     for (let i = confettis.length - 1; i >= 0; i--) if (confettis[i].t <= 0) confettis.splice(i, 1);
     for (const c of confettis) { g.save(); g.translate(c.x, c.y); g.rotate(c.r); g.fillStyle = c.c; g.fillRect(-c.s / 2, -c.s / 4, c.s, c.s / 2); g.restore(); }
   }
+  // la caméra se rapproche un peu pendant le jeu et suit la balle, sans jamais montrer le bord de l'image
+  function camera(dt) {
+    let z = 1, fx = W / 2, fy = H / 2;
+    const b = S.balle;
+    if (S.phase === 'jeu' && IMG.pret) {
+      z = 1.1;
+      if (b) { const p = proj(b.x, b.y, Math.min(b.z, 2.5)); fx = p.x; fy = p.y; }
+    }
+    const k = Math.min(1, dt * 2.2);
+    cam.s = lerp(cam.s, z, Math.min(1, dt * 1.5));
+    cam.fx = lerp(cam.fx || W / 2, fx, k); cam.fy = lerp(cam.fy || H / 2, fy, k);
+    const mx = (cam.s - 1) * W / 2, my = (cam.s - 1) * H / 2;
+    let x = -(cam.fx - W / 2) * (cam.s - 1) * .9, y = -(cam.fy - H / 2) * (cam.s - 1) * .9;
+    if (S.secousse > 0) { S.secousse = Math.max(0, S.secousse - dt); const f = S.secousse * H * .025; x += rnd(-f, f); y += rnd(-f, f); }
+    cam.x = borne(x, -mx, mx); cam.y = borne(y, -my, my);
+    fond.style.transform = cam.s > 1.0005 ? `translate(${cam.x}px,${cam.y}px) scale(${cam.s})` : '';
+  }
   function boucle(ts) {
     if (!actif) return;
     raf = requestAnimationFrame(boucle);
     const dt = Math.min(.05, (ts - (dernier || ts)) / 1000); dernier = ts;
     if (S.phase === 'jeu' && IMG.pret) maj(dt);
     else if (IMG.pret) { S.t += dt; for (const P of tous()) animer(P, dt); }
+    camera(dt);
+    g.save();
+    g.translate(W / 2 + cam.x, H / 2 + cam.y); g.scale(cam.s, cam.s); g.translate(-W / 2, -H / 2);
     scene();
+    bulles();
+    g.restore();
     tableau();
     titres(dt);
     effets(dt);
@@ -754,6 +826,7 @@ export function creerTennis(hote) {
     },
     entrer() {
       actif = true; cv.style.display = 'block'; fond.style.display = 'block'; taille();
+      Object.assign(cam, { s: 1, x: 0, y: 0, fx: 0, fy: 0 }); fond.style.transform = ''; S.cible = null;
       S.phase = 'salle'; S.etape = ''; S.texte = null; S.sous = ''; S.pts = [0, 0]; S.jeux = [0, 0]; S.marques = [];
       vitrine();
       charger();
@@ -763,7 +836,7 @@ export function creerTennis(hote) {
     },
     sortir() {
       actif = false; cancelAnimationFrame(raf); clearTimeout(minuteur);
-      cv.style.display = 'none'; fond.style.display = 'none'; salle.style.display = 'none'; boutonsSouris.style.display = 'none';
+      cv.style.display = 'none'; fond.style.display = 'none'; fond.style.transform = ''; salle.style.display = 'none'; boutonsSouris.style.display = 'none';
       joueurs.length = 0; confettis.length = 0; S.phase = 'salle'; S.balle = null;
     },
     peutQuitter: () => S.phase !== 'jeu',

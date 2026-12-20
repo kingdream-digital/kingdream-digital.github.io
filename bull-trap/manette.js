@@ -746,6 +746,8 @@
     else if (ev === 'ok') { vibre(40); x.textContent = 'Bien frappé !'; }
     else if (ev === 'avous') { vibre(15); x.textContent = 'La balle est pour vous !'; }
     else if (ev === 'vide') { x.textContent = 'Dans le vide… attendez que la balle arrive sur vous.'; }
+    else if (ev === 'tot') { vibre(15); x.textContent = 'Trop tôt ! Attendez que la balle arrive sur vous.'; }
+    else if (ev === 'tard') { vibre(15); x.textContent = 'Trop tard ! Frappez un peu avant.'; }
   }
   $('#te-frapper').addEventListener('pointerdown', (e) => { e.preventDefault(); frapperTennis(.7); });
   function choisirTeMode(m) {
