@@ -52,8 +52,6 @@ button.sec.on{background:var(--sky);box-shadow:0 .7vh 0 #1c5aa0}
 .seg button{font-size:2.1vh;padding:1vh 1.3vw;background:#e3dccb;color:var(--ink);box-shadow:0 .5vh 0 #b7ae99}
 .seg button.on{background:var(--ink);color:#fff;box-shadow:0 .5vh 0 #000}
 #etat{font-size:1.8vh;opacity:.75}
-#sans3d{display:none;position:fixed;right:3vw;top:50%;transform:translateY(-50%);width:min(44vw,700px);background:var(--card);border-radius:3vh;padding:3.5vh 2.5vw;font-size:2.6vh;line-height:1.5;box-shadow:0 2vh 6vh #0003}
-#sans3d b{display:block;font:4vh 'Lilita One',sans-serif;color:var(--red);margin-bottom:1vh}
 :focus-visible{outline:.4vh solid var(--sky);outline-offset:.3vh}
 
 #hud{position:fixed;left:0;right:0;top:2vh;display:none;flex-direction:column;align-items:center;gap:1.2vh;pointer-events:none}
@@ -103,9 +101,6 @@ button.sec.on{background:var(--sky);box-shadow:0 .7vh 0 #1c5aa0}
       <button id="plein" class="sec">Plein écran</button>
     </div>
     <div id="etat">Connexion au serveur…</div>
-    <div id="sans3d"><b>La 3D ne démarre pas sur ce navigateur.</b> Activez l'accélération graphique, puis redémarrez le navigateur :<br><br>
-    <b style="font:inherit;color:inherit;display:inline">Chrome, Edge, Opera :</b> Paramètres › Système › « Utiliser l'accélération graphique si disponible ».<br><br>
-    Ou ouvrez cette page avec Firefox.</div>
   </section>
   <div id="hud"><div id="plateau"></div><div id="scores"></div></div>
   <div id="centre"><div class="big"></div></div>
@@ -125,6 +120,6 @@ window.addEventListener('unhandledrejection', (ev) => window.onerror(String(ev.r
 <script src="lib/peerjs.min.js?v=3"></script>
 <script src="lib/qrcode.js?v=3"></script>
 <script src="reseau.js?v=3"></script>
-<script type="module" src="jeu.js?v=3"></script>
+<script type="module" src="jeu.js?v=4"></script>
 </body>
 </html>

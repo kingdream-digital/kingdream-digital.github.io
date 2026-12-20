@@ -1,5 +1,6 @@
 // PULL ! : la partie télé (décor 3D, plateaux, scores, réseau hôte).
-import * as THREE from './lib/three.module.min.js?v=3';
+import * as THREE from './lib/three.module.min.js?v=4';
+import { creerRendu2D } from './rendu2d.js?v=4';
 
 const $ = (s) => document.querySelector(s);
 const COULEURS = ['#e8433a', '#2f7de1', '#f2a900', '#8b4fd8'];
@@ -8,26 +9,27 @@ const PEAUX = ['#f2c7a5', '#f6d2b5', '#8d5a3b', '#f0c09a'];
 const STYLES = ['pics', 'meche', 'boucles', 'chignon'];
 
 // ---------- Rendu ----------
-// Sans WebGL (accélération graphique coupée, vieux pilote), on garde le réseau
-// et le QR code, et on explique comment activer la 3D.
-let renderer, sans3D = false;
-try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
-catch {
-  sans3D = true;
-  renderer = { setPixelRatio() {}, setSize() {}, render() {}, shadowMap: {}, capabilities: { getMaxAnisotropy: () => 1 }, domElement: document.createElement('div') };
-}
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-document.body.prepend(renderer.domElement);
-
 const scene = new THREE.Scene();
 const HORIZON = new THREE.Color('#cdebff');
 scene.fog = new THREE.Fog(HORIZON, 140, 460);
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 1200);
 camera.position.set(0, 2.7, 9.5);
 camera.lookAt(0, 5.6, -30);
+// Ce que l'affichage 2D de secours doit connaître du décor
+const D = { arbres: [], tribunes: [], cabanes: [], drapeaux: [], collines: [], nuages: [], mancheAir: null, COULEURS, PEAUX, CHEVEUX, STYLES };
+// Sans WebGL (accélération graphique coupée, vieux pilote, certaines TV),
+// on passe à l'affichage 2D : même scène, même caméra, mêmes tirs.
+let renderer, sans3D = false;
+try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
+catch {
+  sans3D = true;
+  renderer = creerRendu2D(THREE, document.createElement('canvas'), camera, D);
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
 
 addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
@@ -86,6 +88,7 @@ scene.add(soleil, soleil.target);
     c.scale.set(rnd(70, 120), rnd(14, 26), 60);
     c.position.set(-320 + i * 80 + rnd(-20, 20), -4, -300 + rnd(-30, 10));
     scene.add(c);
+    D.collines.push({ x: c.position.x, z: c.position.z, sx: c.scale.x, sy: c.scale.y });
   }
 }
 const FEUILLES = ['#3e9e35', '#4caf3a', '#5bbd44', '#378f2f'].map((c) => mat(c, { flat: true }));
@@ -94,12 +97,15 @@ function arbre(x, z, s) {
   const g = new THREE.Group();
   const t = new THREE.Mesh(new THREE.CylinderGeometry(.22 * s, .32 * s, 2.2 * s, 6), TRONC);
   t.position.y = 1.1 * s; g.add(t);
-  const n = 2 + (Math.random() * 2 | 0);
+  const n = 2 + (Math.random() * 2 | 0), blobs = [];
   for (let i = 0; i < n; i++) {
-    const f = new THREE.Mesh(new THREE.IcosahedronGeometry(rnd(1.3, 1.8) * s, 1), pick(FEUILLES));
+    const r = rnd(1.3, 1.8) * s, m = pick(FEUILLES);
+    const f = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), m);
     f.position.set(rnd(-.7, .7) * s, (2.6 + i * .7) * s, rnd(-.5, .5) * s);
     f.castShadow = true; g.add(f);
+    blobs.push({ x: f.position.x, y: f.position.y, z: f.position.z, r, c: '#' + m.color.getHexString() });
   }
+  D.arbres.push({ x, z, s, blobs });
   g.position.set(x, 0, z);
   g.rotation.y = rnd(0, 6);
   scene.add(g);
@@ -134,6 +140,12 @@ for (let z = -60; z <= -10; z += rnd(7, 10)) { arbre(rnd(-52, -46), z, rnd(1.4, 
     const dos = new THREE.Mesh(new THREE.BoxGeometry(w, 9.6, .6), mat('#1f3f78'));
     dos.position.set(0, 4.8, -4.2); g.add(dos);
     g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g);
+    const pub = [];
+    for (let r = 0; r < 7; r++) for (let c = 0; c < Math.round(w / 1.4); c++) {
+      if (Math.random() < .2) continue;
+      pub.push({ u: (c + .5) / Math.round(w / 1.4), v: .08 + r * .13, c: pick(['#e8433a', '#ffffff', '#f2a900', '#2f7de1', '#58c25e', '#8b4fd8', '#f4d1b0']) });
+    }
+    D.tribunes.push({ x, z, w, rot, public: pub });
   };
   tribune(-70, -66, 60, .35); tribune(70, -66, 60, -.35); tribune(0, -104, 90, 0);
 }
@@ -153,6 +165,7 @@ const CABANES = [[-16, -30], [-7, -40], [2, -34], [11, -44], [19, -28]].map(([x,
   const p = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), new THREE.MeshStandardMaterial({ map: cible, roughness: .8 }));
   p.position.set(0, .68, .91); g.add(p);
   g.position.set(x, 0, z); g.rotation.y = -x * .01; scene.add(g);
+  D.cabanes.push({ x, z, rot: -x * .01 });
   return new THREE.Vector3(x, 1.7, z);
 });
 // manche à air
@@ -166,6 +179,7 @@ const mancheAir = new THREE.Group();
   const pivot = new THREE.Group(); pivot.position.y = 7.6; pivot.add(sock);
   mancheAir.add(mat_, pivot); mancheAir.userData.pivot = pivot;
   mancheAir.position.set(30, 0, -40); scene.add(mancheAir);
+  D.mancheAir = mancheAir;
 }
 // drapeaux
 const DRAPEAUX = [];
@@ -175,6 +189,7 @@ for (const [x, z] of [[-34, -50], [-26, -20], [36, -22], [-44, -58]]) {
   const d = new THREE.Mesh(new THREE.PlaneGeometry(1.4, .9, 6, 1), mat('#e8433a', { extra: { side: THREE.DoubleSide } }));
   d.position.set(.7, 3.5, 0);
   g.add(m, d); g.position.set(x, 0, z); scene.add(g); DRAPEAUX.push(d);
+  D.drapeaux.push({ x, z });
 }
 // nuages
 const NUAGES = [];
@@ -188,7 +203,7 @@ const NUAGES = [];
       b.scale.y = .65; g.add(b);
     }
     g.position.set(rnd(-260, 260), rnd(45, 85), rnd(-330, -200));
-    scene.add(g); NUAGES.push(g);
+    scene.add(g); NUAGES.push(g); D.nuages.push(g);
   }
 }
 
@@ -487,7 +502,7 @@ function ouvrir() {
   try { sessionStorage.setItem('pull-code', code); } catch {}
   if (!P.Peer) { etat('Bibliothèque réseau introuvable.'); return; }
   peer = new P.Peer(P.prefixe + code, P.options());
-  peer.on('open', () => { etat('Prêt : les téléphones peuvent rejoindre.'); afficherCode(); });
+  peer.on('open', () => { etat('Prêt : les téléphones peuvent rejoindre.' + (sans3D ? ' (affichage simplifié : la 3D n\'est pas disponible sur ce navigateur)' : '')); afficherCode(); });
   peer.on('connection', (conn) => {
     conn.on('data', (d) => reception(conn, d));
     conn.on('close', () => perte(conn));
@@ -608,7 +623,7 @@ function boucle() {
 window.PULL.debug = { plateaux, camera, joueurs, W };
 phase('salle');
 majSalle();
-if (sans3D) $('#sans3d').style.display = 'block';
+if (sans3D) renderer.etat = { plateaux, eclats, joueurs, W, COULEURS, PEAUX, CHEVEUX, STYLES };
 ouvrir();
 majSon();
 boucle();
