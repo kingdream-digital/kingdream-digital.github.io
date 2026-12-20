@@ -1,4 +1,4 @@
-# Soirée jeux : PULL !, BARILLET, LA PÊCHE et BOWLING FOU
+# Soirée jeux : TENNIS, PULL !, BARILLET, LA PÊCHE et BOWLING FOU
 
 Des jeux entre amis : la **télé** affiche le jeu et chaque **téléphone** sert de manette. On peut
 jouer jusqu'à 4 dans la même pièce. Un menu permet de choisir le jeu, puis d'y revenir pour passer
@@ -13,6 +13,25 @@ En ligne : https://kingdream-digital.github.io/bull-trap/
 2. Chaque joueur scanne le QR code (ou ouvre `manette.html` et tape le code à 4 lettres), puis
    entre son prénom.
 3. On choisit le jeu sur la télé ou sur n'importe quel téléphone.
+
+## La mascotte
+
+Tous les jeux partagent le même personnage : une mascotte ronde, façon jouet en vinyle, modélisée
+dans Blender. Chaque joueur a sa couleur (J1 rouge, J2 bleu, J3 jaune, J4 violet) et sa coiffure.
+Ses portraits (normal, joie, peur, KO) et sa vue de dos sont dans `persos/`. On la retrouve dans
+le salon, sur le podium, sur le téléphone et dans chaque jeu.
+
+## TENNIS (1 à 4 joueurs)
+
+- Un vrai match sur un court central rendu en 3D (Blender, Cycles). Les images sont calculées à
+  l'avance, donc le jeu tourne aussi sur les télés sans 3D.
+- 1 joueur contre l'ordinateur, 1 contre 1, ou en double (à 3, l'ordinateur complète une équipe).
+- Les joueurs se placent tout seuls. Quand la balle arrive, on **balance le téléphone comme une
+  raquette** (ou on appuie sur FRAPPER). Frapper tôt envoie la balle en croisé, frapper tard le
+  long de la ligne. Un geste fort donne une balle rapide, qui peut sortir.
+- Au service, un grand coup de raquette. Deux fautes de suite font une double faute.
+- Score de tennis (15, 30, 40, jeu), avec un point décisif à 40-40. On joue en 2, 3 ou 4 jeux
+  gagnants, contre un ordinateur facile, normal ou fort.
 
 ## PULL ! (ball-trap, 1 à 4 joueurs)
 
@@ -63,7 +82,10 @@ Sur la télé, le bouton **Jouer à la souris** permet de tester sans téléphon
 
 - C'est une page statique, sans installation ni étape de build :
   - pour la télé : `index.html` et `hote.js` (menu, joueurs, réseau), `pull.js` (PULL ! en 3D),
-    `rendu2d.js` (rendu 2D de secours), `barillet.js` (BARILLET), `peche.js` (LA PÊCHE), `bowling.js` (BOWLING FOU), `commun.js` (sons et outils) ;
+    `rendu2d.js` (rendu 2D de secours), `barillet.js` (BARILLET), `peche.js` (LA PÊCHE), `bowling.js` (BOWLING FOU), `tennis.js` (TENNIS), `mascotte.js` (la mascotte),
+    `commun.js` (sons et outils) ;
+  - les images rendues dans Blender : `tennis/` (stade, filet, planches d'animation des joueurs)
+    et `persos/` (portraits de la mascotte) ;
   - pour le téléphone : `manette.html` et `manette.js` ;
   - les réglages partagés sont dans `reseau.js`, et les bibliothèques (Three.js, PeerJS, QR code,
     sous licence MIT) dans `lib/`.

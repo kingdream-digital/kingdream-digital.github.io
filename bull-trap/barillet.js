@@ -2,9 +2,11 @@
 // appuie sur la détente. « Clic » : sauvé. « PAN ! » : confettis, peinture, éliminé.
 // Après chaque tour de table complet, une balle de plus. Le dernier en lice gagne.
 // Dessiné en Canvas 2D : marche sur tous les navigateurs, même sans 3D.
-import { $, COULEURS, CHEVEUX, PEAUX, STYLES, rnd, pick, SON, audio, majSon, grand } from './commun.js?v=7';
+import { $, COULEURS, CHEVEUX, PEAUX, STYLES, rnd, pick, SON, audio, majSon, grand } from './commun.js?v=8';
+import { buste } from './mascotte.js?v=8';
 
 const TAU = Math.PI * 2, CRAN = TAU / 6;
+const TETE_Y = .43; // hauteur du centre de la tête dans le portrait (fraction)
 // vieux navigateurs (certaines TV) : pas de roundRect
 if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
 const ease = (p) => 1 - Math.pow(1 - p, 3);
@@ -247,55 +249,61 @@ export function creerBarillet(hote) {
     if (j === S.gagnant) y -= Math.abs(Math.sin(S.t * 6)) * r * .3;
     g.save();
     if (b.elimine) g.filter = 'grayscale(.75) brightness(.75)';
-    // corps
-    const corps = g.createLinearGradient(x - r * 1.3, 0, x + r * 1.3, 0);
-    corps.addColorStop(0, COULEURS[i]); corps.addColorStop(.5, COULEURS[i]); corps.addColorStop(1, '#00000066');
-    g.fillStyle = COULEURS[i]; g.beginPath(); g.ellipse(x, y + r * 2.05, r * 1.3, r * 1.05, 0, 0, TAU); g.fill();
-    g.fillStyle = corps; g.fill();
-    g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, y + r * 1.1, r * .45, r * .16, 0, 0, TAU); g.fill();
-    g.fillStyle = PEAUX[i]; g.fillRect(x - r * .22, y + r * .7, r * .44, r * .45);
-    // oreilles et tête
-    for (const s of [-1, 1]) { g.fillStyle = PEAUX[i]; g.beginPath(); g.ellipse(x + s * r * .95, y + r * .1, r * .2, r * .26, 0, 0, TAU); g.fill(); }
-    g.fillStyle = PEAUX[i]; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
-    // cheveux
-    const ch = CHEVEUX[i], st = STYLES[i];
-    g.fillStyle = ch;
-    g.beginPath(); g.ellipse(x, y - r * .25, r * 1.04, r * .82, 0, Math.PI * 1.02, Math.PI * 1.98); g.closePath(); g.fill();
-    if (st === 'pics') for (let k = 0; k < 7; k++) {
-      const a = Math.PI * (1.12 + k * .127), bx = x + Math.cos(a) * r * .9, by = y - r * .2 + Math.sin(a) * r * .9;
-      g.beginPath(); g.moveTo(bx + Math.cos(a + 1.3) * r * .25, by + Math.sin(a + 1.3) * r * .25); g.lineTo(bx + Math.cos(a) * r * .45, by + Math.sin(a) * r * .45); g.lineTo(bx + Math.cos(a - 1.3) * r * .25, by + Math.sin(a - 1.3) * r * .25); g.fill();
-    }
-    if (st === 'meche') { g.beginPath(); g.ellipse(x - r * .25, y - r * .55, r * .75, r * .32, -.35, 0, TAU); g.fill(); }
-    if (st === 'boucles') for (let k = 0; k < 12; k++) { const a = Math.PI * (.95 + k * .1); g.beginPath(); g.arc(x + Math.cos(a) * r, y - r * .1 + Math.sin(a) * r * .95, r * .27, 0, TAU); g.fill(); }
-    if (st === 'chignon') { g.beginPath(); g.arc(x, y - r * 1.05, r * .38, 0, TAU); g.fill(); }
-    // visage
-    const vers = { x: W / 2 - x, y: H * .62 - y }, n_ = Math.hypot(vers.x, vers.y) || 1;
-    const ox = vers.x / n_ * r * .08, oy = vers.y / n_ * r * .07;
-    const cligne = (S.t + b.cligne) % 4 < .12;
-    if (b.elimine) {
-      g.strokeStyle = '#2b2018'; g.lineWidth = r * .09; g.lineCap = 'round';
-      for (const s of [-1, 1]) { const ex = x + s * r * .36, ey = y + r * .05; g.beginPath(); g.moveTo(ex - r * .12, ey - r * .12); g.lineTo(ex + r * .12, ey + r * .12); g.moveTo(ex + r * .12, ey - r * .12); g.lineTo(ex - r * .12, ey + r * .12); g.stroke(); }
-      g.beginPath(); for (let k = 0; k <= 6; k++) g.lineTo(x - r * .3 + k * r * .1, y + r * .5 + (k % 2 ? r * .06 : -r * .02)); g.stroke();
-    } else {
-      for (const s of [-1, 1]) {
-        const ex = x + s * r * .36, ey = y + r * .05;
-        g.fillStyle = '#fff'; g.beginPath(); g.ellipse(ex, ey, r * .19, cligne ? r * .03 : r * .25, 0, 0, TAU); g.fill();
-        if (!cligne) { g.fillStyle = '#2b2018'; g.beginPath(); g.arc(ex + ox, ey + oy, r * .1, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(ex + ox + r * .03, ey + oy - r * .04, r * .035, 0, TAU); g.fill(); }
-        g.strokeStyle = '#2b2018'; g.lineWidth = r * .06; g.lineCap = 'round';
-        const inquiet = courant && (S.etape === 'tirer' || S.etape === 'suspense');
-        g.beginPath(); g.moveTo(ex - r * .15, ey - r * .33 + (inquiet ? s * r * .06 : 0)); g.lineTo(ex + r * .15, ey - r * .33 - (inquiet ? s * r * .06 : 0)); g.stroke();
+    // la mascotte (portrait rendu dans Blender), avec son expression du moment
+    const peur = courant && (S.etape === 'suspense' || S.etape === 'tirer');
+    const ex = b.elimine ? 'ko' : peur ? 'peur' : (j === S.gagnant || (courant && S.resultat === 'clic')) ? 'joie' : 'normal';
+    const hB = r * 4;
+    if (!buste(g, i, ex, x, y + hB * (1 - TETE_Y), hB)) {
+      // corps
+      const corps = g.createLinearGradient(x - r * 1.3, 0, x + r * 1.3, 0);
+      corps.addColorStop(0, COULEURS[i]); corps.addColorStop(.5, COULEURS[i]); corps.addColorStop(1, '#00000066');
+      g.fillStyle = COULEURS[i]; g.beginPath(); g.ellipse(x, y + r * 2.05, r * 1.3, r * 1.05, 0, 0, TAU); g.fill();
+      g.fillStyle = corps; g.fill();
+      g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, y + r * 1.1, r * .45, r * .16, 0, 0, TAU); g.fill();
+      g.fillStyle = PEAUX[i]; g.fillRect(x - r * .22, y + r * .7, r * .44, r * .45);
+      // oreilles et tête
+      for (const s of [-1, 1]) { g.fillStyle = PEAUX[i]; g.beginPath(); g.ellipse(x + s * r * .95, y + r * .1, r * .2, r * .26, 0, 0, TAU); g.fill(); }
+      g.fillStyle = PEAUX[i]; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+      // cheveux
+      const ch = CHEVEUX[i], st = STYLES[i];
+      g.fillStyle = ch;
+      g.beginPath(); g.ellipse(x, y - r * .25, r * 1.04, r * .82, 0, Math.PI * 1.02, Math.PI * 1.98); g.closePath(); g.fill();
+      if (st === 'pics') for (let k = 0; k < 7; k++) {
+        const a = Math.PI * (1.12 + k * .127), bx = x + Math.cos(a) * r * .9, by = y - r * .2 + Math.sin(a) * r * .9;
+        g.beginPath(); g.moveTo(bx + Math.cos(a + 1.3) * r * .25, by + Math.sin(a + 1.3) * r * .25); g.lineTo(bx + Math.cos(a) * r * .45, by + Math.sin(a) * r * .45); g.lineTo(bx + Math.cos(a - 1.3) * r * .25, by + Math.sin(a - 1.3) * r * .25); g.fill();
       }
-      g.fillStyle = '#ff8a8a66';
-      for (const s of [-1, 1]) { g.beginPath(); g.ellipse(x + s * r * .58, y + r * .38, r * .15, r * .09, 0, 0, TAU); g.fill(); }
-      g.strokeStyle = '#2b2018'; g.lineWidth = r * .07;
-      if (courant && (S.etape === 'suspense' || S.etape === 'tirer')) { g.fillStyle = '#5a1f1f'; g.beginPath(); g.ellipse(x, y + r * .52, r * .11, r * .14, 0, 0, TAU); g.fill(); }
-      else if (courant && S.resultat === 'clic') { g.fillStyle = '#5a1f1f'; g.beginPath(); g.arc(x, y + r * .4, r * .25, 0, Math.PI); g.fill(); }
-      else { g.beginPath(); g.arc(x, y + r * .35, r * .2, .2 * Math.PI, .8 * Math.PI); g.stroke(); }
-      if (courant && (S.etape === 'suspense' || S.etape === 'tirer')) { // goutte de sueur
-        const gy = y - r * .2 + ((S.t * .8) % 1) * r * .4;
-        g.fillStyle = '#9fd8ff'; g.beginPath(); g.moveTo(x + r * .95, gy - r * .2); g.quadraticCurveTo(x + r * 1.1, gy, x + r * .95, gy + r * .08); g.quadraticCurveTo(x + r * .8, gy, x + r * .95, gy - r * .2); g.fill();
+      if (st === 'meche') { g.beginPath(); g.ellipse(x - r * .25, y - r * .55, r * .75, r * .32, -.35, 0, TAU); g.fill(); }
+      if (st === 'boucles') for (let k = 0; k < 12; k++) { const a = Math.PI * (.95 + k * .1); g.beginPath(); g.arc(x + Math.cos(a) * r, y - r * .1 + Math.sin(a) * r * .95, r * .27, 0, TAU); g.fill(); }
+      if (st === 'chignon') { g.beginPath(); g.arc(x, y - r * 1.05, r * .38, 0, TAU); g.fill(); }
+      // visage
+      const vers = { x: W / 2 - x, y: H * .62 - y }, n_ = Math.hypot(vers.x, vers.y) || 1;
+      const ox = vers.x / n_ * r * .08, oy = vers.y / n_ * r * .07;
+      const cligne = (S.t + b.cligne) % 4 < .12;
+      if (b.elimine) {
+        g.strokeStyle = '#2b2018'; g.lineWidth = r * .09; g.lineCap = 'round';
+        for (const s of [-1, 1]) { const ex = x + s * r * .36, ey = y + r * .05; g.beginPath(); g.moveTo(ex - r * .12, ey - r * .12); g.lineTo(ex + r * .12, ey + r * .12); g.moveTo(ex + r * .12, ey - r * .12); g.lineTo(ex - r * .12, ey + r * .12); g.stroke(); }
+        g.beginPath(); for (let k = 0; k <= 6; k++) g.lineTo(x - r * .3 + k * r * .1, y + r * .5 + (k % 2 ? r * .06 : -r * .02)); g.stroke();
+      } else {
+        for (const s of [-1, 1]) {
+          const ex = x + s * r * .36, ey = y + r * .05;
+          g.fillStyle = '#fff'; g.beginPath(); g.ellipse(ex, ey, r * .19, cligne ? r * .03 : r * .25, 0, 0, TAU); g.fill();
+          if (!cligne) { g.fillStyle = '#2b2018'; g.beginPath(); g.arc(ex + ox, ey + oy, r * .1, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(ex + ox + r * .03, ey + oy - r * .04, r * .035, 0, TAU); g.fill(); }
+          g.strokeStyle = '#2b2018'; g.lineWidth = r * .06; g.lineCap = 'round';
+          const inquiet = courant && (S.etape === 'tirer' || S.etape === 'suspense');
+          g.beginPath(); g.moveTo(ex - r * .15, ey - r * .33 + (inquiet ? s * r * .06 : 0)); g.lineTo(ex + r * .15, ey - r * .33 - (inquiet ? s * r * .06 : 0)); g.stroke();
+        }
+        g.fillStyle = '#ff8a8a66';
+        for (const s of [-1, 1]) { g.beginPath(); g.ellipse(x + s * r * .58, y + r * .38, r * .15, r * .09, 0, 0, TAU); g.fill(); }
+        g.strokeStyle = '#2b2018'; g.lineWidth = r * .07;
+        if (courant && (S.etape === 'suspense' || S.etape === 'tirer')) { g.fillStyle = '#5a1f1f'; g.beginPath(); g.ellipse(x, y + r * .52, r * .11, r * .14, 0, 0, TAU); g.fill(); }
+        else if (courant && S.resultat === 'clic') { g.fillStyle = '#5a1f1f'; g.beginPath(); g.arc(x, y + r * .4, r * .25, 0, Math.PI); g.fill(); }
+        else { g.beginPath(); g.arc(x, y + r * .35, r * .2, .2 * Math.PI, .8 * Math.PI); g.stroke(); }
+        if (courant && (S.etape === 'suspense' || S.etape === 'tirer')) { // goutte de sueur
+          const gy = y - r * .2 + ((S.t * .8) % 1) * r * .4;
+          g.fillStyle = '#9fd8ff'; g.beginPath(); g.moveTo(x + r * .95, gy - r * .2); g.quadraticCurveTo(x + r * 1.1, gy, x + r * .95, gy + r * .08); g.quadraticCurveTo(x + r * .8, gy, x + r * .95, gy - r * .2); g.fill();
+        }
       }
-    }
+}
     g.restore();
     // éclaboussures de peinture sur l'éliminé
     for (const t of b.taches || []) {

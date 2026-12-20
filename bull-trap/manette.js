@@ -69,6 +69,7 @@
     info('Connexion perdue, reconnexion…');
     setTimeout(() => voulu && !connecte && connecter(), 1500);
   }
+  let monSlot = -1;
   const envoyer = (m) => { if (conn && conn.open) try { conn.send(m); } catch {} };
 
   function reception(d) {
@@ -78,6 +79,9 @@
       document.documentElement.style.setProperty('--c', d.couleur);
       $$('.num').forEach((e) => { e.textContent = d.slot + 1; });
       $$('.nom').forEach((e) => { e.textContent = d.nom; });
+      monSlot = d.slot;
+      // le portrait de sa mascotte à la place du numéro
+      $$('.pastille').forEach((e) => { e.style.backgroundImage = `url(persos/buste_${d.slot}_normal.webp?v=8)`; e.classList.add('portrait'); });
       return;
     }
     if (d.t === 'ecran') {
@@ -93,21 +97,27 @@
       if (jeu === 'barillet') { ecran('bar-m'); majBarillet(d); }
       if (jeu === 'peche') { ecran('pe-m'); majPeche(d); }
       if (jeu === 'bowling') { ecran('bo-m'); majBowling(d); }
+      if (jeu === 'tennis') { ecran('te-m'); majTennis(d); }
       return;
     }
     if (d.t === 'pn') { grignote(); return; }
+    if (d.t === 'te') { retourTennis(d.ev); return; }
     if (d.t === 'pc') { majCombat(d); return; }
     if (d.t === 'touche') {
       $('#score').textContent = d.score;
       vibre([40, 40, 80]);
       info(d.pts === 2 ? 'DOUBLÉ ! +2' : d.pts ? 'Touché ! +1' : 'Touché !');
     }
-    if (d.t === 'resultat') voile(d.rang === 1 ? '1er' : d.rang + 'e', d.texte || '', true);
+    if (d.t === 'resultat') {
+      voile(d.rang === 1 ? '1er' : d.rang + 'e', d.texte || '', true);
+      const av = $('#vAv'); if (av && monSlot >= 0) { av.src = `persos/buste_${monSlot}_${d.rang === 1 ? 'joie' : 'normal'}.webp?v=8`; av.style.display = ''; }
+    }
   }
 
   // ----- Menu -----
   $$('[data-choix]').forEach((b) => b.onclick = () => { vibre(20); envoyer({ t: 'choisir', jeu: b.dataset.choix }); });
   function voile(grand, texte, boutons) {
+    $('#vAv').style.display = 'none';
     $('#voile').classList.toggle('on', !!grand);
     $('#vGrand').textContent = grand || '';
     $('#vTexte').textContent = texte || '';
@@ -611,6 +621,60 @@
     b.addEventListener('pointerup', lacher); b.addEventListener('pointercancel', lacher);
   }
   addEventListener('resize', dessinePiste);
+
+  // ================= TENNIS =================
+  // On balance le téléphone comme une raquette : la vitesse de rotation donne la force.
+  // Le bouton FRAPPER marche toujours (force moyenne).
+  let teD = null, teMode = 'geste', teDernier = 0, teFlash = 0;
+  function majTennis(d) {
+    teD = d;
+    $('#te-jeux').textContent = d.jeux || '0 - 0';
+    const enJeu = d.phase === 'jeu';
+    $('#te-pts').textContent = enJeu && d.etape !== 'regarde' ? d.points : '';
+    $('#te-go').style.display = enJeu ? 'none' : '';
+    $('#te-menu').style.display = enJeu ? 'none' : '';
+    const x = $('#te-texte');
+    if (d.phase === 'salle') x.textContent = 'Entraînez-vous : balancez le téléphone comme une raquette. Puis « Lancer le match ».';
+    else if (d.phase === 'fin') x.textContent = 'Fin du match !';
+    else if (d.etape === 'servir') x.textContent = 'À vous de servir : un grand coup de raquette !';
+    else if (d.etape === 'regarde') x.textContent = 'Vous regardez ce match.';
+    else x.textContent = (d.equipe ? 'Vous jouez ' + d.equipe + (d.partenaire ? ' avec ' + d.partenaire : '') + '. ' : '') + 'Frappez quand la balle arrive : tôt = croisé, tard = le long de la ligne.';
+    $('#te-frapper').disabled = d.phase === 'jeu' && d.etape === 'regarde';
+  }
+  function frapperTennis(p) {
+    const t = performance.now();
+    if (t - teDernier < 450) return;
+    teDernier = t;
+    vibre(25);
+    envoyer({ t: 'frappe', p: +Math.max(.15, Math.min(1, p)).toFixed(2) });
+    const b = $('#te-frapper'); b.classList.add('flash'); clearTimeout(teFlash); teFlash = setTimeout(() => b.classList.remove('flash'), 180);
+  }
+  function retourTennis(ev) {
+    const x = $('#te-texte');
+    if (ev === 'parfait') { vibre([30, 30, 60]); x.textContent = 'Parfait ! Pile au bon moment.'; }
+    else if (ev === 'ok') { vibre(40); x.textContent = 'Bien frappé !'; }
+    else if (ev === 'avous') { vibre(15); x.textContent = 'La balle est pour vous !'; }
+    else if (ev === 'vide') { x.textContent = 'Dans le vide… attendez que la balle arrive sur vous.'; }
+  }
+  $('#te-frapper').addEventListener('pointerdown', (e) => { e.preventDefault(); frapperTennis(.7); });
+  function choisirTeMode(m) {
+    teMode = m;
+    $('#te-mGeste').classList.toggle('on', m === 'geste'); $('#te-mBouton').classList.toggle('on', m === 'bouton');
+    $('#te-frapper small').textContent = m === 'geste' ? 'ou balancez le téléphone' : 'appuyez au bon moment';
+  }
+  $('#te-mGeste').onclick = async () => {
+    try { if (typeof DeviceMotionEvent?.requestPermission === 'function') await DeviceMotionEvent.requestPermission(); } catch {}
+    choisirTeMode('geste');
+  };
+  $('#te-mBouton').onclick = () => choisirTeMode('bouton');
+  $('#te-go').onclick = () => envoyer({ t: 'lancer' });
+  $('#te-menu').onclick = () => envoyer({ t: 'menu' });
+  addEventListener('devicemotion', (e) => {
+    if (jeu !== 'tennis' || teMode !== 'geste' || !teD || (teD.phase === 'jeu' && teD.etape === 'regarde')) return;
+    const r = e.rotationRate; if (!r) return;
+    const m = Math.hypot(r.alpha || 0, r.beta || 0, r.gamma || 0);
+    if (m > 280) frapperTennis(.25 + (m - 280) / 650);
+  });
 
   // ----- Écran toujours allumé -----
   async function reveil() { try { await navigator.wakeLock?.request('screen'); } catch {} }

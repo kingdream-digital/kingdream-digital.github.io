@@ -3,7 +3,8 @@
 // mouline en faisant tourner le doigt. Quand le poisson tire, on arrête de mouliner, sinon la
 // ligne casse. Le plus lourd panier gagne.
 // Dessiné en Canvas 2D : marche sur tous les navigateurs, même sans 3D.
-import { $, COULEURS, CHEVEUX, PEAUX, STYLES, rnd, pick, SON, audio, majSon, grand } from './commun.js?v=7';
+import { $, COULEURS, CHEVEUX, PEAUX, STYLES, rnd, pick, SON, audio, majSon, grand } from './commun.js?v=8';
+import { deDos } from './mascotte.js?v=8';
 
 const TAU = Math.PI * 2;
 if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
@@ -495,28 +496,31 @@ export function creerPeche(hote) {
   }
   function avatar(j, r) {
     const i = j.slot, x = r.x, y = H * .88, k = H * .07;
-    // corps de dos
-    g.fillStyle = COULEURS[i]; g.beginPath(); g.ellipse(x, y + k * 1.9, k * 1.25, k * 1.15, 0, 0, TAU); g.fill();
-    g.fillStyle = '#00000022'; g.beginPath(); g.ellipse(x + k * .4, y + k * 1.9, k * .8, k * 1.1, 0, 0, TAU); g.fill();
-    // bras qui tient la canne
-    g.strokeStyle = COULEURS[i]; g.lineWidth = k * .42; g.lineCap = 'round';
-    g.beginPath(); g.moveTo(x + k * .7, y + k * 1.3); g.lineTo(x + H * .045, H * .88 + k * .2); g.stroke();
-    g.fillStyle = PEAUX[i]; g.beginPath(); g.arc(x + H * .045, H * .88 + k * .1, k * .22, 0, TAU); g.fill();
-    g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, y + k * .85, k * .5, k * .2, 0, 0, TAU); g.fill();
-    // tête de dos
-    for (const s of [-1, 1]) { g.fillStyle = PEAUX[i]; g.beginPath(); g.ellipse(x + s * k * .95, y + k * .05, k * .2, k * .27, 0, 0, TAU); g.fill(); }
-    g.fillStyle = PEAUX[i]; g.beginPath(); g.arc(x, y, k, 0, TAU); g.fill();
-    const ch = CHEVEUX[i], st = STYLES[i];
-    g.fillStyle = ch;
-    g.beginPath(); g.arc(x, y - k * .08, k * 1.01, Math.PI * .92, Math.PI * 2.08); g.quadraticCurveTo(x, y + k * .95, x - k * .98, y + k * .2); g.fill();
-    if (st === 'pics') for (let q = 0; q < 7; q++) { const a = Math.PI * (1.1 + q * .13); g.beginPath(); g.moveTo(x + Math.cos(a - .15) * k * .9, y + Math.sin(a - .15) * k * .9); g.lineTo(x + Math.cos(a) * k * 1.4, y + Math.sin(a) * k * 1.4); g.lineTo(x + Math.cos(a + .15) * k * .9, y + Math.sin(a + .15) * k * .9); g.fill(); }
-    if (st === 'boucles') for (let q = 0; q < 13; q++) { const a = Math.PI * (.85 + q * .102); g.beginPath(); g.arc(x + Math.cos(a) * k * .95, y + Math.sin(a) * k * .92, k * .28, 0, TAU); g.fill(); }
-    if (st === 'chignon') { g.beginPath(); g.arc(x, y - k * 1.02, k * .38, 0, TAU); g.fill(); }
-    if (st === 'meche') { g.beginPath(); g.ellipse(x + k * .2, y - k * .7, k * .7, k * .35, .3, 0, TAU); g.fill(); }
-    // chapeau de pêcheur
-    g.fillStyle = '#e9d9a6'; g.beginPath(); g.ellipse(x, y - k * .55, k * 1.25, k * .3, 0, 0, TAU); g.fill();
-    g.fillStyle = '#d8c48a'; g.beginPath(); g.ellipse(x, y - k * .75, k * .78, k * .45, 0, Math.PI, TAU); g.fill();
-    g.fillStyle = COULEURS[i]; g.fillRect(x - k * .78, y - k * .78, k * 1.56, k * .16);
+    // la mascotte de dos, chapeau de pêcheur, la main sur la canne
+    if (!deDos(g, i, x + H * .045, H * .88, k * 3.6)) {
+      // corps de dos
+      g.fillStyle = COULEURS[i]; g.beginPath(); g.ellipse(x, y + k * 1.9, k * 1.25, k * 1.15, 0, 0, TAU); g.fill();
+      g.fillStyle = '#00000022'; g.beginPath(); g.ellipse(x + k * .4, y + k * 1.9, k * .8, k * 1.1, 0, 0, TAU); g.fill();
+      // bras qui tient la canne
+      g.strokeStyle = COULEURS[i]; g.lineWidth = k * .42; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x + k * .7, y + k * 1.3); g.lineTo(x + H * .045, H * .88 + k * .2); g.stroke();
+      g.fillStyle = PEAUX[i]; g.beginPath(); g.arc(x + H * .045, H * .88 + k * .1, k * .22, 0, TAU); g.fill();
+      g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, y + k * .85, k * .5, k * .2, 0, 0, TAU); g.fill();
+      // tête de dos
+      for (const s of [-1, 1]) { g.fillStyle = PEAUX[i]; g.beginPath(); g.ellipse(x + s * k * .95, y + k * .05, k * .2, k * .27, 0, 0, TAU); g.fill(); }
+      g.fillStyle = PEAUX[i]; g.beginPath(); g.arc(x, y, k, 0, TAU); g.fill();
+      const ch = CHEVEUX[i], st = STYLES[i];
+      g.fillStyle = ch;
+      g.beginPath(); g.arc(x, y - k * .08, k * 1.01, Math.PI * .92, Math.PI * 2.08); g.quadraticCurveTo(x, y + k * .95, x - k * .98, y + k * .2); g.fill();
+      if (st === 'pics') for (let q = 0; q < 7; q++) { const a = Math.PI * (1.1 + q * .13); g.beginPath(); g.moveTo(x + Math.cos(a - .15) * k * .9, y + Math.sin(a - .15) * k * .9); g.lineTo(x + Math.cos(a) * k * 1.4, y + Math.sin(a) * k * 1.4); g.lineTo(x + Math.cos(a + .15) * k * .9, y + Math.sin(a + .15) * k * .9); g.fill(); }
+      if (st === 'boucles') for (let q = 0; q < 13; q++) { const a = Math.PI * (.85 + q * .102); g.beginPath(); g.arc(x + Math.cos(a) * k * .95, y + Math.sin(a) * k * .92, k * .28, 0, TAU); g.fill(); }
+      if (st === 'chignon') { g.beginPath(); g.arc(x, y - k * 1.02, k * .38, 0, TAU); g.fill(); }
+      if (st === 'meche') { g.beginPath(); g.ellipse(x + k * .2, y - k * .7, k * .7, k * .35, .3, 0, TAU); g.fill(); }
+      // chapeau de pêcheur
+      g.fillStyle = '#e9d9a6'; g.beginPath(); g.ellipse(x, y - k * .55, k * 1.25, k * .3, 0, 0, TAU); g.fill();
+      g.fillStyle = '#d8c48a'; g.beginPath(); g.ellipse(x, y - k * .75, k * .78, k * .45, 0, Math.PI, TAU); g.fill();
+      g.fillStyle = COULEURS[i]; g.fillRect(x - k * .78, y - k * .78, k * 1.56, k * .16);
+}
     // prénom et poids
     g.font = `${Math.round(H * .028)}px 'Lilita One', Impact, sans-serif`;
     const t = `${j.nom} · ${kg(j.pe.score)}`, w = g.measureText(t).width + H * .03;

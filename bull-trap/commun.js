@@ -52,6 +52,9 @@ export const SON = {
   roule: (dur) => { sonBruit(160, .9, .35, dur, 'lowpass', 90); sonOsc(55, 40, .12, dur, 'sine'); },
   quilles: (n) => { for (let i = 0; i < Math.min(9, n + 1); i++) { sonBruit(1800 + Math.random() * 2200, 5, .45, .14, 'bandpass', null, i * .035); sonOsc(900 + Math.random() * 500, 500, .08, .09, 'triangle', i * .035); } },
   coin: () => { sonOsc(720, 480, .25, .16, 'square'); sonOsc(700, 460, .25, .18, 'square', .2); },
+  frappe: (p = .6) => { sonBruit(1400 + p * 900, 2.5, .5 + p * .4, .07, 'bandpass'); sonOsc(520 + p * 200, 260, .22, .06, 'triangle'); },
+  rebond: () => { sonBruit(700, 3, .3, .05, 'bandpass'); sonOsc(240, 160, .12, .05, 'sine'); },
+  filet: () => { sonBruit(500, 1, .35, .18, 'lowpass'); sonBruit(2200, 6, .15, .1, 'bandpass'); },
   rigole: () => [392, 370, 349, 262].forEach((f, i) => sonOsc(f, f * .97, .18, i === 3 ? .7 : .25, 'triangle', i * .28)),
 };
 const btnSon = $('#son');

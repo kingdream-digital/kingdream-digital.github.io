@@ -1,7 +1,7 @@
 // PULL ! : ball-trap. Décor 3D (ou 2D de secours), plateaux, tirs, scores.
-import * as THREE from './lib/three.module.min.js?v=7';
-import { creerRendu2D } from './rendu2d.js?v=7';
-import { $, COULEURS, CHEVEUX, PEAUX, STYLES, rnd, pick, SON, audio, majSon, popup, grand } from './commun.js?v=7';
+import * as THREE from './lib/three.module.min.js?v=8';
+import { creerRendu2D } from './rendu2d.js?v=8';
+import { $, COULEURS, CHEVEUX, PEAUX, STYLES, rnd, pick, SON, audio, majSon, popup, grand } from './commun.js?v=8';
 
 // ---------- Rendu ----------
 const scene = new THREE.Scene();
@@ -222,16 +222,23 @@ function personnage(i) {
   const g = new THREE.Group();
   const maillot = mat(COULEURS[i]), peau = mat(PEAUX[i]), cheveux = mat(CHEVEUX[i], { flat: STYLES[i] === 'pics' });
   const add = (m, x, y, z) => { m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
-  add(new THREE.Mesh(new THREE.CylinderGeometry(.4, .56, 1.7, 18), maillot), 0, .42, 0);
-  add(new THREE.Mesh(new THREE.SphereGeometry(.5, 18, 12), maillot), 0, 1.28, 0).scale.set(1, .55, .8);
-  add(new THREE.Mesh(new THREE.CylinderGeometry(.13, .15, .3, 10), peau), 0, 1.55, 0);
-  // col blanc, comme un maillot de club
-  add(new THREE.Mesh(new THREE.TorusGeometry(.2, .05, 8, 20), mat('#ffffff')), 0, 1.47, 0).rotation.x = Math.PI / 2;
-  const tete = new THREE.Group(); tete.position.y = 2.02; tete.scale.setScalar(1.42); g.add(tete);
+  // la mascotte Soirée jeux : corps tout rond, short blanc, petites jambes, grosse tête
+  const blanc = mat('#f6f4ee');
+  add(new THREE.Mesh(new THREE.SphereGeometry(.62, 24, 18), maillot), 0, .78, 0).scale.set(1, 1.08, .9);
+  add(new THREE.Mesh(new THREE.SphereGeometry(.58, 24, 14), blanc), 0, .22, 0).scale.set(1, .55, .9);
+  for (const s of [-1, 1]) {
+    add(new THREE.Mesh(new THREE.CylinderGeometry(.17, .17, .26, 14), blanc), s * .26, .02, 0);
+    add(new THREE.Mesh(new THREE.CylinderGeometry(.14, .14, .4, 12), peau), s * .26, -.2, 0);
+    add(new THREE.Mesh(new THREE.SphereGeometry(.2, 16, 10), mat('#ffffff')), s * .26, -.42, -.06).scale.set(.95, .6, 1.3);
+    add(new THREE.Mesh(new THREE.SphereGeometry(.205, 16, 8), maillot), s * .26, -.47, -.06).scale.set(.97, .28, 1.32);
+  }
+  const tete = new THREE.Group(); tete.position.y = 1.78; tete.scale.setScalar(1.5); g.add(tete);
   const crane = new THREE.Mesh(new THREE.SphereGeometry(.36, 24, 18), peau); crane.castShadow = true; tete.add(crane);
   for (const s of [-1, 1]) { const o = new THREE.Mesh(new THREE.SphereGeometry(.09, 10, 8), peau); o.position.set(s * .35, 0, .02); o.scale.z = .6; tete.add(o); }
   const calotte = new THREE.Mesh(new THREE.SphereGeometry(.385, 24, 18, 0, Math.PI * 2, 0, Math.PI * .66), cheveux);
   calotte.rotation.x = .35; calotte.position.set(0, .03, .02); calotte.castShadow = true; tete.add(calotte);
+  // bandeau aux couleurs du joueur, comme sur la mascotte
+  const bandeau = new THREE.Mesh(new THREE.TorusGeometry(.385, .045, 12, 48), maillot); bandeau.rotation.x = Math.PI / 2; bandeau.position.y = .1; bandeau.scale.set(1, 1, 1); tete.add(bandeau);
   const style = STYLES[i];
   if (style === 'pics') for (let k = 0; k < 9; k++) {
     const p = new THREE.Mesh(new THREE.ConeGeometry(.11, .34, 5), cheveux);

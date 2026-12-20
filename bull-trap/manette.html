@@ -29,6 +29,8 @@ button:disabled{background:#c9c2b3;box-shadow:0 6px 0 #9b9586}
 button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-size:17px;padding:10px 14px;min-height:44px}
 #msg{font-weight:800;font-size:14px;min-height:20px;color:#a52a23}
 .haut{display:flex;align-items:center;gap:10px}
+.pastille.portrait{background:var(--c) center 12%/150% no-repeat;color:transparent;box-shadow:0 0 0 3px #fff3}
+#vAv{width:min(52vw,240px);height:auto}
 .pastille{width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:20px 'Lilita One',sans-serif;flex:none}
 .nom{font-weight:800;font-size:18px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .score{font:40px 'Lilita One',sans-serif;line-height:1;color:var(--c)}
@@ -49,6 +51,19 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
 .choix .peche{background:linear-gradient(#7fd0ea,#2a8cc0 55%,#1673b8 55%);box-shadow:0 8px 0 #0d3f63}
 .choix button{font-size:30px;padding:12px 16px}
 .choix .bowling{background:linear-gradient(#2a1350 0 55%,#d9a462 55%);box-shadow:0 8px 0 #7a4a1f}
+
+/* tennis */
+.choix .tennis{background:linear-gradient(#0b1a2a 0 50%,#2a6bb0 50%);box-shadow:0 8px 0 #123a66}
+#te-m{background:radial-gradient(circle at 50% 0,#1d4f8a,#0a1830 70%);color:#fff}
+#te-m .nom{color:#fff}
+#te-m .score{color:#d9f03a;font-size:30px}
+#te-titre{margin:2px 0 0;text-align:center;font-size:30px;line-height:1.05;color:#d9f03a}
+#te-pts{margin:0;text-align:center;font:26px 'Lilita One',sans-serif;color:#fff}
+#te-texte{margin:0;text-align:center;font-weight:800;font-size:16px;color:#f5ecd9;min-height:44px}
+#te-frapper{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:28px;background:radial-gradient(circle at 50% 40%,#3a86d8,#1a4f8f);box-shadow:0 8px 0 #0c2f5c;font-size:34px}
+#te-frapper svg{width:44%;max-height:58%}
+#te-frapper.flash{background:radial-gradient(circle at 50% 40%,#e9ff6a,#9ab81a);color:#0a1830}
+#te-frapper small{font:800 15px Nunito,sans-serif;opacity:.9}
 
 /* bowling */
 #bo-m{background:radial-gradient(circle at 50% 0,#3a1a6a,#120a2a 70%);color:#fff}
@@ -159,6 +174,7 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
     <button class="pull" data-choix="pull"><svg viewBox="0 0 120 80" aria-hidden="true"><ellipse cx="24" cy="18" rx="16" ry="7" fill="#fff" opacity=".85"/><path d="M8 74 Q50 10 86 34" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 6" opacity=".8"/><circle cx="90" cy="38" r="20" fill="none" stroke="#e8433a" stroke-width="4"/><path d="M90 12v10M90 54v10M64 38h10M106 38h10" stroke="#fff" stroke-width="3"/><ellipse cx="90" cy="38" rx="12" ry="4.5" fill="#ff7a1f"/></svg>PULL !<span>Ball-trap · le téléphone sert de fusil</span></button>
     <button class="peche" data-choix="peche"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M112 80 Q100 10 46 8" stroke="#3b2412" stroke-width="3" fill="none"/><path d="M46 8V52" stroke="#fff" stroke-width="1.2"/><ellipse cx="46" cy="58" rx="16" ry="4" fill="none" stroke="#fff" stroke-width="1.5"/><g transform="translate(46 54)"><rect x="-1" y="-10" width="2" height="6" fill="#1673b8"/><path d="M-5 0a5 5 0 0 1 10 0z" fill="#fff"/><path d="M-5 0a5 6 0 0 0 10 0z" fill="#e8433a"/></g><g transform="translate(86 54) rotate(-15)"><path d="M-20 0l-9-7v14z" fill="#9c6a22"/><ellipse rx="21" ry="8" fill="#c99a3e"/><circle cx="13" cy="-2" r="2.5" fill="#fff"/><circle cx="13.5" cy="-2" r="1.2" fill="#14202b"/></g></svg>LA PÊCHE<span>Au bord de l'étang · le téléphone sert de canne</span></button>
     <button class="bowling" data-choix="bowling"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M44 80l12-62h8l12 62z" fill="#f3d49d"/><g fill="#fff"><path d="M58 30c-3-5-2-9 0-11 1-2 0-4 2-5 2 1 1 3 2 5 2 2 3 6 0 11z"/><path d="M50 30c-3-5-2-9 0-11 1-2 0-4 2-5 2 1 1 3 2 5 2 2 3 6 0 11z"/><path d="M66 30c-3-5-2-9 0-11 1-2 0-4 2-5 2 1 1 3 2 5 2 2 3 6 0 11z"/></g><circle cx="60" cy="66" r="11" fill="#8b4fd8"/><g fill="#14202b"><circle cx="57" cy="62" r="1.6"/><circle cx="63" cy="62" r="1.6"/><circle cx="60" cy="67" r="1.8"/></g><g transform="translate(96 34)"><ellipse cx="0" cy="6" rx="12" ry="5" fill="#ffd21f"/><circle cx="6" cy="-3" r="6" fill="#ffd21f"/><ellipse cx="13" cy="-2" rx="4" ry="1.6" fill="#ff8a1f"/></g></svg>BOWLING FOU<span>À tour de rôle · lancez du bout du doigt</span></button>
+    <button class="tennis" data-choix="tennis"><svg viewBox="0 0 120 80" aria-hidden="true"><g transform="rotate(-35 60 40)"><ellipse cx="60" cy="24" rx="17" ry="21" fill="none" stroke="#e8433a" stroke-width="5"/><g stroke="#fff" stroke-width="1.2" opacity=".85"><path d="M50 8v32M55 4v40M60 3v42M65 4v40M70 8v32M44 14h32M43 20h34M43 26h34M44 32h32M47 38h26"/></g><rect x="57" y="44" width="6" height="30" rx="3" fill="#14202b"/></g><circle cx="98" cy="22" r="9" fill="#d9f03a"/><path d="M90 18q8 4 16 0" stroke="#fff" stroke-width="1.5" fill="none"/></svg>TENNIS<span>Un vrai match · le téléphone sert de raquette</span></button>
     <button class="barillet" data-choix="barillet"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M33 2h14v10l-7 7-7-7z" fill="#e8433a"/><circle cx="40" cy="44" r="32" fill="#a9b2bb" stroke="#2b3036" stroke-width="3"/><g fill="#15181c"><circle cx="40" cy="24" r="7"/><circle cx="57" cy="34" r="7"/><circle cx="57" cy="54" r="7"/><circle cx="40" cy="64" r="7"/><circle cx="23" cy="54" r="7"/><circle cx="23" cy="34" r="7"/></g><circle cx="40" cy="44" r="5" fill="#d8dee4"/></svg>BARILLET<span>Autour de la table · 2 à 4 joueurs</span></button>
   </div>
 </section>
@@ -240,10 +256,20 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
   <div class="modes"><button class="sec" id="bo-go">Lancer la partie</button><button class="sec" id="bo-menu">Menu</button></div>
 </section>
 
-<div class="voile" id="voile"><div class="big" id="vGrand"></div><p id="vTexte"></p><button id="vRejouer">Rejouer</button><button class="sec" id="vMenu">Menu</button></div>
+<section id="te-m" class="ecran">
+  <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="te-jeux">0 - 0</div></div>
+  <h2 id="te-titre">TENNIS</h2>
+  <p id="te-pts"></p>
+  <p id="te-texte"></p>
+  <button id="te-frapper"><svg viewBox="0 0 80 100" aria-hidden="true"><ellipse cx="40" cy="34" rx="26" ry="31" fill="none" stroke="#fff" stroke-width="6"/><g stroke="#fff" stroke-width="1.6" opacity=".7"><path d="M26 10v48M33 5v58M40 3v62M47 5v58M54 10v48M16 22h48M14 30h52M14 38h52M16 46h48M21 54h38"/></g><rect x="36" y="65" width="8" height="32" rx="4" fill="#fff"/></svg>FRAPPER<small>ou balancez le téléphone</small></button>
+  <div class="modes" id="te-modes" role="group" aria-label="Façon de frapper"><button class="sec on" id="te-mGeste">Au geste + bouton</button><button class="sec" id="te-mBouton">Bouton seul</button></div>
+  <div class="modes"><button class="sec" id="te-go">Lancer le match</button><button class="sec" id="te-menu">Menu</button></div>
+</section>
 
-<script src="lib/peerjs.min.js?v=7"></script>
-<script src="reseau.js?v=7"></script>
-<script src="manette.js?v=7"></script>
+<div class="voile" id="voile"><img id="vAv" alt="" style="display:none"><div class="big" id="vGrand"></div><p id="vTexte"></p><button id="vRejouer">Rejouer</button><button class="sec" id="vMenu">Menu</button></div>
+
+<script src="lib/peerjs.min.js?v=8"></script>
+<script src="reseau.js?v=8"></script>
+<script src="manette.js?v=8"></script>
 </body>
 </html>

@@ -1,10 +1,13 @@
 // Soirée jeux : la télé est l'hôte. Elle gère la connexion des téléphones, la liste
 // des joueurs, le menu et le passage d'un jeu à l'autre (les téléphones restent connectés).
-import { $, COULEURS, pick, audio, majSon } from './commun.js?v=7';
-import { creerPull } from './pull.js?v=7';
-import { creerBarillet } from './barillet.js?v=7';
-import { creerPeche } from './peche.js?v=7';
-import { creerBowling } from './bowling.js?v=7';
+import { $, COULEURS, pick, audio, majSon } from './commun.js?v=8';
+import { creerPull } from './pull.js?v=8';
+import { creerBarillet } from './barillet.js?v=8';
+import { creerPeche } from './peche.js?v=8';
+import { creerBowling } from './bowling.js?v=8';
+import { creerTennis } from './tennis.js?v=8';
+import { chargerMascotte, urlBuste } from './mascotte.js?v=8';
+chargerMascotte();
 
 const joueurs = []; // {slot, nom, conn, actif, souris}
 const hote = {
@@ -13,7 +16,7 @@ const hote = {
   diffuser(msg) { joueurs.forEach((j) => hote.envoyer(j, msg)); },
   afficherFin, cacherFin,
 };
-const JEUX = { pull: creerPull(hote), barillet: creerBarillet(hote), peche: creerPeche(hote), bowling: creerBowling(hote) };
+const JEUX = { pull: creerPull(hote), barillet: creerBarillet(hote), peche: creerPeche(hote), bowling: creerBowling(hote), tennis: creerTennis(hote) };
 let jeu = null; // null = menu
 
 // ---------- Menu et changement de jeu ----------
@@ -51,7 +54,7 @@ function afficherFin(titre, lignes, fnRejouer, sansBarre) {
   const max = Math.max(1, ...lignes.map((l) => l.valeur));
   $('#podium').innerHTML = lignes.map((l, i) => {
     const rang = i && l.valeur === lignes[i - 1].valeur ? '=' : (i + 1) + (i ? 'e' : 'er');
-    return `<div class="rang" style="--c:${COULEURS[l.j.slot]}"><span class="num">${rang}</span><div><span class="n"></span><small></small>${sansBarre ? '' : `<div class="bar" style="width:${(l.valeur / max) * 100}%"></div>`}</div><span class="num">${sansBarre ? '' : (l.affiche ?? l.valeur)}</span></div>`;
+    return `<div class="rang" style="--c:${COULEURS[l.j.slot]}"><span class="num">${rang}</span><img class="av" alt="" src="${urlBuste(l.j.slot, i === 0 ? 'joie' : 'normal')}"><div><span class="n"></span><small></small>${sansBarre ? '' : `<div class="bar" style="width:${(l.valeur / max) * 100}%"></div>`}</div><span class="num">${sansBarre ? '' : (l.affiche ?? l.valeur)}</span></div>`;
   }).join('');
   [...$('#podium').children].forEach((d, i) => { d.querySelector('.n').textContent = lignes[i].j.nom; d.querySelector('small').textContent = lignes[i].detail || ''; });
   $('#fin').style.display = 'flex';
@@ -80,6 +83,7 @@ function majJoueurs() {
     const j = joueurs.find((x) => x.slot === s);
     d.classList.toggle('on', !!j);
     d.querySelector('.n').textContent = j ? j.nom + (j.actif ? '' : ' (reconnexion…)') : 'Libre';
+    if (j) { const im = document.createElement('img'); im.className = 'av'; im.alt = ''; im.src = urlBuste(s, 'joie'); d.prepend(im); }
   });
   $('#souris').classList.toggle('on', joueurs.some((j) => j.souris));
   $('#coin .n').textContent = joueurs.length ? `${joueurs.length} joueur${joueurs.length > 1 ? 's' : ''}` : '';

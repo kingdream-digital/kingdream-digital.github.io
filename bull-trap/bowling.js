@@ -3,7 +3,8 @@
 // chaque manche peut être « folle » : boule géante, quilles qui dansent, piste savonneuse,
 // canard sur la piste, mini boule, bumpers…
 // Dessiné en Canvas 2D avec une vraie perspective : marche partout, même sans 3D.
-import { $, COULEURS, CHEVEUX, PEAUX, STYLES, rnd, pick, SON, audio, majSon, grand } from './commun.js?v=7';
+import { $, COULEURS, CHEVEUX, PEAUX, STYLES, rnd, pick, SON, audio, majSon, grand } from './commun.js?v=8';
+import { medaillon } from './mascotte.js?v=8';
 
 const TAU = Math.PI * 2;
 if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
@@ -521,6 +522,9 @@ export function creerBowling(hote) {
   }
   function tete(x, y, r, j) {
     const i = j.slot;
+    const joie_ = (S.dernierResultat === 'strike' || S.dernierResultat === 'spare') && j === S.courant;
+    const triste = (S.dernierResultat === 'rigole' || S.dernierResultat === 'zero') && j === S.courant;
+    if (medaillon(g, i, joie_ ? 'joie' : triste ? 'ko' : 'normal', x, y, r * 1.2, COULEURS[i])) return;
     g.fillStyle = PEAUX[i]; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
     g.fillStyle = CHEVEUX[i]; g.beginPath(); g.ellipse(x, y - r * .3, r * 1.02, r * .75, 0, Math.PI * 1.02, Math.PI * 1.98); g.closePath(); g.fill();
     if (STYLES[i] === 'chignon') { g.beginPath(); g.arc(x, y - r * 1.05, r * .35, 0, TAU); g.fill(); }

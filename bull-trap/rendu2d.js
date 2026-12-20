@@ -182,22 +182,21 @@ export function creerRendu2D(THREE, canvas, camera, D) {
     trait(L(.08, .06, -.25), L(.06, .08, -1.45), .09 * (L(0, 0, 0)?.k || 1), '#2b2f36');
     rond(L(.04, -.04, -.75), .09 * (L(0, 0, 0)?.k || 1), peau);
     trait(L(.4, -.08, .1), L(.12, -.06, -.3), .26 * (L(0, 0, 0)?.k || 1), col(chemise, 0, .9));
-    // torse
-    const b = P(x, -.5, z), hautP = P(x, 1.3, z); if (!b || !hautP) return;
-    const k = hautP.k;
-    g.beginPath();
-    g.moveTo(b.x - .6 * b.k, b.y); g.lineTo(b.x + .6 * b.k, b.y);
-    g.lineTo(hautP.x + .44 * k, hautP.y); g.lineTo(hautP.x - .44 * k, hautP.y); g.closePath();
-    const grad = g.createLinearGradient(hautP.x - .5 * k, 0, hautP.x + .5 * k, 0);
-    grad.addColorStop(0, col(chemise, 0, .8)); grad.addColorStop(.45, col(chemise)); grad.addColorStop(1, col(chemise, 0, .75));
-    g.fillStyle = grad; g.fill();
-    rond(hautP, .5 * k, grad, .28 * k);
-    rond(P(x, 1.55, z), .15 * k, col(peau, 0, .85), .13 * k);
-    rond(P(x, 1.47, z), .25 * k, '#ffffff', .07 * k);
+    // la mascotte : corps tout rond, short blanc, petites jambes
+    const b = P(x, -.5, z), ventre = P(x, .78, z); if (!b || !ventre) return;
+    const k = ventre.k;
+    for (const sx of [-1, 1]) {
+      const pd = P(x + sx * .26, -.45, z), gn = P(x + sx * .26, .05, z);
+      if (pd && gn) { trait(gn, pd, .28 * k, col(peau, 0, .9)); rond({ x: pd.x, y: pd.y + .02 * k }, .2 * k, '#ffffff', .12 * k); }
+    }
+    const sh = P(x, .22, z); if (sh) rond(sh, .58 * k, '#f2f0ea', .32 * k);
+    const grad = g.createLinearGradient(ventre.x - .62 * k, 0, ventre.x + .62 * k, 0);
+    grad.addColorStop(0, col(chemise, 0, .8)); grad.addColorStop(.45, col(chemise)); grad.addColorStop(1, col(chemise, 0, .72));
+    rond(ventre, .62 * k, grad, .67 * k);
     // tête vue de dos, grosse comme dans un dessin animé
     const lacet = u.tete.rotation.y;
-    const t = P(x - Math.sin(lacet) * .07, 2.02 + u.tete.rotation.x * .14, z); if (!t) return;
-    const r = .52 * t.k;
+    const t = P(x - Math.sin(lacet) * .07, 1.78 + u.tete.rotation.x * .14, z); if (!t) return;
+    const r = .55 * t.k;
     rond({ x: t.x - r * .95, y: t.y + r * .05 }, r * .24, col(peau, 0, .9), r * .3);
     rond({ x: t.x + r * .95, y: t.y + r * .05 }, r * .24, col(peau, 0, .9), r * .3);
     rond(t, r, peau);
@@ -218,6 +217,10 @@ export function creerRendu2D(THREE, canvas, camera, D) {
     }
     if (style === 'chignon') { rond({ x: t.x, y: t.y - r * .55 }, r * .48, col(cheveux, 0, 1.1)); rond({ x: t.x, y: t.y - r * .62 }, r * .25, col(cheveux, 0, 1.3)); }
     if (style === 'meche') rond({ x: t.x + r * .1, y: t.y - r * .78 }, r * .7, col(cheveux, 0, 1.1), r * .3);
+    // bandeau aux couleurs du joueur
+    g.save(); g.beginPath(); g.arc(t.x, t.y, r * 1.06, 0, Math.PI * 2); g.clip();
+    g.fillStyle = chemise; g.beginPath(); g.ellipse(t.x, t.y - r * .1, r * 1.1, r * .2, 0, 0, Math.PI * 2); g.fill();
+    g.restore();
   }
 
   const rendu = {

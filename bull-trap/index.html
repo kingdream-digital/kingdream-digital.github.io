@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Soirée jeux : PULL !, BARILLET, LA PÊCHE et BOWLING FOU</title>
-<meta name="description" content="Soirée jeux entre amis : la télé affiche le jeu, votre téléphone sert de manette. PULL !, BARILLET, LA PÊCHE et BOWLING FOU.">
-<meta property="og:title" content="Soirée jeux : PULL !, BARILLET, LA PÊCHE et BOWLING FOU">
+<title>Soirée jeux : TENNIS, PULL !, BARILLET, LA PÊCHE et BOWLING FOU</title>
+<meta name="description" content="Soirée jeux entre amis : la télé affiche le jeu, votre téléphone sert de manette. PULL !, BARILLET, LA PÊCHE, BOWLING FOU et TENNIS.">
+<meta property="og:title" content="Soirée jeux : PULL !, BARILLET, LA PÊCHE, BOWLING FOU et TENNIS">
 <meta property="og:description" content="La télé affiche le jeu, votre téléphone sert de manette. Jusqu'à 4 joueurs.">
 <meta property="og:image" content="https://kingdream-digital.github.io/bull-trap/apercu.png">
 <meta property="og:type" content="website">
@@ -21,6 +21,7 @@ body[data-jeu=menu]{background:radial-gradient(circle at 12% 18%,#e8433a 0 1.2vh
 body[data-jeu=barillet]{background:#120906}
 body[data-jeu=peche]{background:#3ba3cf}
 body[data-jeu=bowling]{background:#120a2a}
+body[data-jeu=tennis]{background:#0b1a2a}
 canvas.scene{position:fixed;inset:0;display:block}
 h1,h2,.big,.num,button{font-family:'Lilita One',Impact,system-ui,sans-serif;font-weight:400}
 #ui{position:fixed;inset:0;pointer-events:none}
@@ -50,14 +51,22 @@ button.sec.on{background:var(--sky);box-shadow:0 .7vh 0 #1c5aa0}
 .slot{border-radius:1.6vh;padding:1.2vh .6vw;background:#eee9dc;min-height:9vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-weight:800;font-size:1.9vh;color:#8a8475;overflow:hidden}
 .slot.on{background:var(--c);color:#fff}
 .slot .num{font-size:3.2vh;line-height:1}
+.slot .av{height:8vh;margin:-.6vh 0 -.4vh;display:block}
+.slot.on .num{font-size:1.8vh}
 #etat{font-size:1.7vh;opacity:.7}
-.jeux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:2.2vh 1.6vw;min-height:0}
+.jeux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:2vh 1.6vw;min-height:0}
+.jeu.tennis{grid-column:1/-1;background:#0a1830;color:#fff}
+.jeu.tennis img{width:40%;height:100%;object-fit:cover;flex:none;display:block}
+.jeu.tennis h2{color:#d9f03a}
+.jeu.tennis .meta{color:#9fb6d6}
+.jeu.tennis .jouer{background:#d9f03a;color:#0a1830}
+.jeu .neuf{font:800 1.5vh Nunito,sans-serif;background:#e8433a;color:#fff;border-radius:1vh;padding:.3vh .7vw;margin-left:.8vw;vertical-align:middle}
 .jeu{display:flex;flex-direction:row;text-align:left;padding:0;border-radius:3vh;overflow:hidden;background:var(--card);color:var(--ink);box-shadow:0 1.2vh 0 #00000066,0 2vh 6vh #0005;transition:transform .15s}
 .jeu:hover,.jeu:focus-visible{transform:translateY(-.8vh) rotate(-.6deg)}
 .jeu:active{transform:translateY(.4vh);box-shadow:0 .4vh 0 #00000066}
 .jeu svg{width:46%;height:100%;flex:none;min-height:0;display:block}
 .jeu .txt{padding:1.6vh 1.2vw;display:flex;flex-direction:column;justify-content:center;gap:.5vh;min-width:0}
-.jeu h2{margin:0;font-size:4.2vh;line-height:1}
+.jeu h2{margin:0;font-size:3.8vh;line-height:1}
 .jeu.pull h2{color:var(--red)}
 .jeu.barillet h2{color:#1f7a4a}
 .jeu.peche h2{color:#1673b8}
@@ -96,14 +105,16 @@ body:not([data-jeu=pull]) .cross{display:none}
 .chip .ammo i{width:.9vh;height:2.4vh;border-radius:.3vh;background:#fff;opacity:.3}
 .chip .ammo i.p{opacity:1;background:linear-gradient(#ffd77a 0 30%,#fff 30%)}
 .chip.off{filter:grayscale(1);opacity:.6}
-#bar-salle,#pe-salle,#bo-salle{position:fixed;left:50%;bottom:2.5vh;transform:translateX(-50%);width:min(66vw,1000px);display:none;flex-direction:row;align-items:center;gap:2vw;background:#fffdf5ee;border-radius:2.4vh;padding:1.4vh 1.8vw;box-shadow:0 2vh 6vh #0006}
-#bar-salle h2,#pe-salle h2,#bo-salle h2{display:none}
-#bar-salle ol,#pe-salle ol,#bo-salle ol{margin:0;padding-left:1.6vw;font-weight:600;font-size:1.8vh;line-height:1.4;flex:1}
-#bar-salle .row,#pe-salle .row,#bo-salle .row{flex-direction:column;flex-wrap:nowrap;gap:1vh}
+#bar-salle,#pe-salle,#bo-salle,#te-salle{position:fixed;left:50%;bottom:2.5vh;transform:translateX(-50%);width:min(66vw,1000px);display:none;flex-direction:row;align-items:center;gap:2vw;background:#fffdf5ee;border-radius:2.4vh;padding:1.4vh 1.8vw;box-shadow:0 2vh 6vh #0006}
+#bar-salle h2,#pe-salle h2,#bo-salle h2,#te-salle h2{display:none}
+#bar-salle ol,#pe-salle ol,#bo-salle ol,#te-salle ol{margin:0;padding-left:1.6vw;font-weight:600;font-size:1.8vh;line-height:1.4;flex:1}
+#bar-salle .row,#pe-salle .row,#bo-salle .row,#te-salle .row{flex-direction:column;flex-wrap:nowrap;gap:1vh}
 #bar-souris,#pe-souris{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);display:none}
 #pe-salle{bottom:auto;top:11vh}
 #bo-salle .seg{flex-wrap:wrap;justify-content:center}
-#bo-souris{position:fixed;right:2vw;bottom:24vh;display:none}
+#bo-souris,#te-souris{position:fixed;right:2vw;bottom:24vh;display:none}
+#te-salle .seg{flex-wrap:wrap;justify-content:center}
+#te-format{font-weight:800;font-size:1.8vh;color:#1d4f8a}
 #pe-souris{left:auto;right:2vw;bottom:24vh;transform:none}
 #centre{position:fixed;inset:0;display:none;place-items:center;pointer-events:none}
 #centre .big{font-size:22vh;color:#fff;-webkit-text-stroke:1.2vh var(--c,var(--red));paint-order:stroke;animation:pulse .8s ease-out}
@@ -111,7 +122,8 @@ body:not([data-jeu=pull]) .cross{display:none}
 #fin{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(70vw,900px);background:var(--card);border-radius:3vh;padding:4vh 3vw;box-shadow:0 2vh 6vh #0006;display:none;flex-direction:column;gap:2vh;align-items:center}
 #fin h2{margin:0;font-size:7vh;color:var(--red);text-align:center}
 #podium{width:100%;display:flex;flex-direction:column;gap:1.2vh}
-.rang{display:grid;grid-template-columns:7vh minmax(0,1fr) auto;align-items:center;gap:1.5vw;background:#eee9dc;border-radius:1.6vh;padding:1.2vh 1.5vw;font-weight:800;font-size:3vh}
+.rang .av{height:7vh;display:block}
+.rang{display:grid;grid-template-columns:7vh 7vh minmax(0,1fr) auto;align-items:center;gap:1.5vw;background:#eee9dc;border-radius:1.6vh;padding:1.2vh 1.5vw;font-weight:800;font-size:3vh}
 .rang .num{font-size:4.6vh;color:var(--c)}
 .rang small{display:block;font-size:1.9vh;opacity:.65}
 .rang .bar{height:1.4vh;border-radius:1vh;background:var(--c);margin-top:.6vh}
@@ -136,6 +148,10 @@ body:not([data-jeu=pull]) .cross{display:none}
       <div id="etat">Connexion au serveur…</div>
     </section>
     <section class="jeux" aria-label="Choisir un jeu">
+      <button class="jeu tennis" data-jeu="tennis">
+        <img src="tennis/vignette.jpg?v=8" alt="" loading="lazy">
+        <div class="txt"><h2>TENNIS<span class="neuf">NOUVEAU</span></h2><span class="meta">Sur le court central · 1 à 4 joueurs</span><span class="desc">Un vrai match en simple ou en double. Balancez le téléphone comme une raquette : le bon moment donne la direction, la force donne la vitesse.</span><span class="jouer">Jouer</span></div>
+      </button>
       <button class="jeu pull" data-jeu="pull">
         <svg viewBox="0 0 320 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <defs><linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a7fe0"/><stop offset="1" stop-color="#cdebff"/></linearGradient></defs>
@@ -250,6 +266,21 @@ body:not([data-jeu=pull]) .cross{display:none}
       <button id="bo-go" disabled>Lancer la partie</button><button class="sec vers-menu">Menu</button>
     </div>
   </section>
+  <section id="te-salle" aria-label="TENNIS">
+    <h2>TENNIS</h2>
+    <ol>
+      <li>Les joueurs se placent tout seuls. Quand la balle arrive sur vous, balancez le téléphone comme une raquette (ou appuyez sur FRAPPER).</li>
+      <li>Frappez tôt : la balle part en croisé. Frappez tard : le long de la ligne. Un geste fort : une balle rapide (mais qui peut sortir).</li>
+      <li>Au service, un grand coup de raquette. Deux fautes de suite : double faute. À 40-40, point décisif.</li>
+    </ol>
+    <div class="row">
+      <span id="te-format"></span>
+      <div class="seg" role="group" aria-label="Jeux pour gagner">Jeux pour gagner : <button data-but="2">2</button><button data-but="3" class="on">3</button><button data-but="4">4</button></div>
+      <div class="seg" role="group" aria-label="Niveau de l'ordinateur">Ordinateur : <button data-niv="0">Facile</button><button data-niv="1" class="on">Normal</button><button data-niv="2">Fort</button></div>
+      <button id="te-go" disabled>Lancer le match</button><button class="sec vers-menu">Menu</button>
+    </div>
+  </section>
+  <div id="te-souris" class="row"><button id="te-s-frapper">Frapper (espace)</button></div>
   <div id="bo-souris" class="row"><button id="bo-s-lancer">Lancer la boule</button></div>
   <div id="pe-souris" class="row"><button id="pe-s-lancer">Lancer la ligne</button><button id="pe-s-ferrer">Ferrer</button><button id="pe-s-mouliner">Mouliner (maintenir)</button></div>
 
@@ -267,9 +298,9 @@ body:not([data-jeu=pull]) .cross{display:none}
 window.onerror = (m, f, l) => { const e = document.getElementById('etat'); if (e) e.textContent = 'Erreur : ' + m + ' (' + String(f).split('/').pop() + ':' + l + ')'; };
 window.addEventListener('unhandledrejection', (ev) => window.onerror(String(ev.reason), 'promesse', 0));
 </script>
-<script src="lib/peerjs.min.js?v=7"></script>
-<script src="lib/qrcode.js?v=7"></script>
-<script src="reseau.js?v=7"></script>
-<script type="module" src="hote.js?v=7"></script>
+<script src="lib/peerjs.min.js?v=8"></script>
+<script src="lib/qrcode.js?v=8"></script>
+<script src="reseau.js?v=8"></script>
+<script type="module" src="hote.js?v=8"></script>
 </body>
 </html>
