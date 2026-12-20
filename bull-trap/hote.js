@@ -1,9 +1,10 @@
 // Soirée jeux : la télé est l'hôte. Elle gère la connexion des téléphones, la liste
 // des joueurs, le menu et le passage d'un jeu à l'autre (les téléphones restent connectés).
-import { $, COULEURS, pick, audio, majSon } from './commun.js?v=6';
-import { creerPull } from './pull.js?v=6';
-import { creerBarillet } from './barillet.js?v=6';
-import { creerPeche } from './peche.js?v=6';
+import { $, COULEURS, pick, audio, majSon } from './commun.js?v=7';
+import { creerPull } from './pull.js?v=7';
+import { creerBarillet } from './barillet.js?v=7';
+import { creerPeche } from './peche.js?v=7';
+import { creerBowling } from './bowling.js?v=7';
 
 const joueurs = []; // {slot, nom, conn, actif, souris}
 const hote = {
@@ -12,7 +13,7 @@ const hote = {
   diffuser(msg) { joueurs.forEach((j) => hote.envoyer(j, msg)); },
   afficherFin, cacherFin,
 };
-const JEUX = { pull: creerPull(hote), barillet: creerBarillet(hote), peche: creerPeche(hote) };
+const JEUX = { pull: creerPull(hote), barillet: creerBarillet(hote), peche: creerPeche(hote), bowling: creerBowling(hote) };
 let jeu = null; // null = menu
 
 // ---------- Menu et changement de jeu ----------

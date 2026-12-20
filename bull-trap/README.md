@@ -1,4 +1,4 @@
-# Soirée jeux : PULL !, BARILLET et LA PÊCHE
+# Soirée jeux : PULL !, BARILLET, LA PÊCHE et BOWLING FOU
 
 Des jeux entre amis : la **télé** affiche le jeu et chaque **téléphone** sert de manette. On peut
 jouer jusqu'à 4 dans la même pièce. Un menu permet de choisir le jeu, puis d'y revenir pour passer
@@ -46,13 +46,24 @@ En ligne : https://kingdream-digital.github.io/bull-trap/
 - Gardon, perche, truite, carpe, brochet… mais aussi parfois une vieille botte, ou un rare poisson
   d'or. On s'entraîne librement, puis une partie dure 2 minutes : le panier le plus lourd gagne.
 
+## BOWLING FOU (1 à 4 joueurs, à tour de rôle)
+
+- **Au doigt** : glisser la boule à gauche ou à droite pour la placer, puis glisser vers le haut.
+  Plus le geste est rapide, plus la boule va vite. Un tracé courbe donne de l'effet.
+- **Au geste** : maintenir le bouton, balancer le bras, puis lâcher.
+- Le score suit les vraies règles du bowling (strike, spare, lancers bonus dans la dernière
+  manche), en 3, 5 ou 10 manches.
+- Les **manches folles** commencent à la 2e manche (on peut les couper) : boule géante, quilles
+  qui dansent, piste savonneuse, canard en plastique sur la piste, mini boule, bumpers. Les
+  quilles ont des yeux et paniquent quand la boule arrive.
+
 Sur la télé, le bouton **Jouer à la souris** permet de tester sans téléphone.
 
 ## Comment ça marche
 
 - C'est une page statique, sans installation ni étape de build :
   - pour la télé : `index.html` et `hote.js` (menu, joueurs, réseau), `pull.js` (PULL ! en 3D),
-    `rendu2d.js` (rendu 2D de secours), `barillet.js` (BARILLET), `peche.js` (LA PÊCHE), `commun.js` (sons et outils) ;
+    `rendu2d.js` (rendu 2D de secours), `barillet.js` (BARILLET), `peche.js` (LA PÊCHE), `bowling.js` (BOWLING FOU), `commun.js` (sons et outils) ;
   - pour le téléphone : `manette.html` et `manette.js` ;
   - les réglages partagés sont dans `reseau.js`, et les bibliothèques (Three.js, PeerJS, QR code,
     sous licence MIT) dans `lib/`.

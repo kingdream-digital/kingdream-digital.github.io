@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Soirée jeux : PULL !, BARILLET et LA PÊCHE</title>
-<meta name="description" content="Soirée jeux entre amis : la télé affiche le jeu, votre téléphone sert de manette. PULL ! (ball-trap), BARILLET et LA PÊCHE.">
-<meta property="og:title" content="Soirée jeux : PULL !, BARILLET et LA PÊCHE">
+<title>Soirée jeux : PULL !, BARILLET, LA PÊCHE et BOWLING FOU</title>
+<meta name="description" content="Soirée jeux entre amis : la télé affiche le jeu, votre téléphone sert de manette. PULL !, BARILLET, LA PÊCHE et BOWLING FOU.">
+<meta property="og:title" content="Soirée jeux : PULL !, BARILLET, LA PÊCHE et BOWLING FOU">
 <meta property="og:description" content="La télé affiche le jeu, votre téléphone sert de manette. Jusqu'à 4 joueurs.">
 <meta property="og:image" content="https://kingdream-digital.github.io/bull-trap/apercu.png">
 <meta property="og:type" content="website">
@@ -20,6 +20,7 @@ body{background:#9fd3ff}
 body[data-jeu=menu]{background:radial-gradient(circle at 12% 18%,#e8433a 0 1.2vh,transparent 1.3vh),radial-gradient(circle at 88% 12%,#f2a900 0 1.6vh,transparent 1.7vh),radial-gradient(circle at 80% 88%,#2f7de1 0 1.3vh,transparent 1.4vh),radial-gradient(circle at 48% 92%,#58c25e 0 1vh,transparent 1.1vh),radial-gradient(circle at 30% 6%,#8b4fd8 0 .9vh,transparent 1vh),linear-gradient(160deg,#1d2f4a,#14202b 60%,#2a1530)}
 body[data-jeu=barillet]{background:#120906}
 body[data-jeu=peche]{background:#3ba3cf}
+body[data-jeu=bowling]{background:#120a2a}
 canvas.scene{position:fixed;inset:0;display:block}
 h1,h2,.big,.num,button{font-family:'Lilita One',Impact,system-ui,sans-serif;font-weight:400}
 #ui{position:fixed;inset:0;pointer-events:none}
@@ -50,19 +51,20 @@ button.sec.on{background:var(--sky);box-shadow:0 .7vh 0 #1c5aa0}
 .slot.on{background:var(--c);color:#fff}
 .slot .num{font-size:3.2vh;line-height:1}
 #etat{font-size:1.7vh;opacity:.7}
-.jeux{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6vw;min-height:0}
-.jeu{display:flex;flex-direction:column;text-align:left;padding:0;border-radius:3vh;overflow:hidden;background:var(--card);color:var(--ink);box-shadow:0 1.2vh 0 #00000066,0 2vh 6vh #0005;transition:transform .15s}
+.jeux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:2.2vh 1.6vw;min-height:0}
+.jeu{display:flex;flex-direction:row;text-align:left;padding:0;border-radius:3vh;overflow:hidden;background:var(--card);color:var(--ink);box-shadow:0 1.2vh 0 #00000066,0 2vh 6vh #0005;transition:transform .15s}
 .jeu:hover,.jeu:focus-visible{transform:translateY(-.8vh) rotate(-.6deg)}
 .jeu:active{transform:translateY(.4vh);box-shadow:0 .4vh 0 #00000066}
-.jeu svg{width:100%;flex:1;min-height:0;display:block}
-.jeu .txt{padding:2vh 1.6vw 2.4vh;display:flex;flex-direction:column;gap:.6vh}
-.jeu h2{margin:0;font-size:5vh;line-height:1}
+.jeu svg{width:46%;height:100%;flex:none;min-height:0;display:block}
+.jeu .txt{padding:1.6vh 1.2vw;display:flex;flex-direction:column;justify-content:center;gap:.5vh;min-width:0}
+.jeu h2{margin:0;font-size:4.2vh;line-height:1}
 .jeu.pull h2{color:var(--red)}
 .jeu.barillet h2{color:#1f7a4a}
 .jeu.peche h2{color:#1673b8}
-.jeu .meta{font-family:Nunito,sans-serif;font-weight:800;font-size:2.1vh;color:#8a8475}
-.jeu .desc{font-family:Nunito,sans-serif;font-weight:600;font-size:2vh;line-height:1.35}
-.jeu .jouer{align-self:flex-start;margin-top:.8vh;background:var(--ink);color:#fff;border-radius:1.4vh;padding:.8vh 1.4vw;font-size:2.4vh}
+.jeu.bowling h2{color:#b03fc0}
+.jeu .meta{font-family:Nunito,sans-serif;font-weight:800;font-size:1.8vh;color:#8a8475}
+.jeu .desc{font-family:Nunito,sans-serif;font-weight:600;font-size:1.85vh;line-height:1.3}
+.jeu .jouer{align-self:flex-start;margin-top:.6vh;background:var(--ink);color:#fff;border-radius:1.4vh;padding:.8vh 1.4vw;font-size:2.4vh}
 .outils{grid-column:1/-1;justify-content:flex-start}
 
 /* ----- en jeu ----- */
@@ -94,12 +96,14 @@ body:not([data-jeu=pull]) .cross{display:none}
 .chip .ammo i{width:.9vh;height:2.4vh;border-radius:.3vh;background:#fff;opacity:.3}
 .chip .ammo i.p{opacity:1;background:linear-gradient(#ffd77a 0 30%,#fff 30%)}
 .chip.off{filter:grayscale(1);opacity:.6}
-#bar-salle,#pe-salle{position:fixed;left:50%;bottom:2.5vh;transform:translateX(-50%);width:min(66vw,1000px);display:none;flex-direction:row;align-items:center;gap:2vw;background:#fffdf5ee;border-radius:2.4vh;padding:1.4vh 1.8vw;box-shadow:0 2vh 6vh #0006}
-#bar-salle h2,#pe-salle h2{display:none}
-#bar-salle ol,#pe-salle ol{margin:0;padding-left:1.6vw;font-weight:600;font-size:1.8vh;line-height:1.4;flex:1}
-#bar-salle .row,#pe-salle .row{flex-direction:column;flex-wrap:nowrap;gap:1vh}
+#bar-salle,#pe-salle,#bo-salle{position:fixed;left:50%;bottom:2.5vh;transform:translateX(-50%);width:min(66vw,1000px);display:none;flex-direction:row;align-items:center;gap:2vw;background:#fffdf5ee;border-radius:2.4vh;padding:1.4vh 1.8vw;box-shadow:0 2vh 6vh #0006}
+#bar-salle h2,#pe-salle h2,#bo-salle h2{display:none}
+#bar-salle ol,#pe-salle ol,#bo-salle ol{margin:0;padding-left:1.6vw;font-weight:600;font-size:1.8vh;line-height:1.4;flex:1}
+#bar-salle .row,#pe-salle .row,#bo-salle .row{flex-direction:column;flex-wrap:nowrap;gap:1vh}
 #bar-souris,#pe-souris{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);display:none}
 #pe-salle{bottom:auto;top:11vh}
+#bo-salle .seg{flex-wrap:wrap;justify-content:center}
+#bo-souris{position:fixed;right:2vw;bottom:24vh;display:none}
 #pe-souris{left:auto;right:2vw;bottom:24vh;transform:none}
 #centre{position:fixed;inset:0;display:none;place-items:center;pointer-events:none}
 #centre .big{font-size:22vh;color:#fff;-webkit-text-stroke:1.2vh var(--c,var(--red));paint-order:stroke;animation:pulse .8s ease-out}
@@ -183,6 +187,23 @@ body:not([data-jeu=pull]) .cross{display:none}
         </svg>
         <div class="txt"><h2>LA PÊCHE</h2><span class="meta">Au bord de l'étang · 1 à 4 joueurs</span><span class="desc">Lancez d'un geste, ferrez quand ça mord, moulinez sans casser la ligne.</span><span class="jouer">Jouer</span></div>
       </button>
+      <button class="jeu bowling" data-jeu="bowling">
+        <svg viewBox="0 0 320 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs><linearGradient id="mur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#120a2a"/><stop offset="1" stop-color="#2a1350"/></linearGradient>
+          <linearGradient id="bois" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d49d"/><stop offset="1" stop-color="#d9a462"/></linearGradient>
+          <radialGradient id="bo" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffffcc"/><stop offset=".3" stop-color="#8b4fd8"/><stop offset="1" stop-color="#14202b"/></radialGradient></defs>
+          <rect width="320" height="170" fill="url(#mur)"/>
+          <text x="160" y="30" text-anchor="middle" font-family="Lilita One,Impact,sans-serif" font-size="15" fill="#ff8fe6" style="filter:drop-shadow(0 0 4px #ff4fd8)">BOWLING</text>
+          <path d="M130 60h60l90 110H40z" fill="url(#bois)"/><path d="M118 60h12L40 170H18zM190 60h12l100 110h-22z" fill="#3a3a48"/>
+          <rect x="112" y="46" width="96" height="16" fill="#07050f"/>
+          <g fill="#fff" stroke="#c9c9d2" stroke-width=".8"><path d="M152 76c-4-6-3-12 0-15 2-3 0-6 3-8 3 2 1 5 3 8 3 3 4 9 0 15z"/><path d="M140 72c-3-5-2-10 0-12 2-2 0-5 2-6 2 1 0 4 2 6 2 2 3 7 0 12z"/><path d="M164 72c-3-5-2-10 0-12 2-2 0-5 2-6 2 1 0 4 2 6 2 2 3 7 0 12z"/></g>
+          <g fill="#e8433a"><rect x="152" y="62" width="6" height="1.5"/><rect x="140" y="59" width="4" height="1.2"/><rect x="164" y="59" width="4" height="1.2"/></g>
+          <g transform="translate(196 100) rotate(12) scale(.8)"><ellipse cx="0" cy="8" rx="16" ry="7" fill="#ffd21f"/><circle cx="8" cy="-4" r="8" fill="#ffd21f"/><ellipse cx="17" cy="-3" rx="5" ry="2.2" fill="#ff8a1f"/><circle cx="10" cy="-6" r="1.6" fill="#14202b"/></g>
+          <circle cx="132" cy="140" r="24" fill="url(#bo)"/><g fill="#0b0f14"><circle cx="126" cy="132" r="3"/><circle cx="137" cy="132" r="3"/><circle cx="131" cy="142" r="3.4"/></g>
+          <path d="M118 120 Q150 100 156 82" stroke="#fff" stroke-width="2.5" stroke-dasharray="4 6" fill="none" opacity=".75"/>
+        </svg>
+        <div class="txt"><h2>BOWLING FOU</h2><span class="meta">À tour de rôle · 1 à 4 joueurs</span><span class="desc">Lancez la boule du bout du doigt… et survivez aux manches folles.</span><span class="jouer">Jouer</span></div>
+      </button>
     </section>
     <div class="row outils"><button id="souris" class="sec">Jouer à la souris</button><button id="plein" class="sec">Plein écran</button></div>
   </section>
@@ -216,6 +237,20 @@ body:not([data-jeu=pull]) .cross{display:none}
     </ol>
     <div class="row"><button id="pe-go" disabled>Lancer la partie</button><button class="sec vers-menu">Menu</button></div>
   </section>
+  <section id="bo-salle" aria-label="BOWLING FOU">
+    <h2>BOWLING FOU</h2>
+    <ol>
+      <li>Chacun son tour : placez la boule, puis glissez le doigt vers le haut sur le téléphone. Une courbe donne de l'effet.</li>
+      <li>Ou en mode « geste » : maintenez le bouton, balancez le bras et lâchez.</li>
+      <li>Vrai score de bowling. Dès la 2e manche, des manches folles : boule géante, quilles qui dansent, canard sur la piste…</li>
+    </ol>
+    <div class="row">
+      <div class="seg" role="group" aria-label="Nombre de manches">Manches : <button data-m="3">3</button><button data-m="5" class="on">5</button><button data-m="10">10</button></div>
+      <div class="seg"><button id="bo-folles" class="on">Manches folles : oui</button></div>
+      <button id="bo-go" disabled>Lancer la partie</button><button class="sec vers-menu">Menu</button>
+    </div>
+  </section>
+  <div id="bo-souris" class="row"><button id="bo-s-lancer">Lancer la boule</button></div>
   <div id="pe-souris" class="row"><button id="pe-s-lancer">Lancer la ligne</button><button id="pe-s-ferrer">Ferrer</button><button id="pe-s-mouliner">Mouliner (maintenir)</button></div>
 
   <div id="centre"><div class="big"></div></div>
@@ -232,9 +267,9 @@ body:not([data-jeu=pull]) .cross{display:none}
 window.onerror = (m, f, l) => { const e = document.getElementById('etat'); if (e) e.textContent = 'Erreur : ' + m + ' (' + String(f).split('/').pop() + ':' + l + ')'; };
 window.addEventListener('unhandledrejection', (ev) => window.onerror(String(ev.reason), 'promesse', 0));
 </script>
-<script src="lib/peerjs.min.js?v=6"></script>
-<script src="lib/qrcode.js?v=6"></script>
-<script src="reseau.js?v=6"></script>
-<script type="module" src="hote.js?v=6"></script>
+<script src="lib/peerjs.min.js?v=7"></script>
+<script src="lib/qrcode.js?v=7"></script>
+<script src="reseau.js?v=7"></script>
+<script type="module" src="hote.js?v=7"></script>
 </body>
 </html>

@@ -49,6 +49,10 @@ export const SON = {
   roulement: (dur) => { for (let i = 0; i < dur * 22; i++) sonBruit(300 + i * 4, 1.5, .08 + i / (dur * 22) * .12, .05, 'bandpass', null, i / 22); },
   ouf: () => { sonOsc(392, 392, .18, .16, 'triangle'); sonOsc(523, 523, .18, .25, 'triangle', .14); },
   fanfare: () => [523, 659, 784, 1046].forEach((f, i) => sonOsc(f, f, .2, i === 3 ? .6 : .16, 'triangle', i * .15)),
+  roule: (dur) => { sonBruit(160, .9, .35, dur, 'lowpass', 90); sonOsc(55, 40, .12, dur, 'sine'); },
+  quilles: (n) => { for (let i = 0; i < Math.min(9, n + 1); i++) { sonBruit(1800 + Math.random() * 2200, 5, .45, .14, 'bandpass', null, i * .035); sonOsc(900 + Math.random() * 500, 500, .08, .09, 'triangle', i * .035); } },
+  coin: () => { sonOsc(720, 480, .25, .16, 'square'); sonOsc(700, 460, .25, .18, 'square', .2); },
+  rigole: () => [392, 370, 349, 262].forEach((f, i) => sonOsc(f, f * .97, .18, i === 3 ? .7 : .25, 'triangle', i * .28)),
 };
 const btnSon = $('#son');
 export function majSon() { if (btnSon) btnSon.style.display = AC && AC.state === 'running' ? 'none' : ''; }

@@ -92,6 +92,7 @@
       }
       if (jeu === 'barillet') { ecran('bar-m'); majBarillet(d); }
       if (jeu === 'peche') { ecran('pe-m'); majPeche(d); }
+      if (jeu === 'bowling') { ecran('bo-m'); majBowling(d); }
       return;
     }
     if (d.t === 'pn') { grignote(); return; }
@@ -456,6 +457,160 @@
       cumul = 0;
     }, 100);
   }
+
+  // ================= BOWLING FOU =================
+  let boD = null, boMode = 'doigt', bx = 0, geste = null, trace = [], lanceEnCours = false, boCle = '';
+  const piste = $('#bo-piste'), pg = piste.getContext('2d');
+  function geoPiste() {
+    const r = piste.getBoundingClientRect(), w = r.width, h = r.height;
+    const L = Math.min(w * .62, h * .45), x0 = (w - L) / 2;
+    return { r, w, h, L, x0, cx: w / 2, br: L * .13, by: h * .87, top: h * .05 };
+  }
+  function dessinePiste() {
+    if (jeu !== 'bowling') return;
+    const G = geoPiste(), dpr = Math.min(devicePixelRatio || 1, 2);
+    if (piste.width !== Math.round(G.w * dpr)) { piste.width = Math.round(G.w * dpr); piste.height = Math.round(G.h * dpr); }
+    pg.setTransform(dpr, 0, 0, dpr, 0, 0); pg.clearRect(0, 0, G.w, G.h);
+    const gw = G.L * .13;
+    pg.fillStyle = '#3a3a48'; pg.beginPath(); pg.roundRect(G.x0 - gw, 0, G.L + gw * 2, G.h, 14); pg.fill();
+    const bois = pg.createLinearGradient(0, 0, 0, G.h); bois.addColorStop(0, '#f7e2b8'); bois.addColorStop(1, '#d9a462');
+    pg.fillStyle = bois; pg.fillRect(G.x0, 0, G.L, G.h);
+    pg.strokeStyle = '#00000012'; for (let i = 1; i < 12; i++) { pg.beginPath(); pg.moveTo(G.x0 + i * G.L / 12, 0); pg.lineTo(G.x0 + i * G.L / 12, G.h); pg.stroke(); }
+    pg.fillStyle = '#7a4a1f'; for (let k = -2; k <= 2; k++) { const x = G.cx + k * G.L * .16, y = G.h * .55 + Math.abs(k) * 10; pg.beginPath(); pg.moveTo(x, y - 12); pg.lineTo(x - 5, y); pg.lineTo(x + 5, y); pg.fill(); }
+    pg.fillStyle = '#c0392b'; pg.fillRect(G.x0, G.h * .76, G.L, 3);
+    // quilles vues de dessus
+    const dq = (boD && boD.debout) || [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], esp = G.L * .19;
+    let i = 0;
+    for (let r = 0; r < 4; r++) for (let k = 0; k <= r; k++, i++) {
+      const x = G.cx + (k - r / 2) * esp, y = G.top + (3 - r) * esp * .8 + 12;
+      if (!dq[i]) { pg.fillStyle = '#00000022'; pg.beginPath(); pg.arc(x, y, esp * .16, 0, Math.PI * 2); pg.fill(); continue; }
+      pg.fillStyle = '#fff'; pg.beginPath(); pg.arc(x, y, esp * .22, 0, Math.PI * 2); pg.fill();
+      pg.strokeStyle = '#e8433a'; pg.lineWidth = 2.5; pg.beginPath(); pg.arc(x, y, esp * .13, 0, Math.PI * 2); pg.stroke();
+    }
+    // trace du doigt
+    if (trace.length > 1) {
+      pg.strokeStyle = '#ffffffcc'; pg.lineWidth = 4; pg.setLineDash([8, 8]); pg.beginPath();
+      trace.forEach((p, k) => k ? pg.lineTo(p.x, p.y) : pg.moveTo(p.x, p.y)); pg.stroke(); pg.setLineDash([]);
+    }
+    // la boule
+    const monTour = boD && boD.etape === 'placer';
+    if (monTour) {
+      const pos = lanceEnCours && trace.length ? trace[trace.length - 1] : { x: G.cx + bx * (G.L / 2 - G.br), y: G.by };
+      const c = getComputedStyle(document.documentElement).getPropertyValue('--c') || '#8b4fd8';
+      const gr = pg.createRadialGradient(pos.x - G.br * .35, pos.y - G.br * .4, 2, pos.x, pos.y, G.br);
+      gr.addColorStop(0, '#ffffffcc'); gr.addColorStop(.3, c.trim()); gr.addColorStop(1, '#14202b');
+      pg.fillStyle = gr; pg.beginPath(); pg.arc(pos.x, pos.y, G.br, 0, Math.PI * 2); pg.fill();
+      pg.fillStyle = '#0b0f14'; [[-.25, -.2], [.25, -.2], [0, .2]].forEach(([a, b]) => { pg.beginPath(); pg.arc(pos.x + a * G.br, pos.y + b * G.br, G.br * .13, 0, Math.PI * 2); pg.fill(); });
+      if (!lanceEnCours && boMode === 'doigt') {
+        pg.fillStyle = '#ffffffdd'; pg.font = "800 14px Nunito, sans-serif"; pg.textAlign = 'center';
+        pg.fillText('◀ placer ▶', pos.x, pos.y + G.br + 18);
+      }
+    }
+  }
+  function majBowling(d) {
+    boD = d;
+    const t = $('#bo-titre'), x = $('#bo-texte'), k = d.etape + '|' + d.courant + '|' + d.manche + '|' + d.lancer;
+    const nouveau = k !== boCle; boCle = k;
+    $('#bo-score').textContent = d.score;
+    const monTour = d.etape === 'placer';
+    $('#bo-modes').style.display = monTour ? '' : 'none';
+    $('#bo-geste').style.display = monTour && boMode === 'geste' ? '' : 'none';
+    $('#bo-go').style.display = d.phase !== 'jeu' ? '' : 'none';
+    $('#bo-menu').style.display = d.phase !== 'jeu' ? '' : 'none';
+    const fou = d.mod ? ` · ${d.mod}` : '';
+    if (d.phase === 'salle') { t.textContent = 'BOWLING FOU'; x.textContent = 'Prêts ? Lancez la partie.'; }
+    else if (d.phase === 'fin') { t.textContent = 'Fin de la partie'; x.textContent = 'Les résultats arrivent sur la télé.'; }
+    else if (monTour) {
+      t.textContent = 'À vous !';
+      x.textContent = (boMode === 'doigt' ? 'Placez la boule, puis glissez vers le haut' : 'Maintenez le bouton, balancez le bras, lâchez') + ` · manche ${d.manche}/${d.N}, lancer ${d.lancer}` + fou;
+      if (nouveau) { vibre([30, 60, 30]); lanceEnCours = false; trace = []; }
+    } else if (d.etape === 'roule') { t.textContent = 'Ça roule…'; x.textContent = 'Regardez la télé !'; }
+    else {
+      t.textContent = d.resultat === 'strike' ? 'STRIKE !' : d.resultat === 'spare' ? 'SPARE !' : d.courant ? `Au tour de ${d.courant}` : 'BOWLING FOU';
+      x.textContent = `Manche ${d.manche}/${d.N}` + fou;
+    }
+    if (d.resultat === 'strike' && nouveau && d.etape === 'regarde') vibre(60);
+    trace = monTour ? trace : [];
+    dessinePiste();
+  }
+  function choisirBoMode(m) {
+    boMode = m;
+    $('#bo-mDoigt').classList.toggle('on', m === 'doigt'); $('#bo-mGeste').classList.toggle('on', m === 'geste');
+    if (boD) majBowling(boD);
+  }
+  $('#bo-mDoigt').onclick = () => choisirBoMode('doigt');
+  $('#bo-mGeste').onclick = async () => {
+    try { if (typeof DeviceMotionEvent?.requestPermission === 'function') await DeviceMotionEvent.requestPermission(); } catch {}
+    choisirBoMode('geste');
+  };
+  $('#bo-go').onclick = () => envoyer({ t: 'lancer' });
+  $('#bo-menu').onclick = () => envoyer({ t: 'menu' });
+  function envoyerBoule(a, v, s) {
+    if (!boD || boD.etape !== 'placer') return;
+    boD.etape = 'envoye'; vibre(70);
+    envoyer({ t: 'boule', x: +bx.toFixed(3), a: +a.toFixed(4), v: +v.toFixed(3), s: +s.toFixed(3) });
+    setTimeout(() => { trace = []; lanceEnCours = false; dessinePiste(); }, 500);
+  }
+  // au doigt : glisser horizontalement pour placer, puis vers le haut pour lancer
+  {
+    let dep = null;
+    piste.addEventListener('pointerdown', (e) => {
+      if (!boD || boD.etape !== 'placer') return;
+      piste.setPointerCapture(e.pointerId);
+      const r = piste.getBoundingClientRect();
+      dep = { y: e.clientY - r.top, i: 0 }; trace = []; lanceEnCours = false;
+    });
+    piste.addEventListener('pointermove', (e) => {
+      if (!dep) return;
+      const G = geoPiste(), x = e.clientX - G.r.left, y = e.clientY - G.r.top, t = performance.now();
+      if (!lanceEnCours) {
+        if (boMode === 'doigt' && dep.y - y > 22) { lanceEnCours = true; trace = [{ x: G.cx + bx * (G.L / 2 - G.br), y: G.by, t }]; }
+        else bx = Math.max(-1, Math.min(1, (x - G.cx) / (G.L / 2 - G.br)));
+      }
+      if (lanceEnCours) trace.push({ x, y, t });
+      dessinePiste();
+    });
+    const fin = (e) => {
+      if (!dep) return; dep = null;
+      if (!lanceEnCours || e.type !== 'pointerup' || trace.length < 3) { lanceEnCours = false; trace = []; dessinePiste(); return; }
+      const G = geoPiste(), a0 = trace[0], a1 = trace[trace.length - 1];
+      const dx = a1.x - a0.x, dy = a0.y - a1.y;
+      if (dy < 60) { lanceEnCours = false; trace = []; dessinePiste(); return; }
+      // vitesse sur les 120 dernières ms
+      let k = trace.length - 1; while (k > 0 && a1.t - trace[k].t < 120) k--;
+      const vit = Math.hypot(a1.x - trace[k].x, a1.y - trace[k].y) / Math.max(16, a1.t - trace[k].t);
+      const v = Math.max(0, Math.min(1, (vit - .35) / 2.2));
+      const angle = Math.atan2(dx / G.L * 1.06, dy / (G.h * .8) * 18.3);
+      // effet : de quel côté le tracé s'écarte de la ligne droite
+      const n = Math.hypot(dx, dy); let dev = 0;
+      for (const p of trace) { const c = (dx * (p.y - a0.y) - (-dy) * (p.x - a0.x)) / n; if (Math.abs(c) > Math.abs(dev)) dev = c; }
+      const s = Math.max(-1, Math.min(1, -dev / n * 6));
+      envoyerBoule(angle, v, s);
+    };
+    piste.addEventListener('pointerup', fin); piste.addEventListener('pointercancel', fin);
+  }
+  // au geste : maintenir le bouton pendant qu'on balance le bras, lâcher pour lancer
+  {
+    const b = $('#bo-geste'); let echant = null;
+    addEventListener('devicemotion', (e) => {
+      if (!echant) return;
+      const r = e.rotationRate; if (!r) return;
+      echant.push({ m: Math.hypot(r.alpha || 0, r.beta || 0, r.gamma || 0), g: r.gamma || 0, t: performance.now() });
+    });
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (boD && boD.etape === 'placer') { echant = []; vibre(20); } });
+    const lacher = () => {
+      if (!echant) return;
+      const ech = echant; echant = null;
+      if (!ech.length) { choisirBoMode('doigt'); $('#bo-texte').textContent = 'Capteur de mouvement indisponible : lancez au doigt.'; return; }
+      const pic = Math.max(...ech.map((x) => x.m));
+      if (pic < 90) { $('#bo-texte').textContent = 'Balancez le bras en tenant le bouton, puis lâchez !'; return; }
+      const fin = ech.filter((x) => performance.now() - x.t < 250);
+      const tw = fin.reduce((a, x) => a + x.g, 0) / Math.max(1, fin.length);
+      envoyerBoule((Math.random() - .5) * .006, Math.max(0, Math.min(1, (pic - 120) / 600)), Math.max(-1, Math.min(1, tw / 250)));
+    };
+    b.addEventListener('pointerup', lacher); b.addEventListener('pointercancel', lacher);
+  }
+  addEventListener('resize', dessinePiste);
 
   // ----- Écran toujours allumé -----
   async function reveil() { try { await navigator.wakeLock?.request('screen'); } catch {} }
