@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#14202b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>PULL ! Manette</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{--c:#e8433a;--ink:#14202b;--card:#fffdf6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:none}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--ink);font:16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+h1,.big,button{font-family:'Lilita One',Impact,system-ui,sans-serif;font-weight:400}
+.ecran{position:fixed;inset:0;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 14px);gap:12px}
+.ecran.on{display:flex}
+#accueil{background:linear-gradient(#2a7fe0,#9fd3ff 55%,#5fbf3a 55%);justify-content:center}
+#accueil .carte{background:var(--card);border-radius:24px;padding:24px 20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 30px #0004}
+#accueil h1{margin:0;font-size:56px;line-height:.9;color:#e8433a}
+#accueil h1 small{display:block;font-size:18px;color:var(--ink);margin-top:6px}
+label{font-weight:800;font-size:14px;display:flex;flex-direction:column;gap:4px}
+input{font:22px 'Lilita One',sans-serif;padding:12px 14px;border-radius:14px;border:3px solid #d8d0bd;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text;touch-action:auto;width:100%}
+input:focus{outline:none;border-color:#2f7de1}
+#code{letter-spacing:.3em;text-transform:uppercase}
+button{border:0;border-radius:16px;padding:14px 18px;font-size:24px;background:#e8433a;color:#fff;box-shadow:0 6px 0 #a52a23;min-height:52px}
+button:active{transform:translateY(4px);box-shadow:0 2px 0 #a52a23}
+button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-size:17px;padding:10px 14px;min-height:44px}
+#msg{font-weight:800;font-size:14px;min-height:20px;color:#a52a23}
+
+#jeu{background:var(--card)}
+.haut{display:flex;align-items:center;gap:10px}
+.pastille{width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:20px 'Lilita One',sans-serif;flex:none}
+#nom{font-weight:800;font-size:18px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#score{font:40px 'Lilita One',sans-serif;line-height:1;color:var(--c)}
+#info{text-align:center;font-weight:800;font-size:15px;min-height:21px}
+.modes{display:flex;gap:8px}
+.modes button{flex:1}
+.modes button.on{background:var(--ink);color:#fff;box-shadow:0 5px 0 #000}
+#pave{flex:1;min-height:90px;border-radius:20px;background:repeating-linear-gradient(45deg,#eee9dc 0 12px,#e6e0d0 12px 24px);display:none;place-items:center;font-weight:800;color:#8a8475;text-align:center;padding:10px}
+#arme{flex:1;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;min-height:150px}
+#chambre{background:#3f9a4a;border-radius:24px;padding:14px 26px;display:flex;gap:18px;box-shadow:inset 0 -6px 0 #2e7a38}
+.trou{width:68px;height:68px;border-radius:50%;background:#1d2a20;box-shadow:inset 0 6px 10px #000a;display:grid;place-items:center}
+.trou.plein{background:radial-gradient(circle,#b47a1a 0 18%,#f0c357 19% 58%,#c89a3a 59% 70%,#1d2a20 71%)}
+#plateau{display:flex;gap:26px;height:96px;align-items:flex-end}
+.cart{width:34px;height:92px;border-radius:8px 8px 4px 4px;background:linear-gradient(#e8433a 0 70%,#f0c357 70% 92%,#b48a2e 92%);box-shadow:0 4px 0 #0003;touch-action:none;cursor:grab;position:relative}
+.cart.vide{visibility:hidden}
+.cart.tire{transition:transform .15s}
+#indice{font-weight:800;font-size:14px;color:#8a8475;text-align:center;min-height:20px}
+#feu{min-height:28vh;font-size:64px;border-radius:28px;background:#e8433a;box-shadow:0 10px 0 #a52a23}
+#feu:active,#feu.pan{transform:translateY(8px);box-shadow:0 2px 0 #a52a23}
+#feu.vide{background:#c9c2b3;box-shadow:0 10px 0 #9b9586}
+.voile{position:fixed;inset:0;background:#14202bee;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+.voile.on{display:flex}
+.voile .big{font-size:84px;line-height:1;color:var(--c)}
+.voile p{margin:0;font-size:18px;font-weight:800;max-width:22em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<section id="accueil" class="ecran on">
+  <form class="carte" id="form">
+    <h1>PULL !<small>Votre téléphone devient le fusil</small></h1>
+    <label>Code affiché sur la télé<input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text"></label>
+    <label>Votre prénom<input id="prenom" maxlength="14" autocomplete="given-name"></label>
+    <button type="submit">Rejoindre</button>
+    <div id="msg" role="status"></div>
+  </form>
+</section>
+
+<section id="jeu" class="ecran">
+  <div class="haut"><div class="pastille" id="num">1</div><div id="nom"></div><div id="score">0</div></div>
+  <div class="modes" role="group" aria-label="Visée">
+    <button class="sec on" id="mGyro">Visée au mouvement</button>
+    <button class="sec" id="mDoigt">Visée au doigt</button>
+  </div>
+  <div class="modes"><button class="sec" id="centrer">Recentrer le viseur</button><button class="sec" id="lancer">Lancer la partie</button></div>
+  <div id="info"></div>
+  <div id="pave">Glissez le doigt ici pour viser</div>
+  <div id="arme">
+    <div id="chambre"><div class="trou"></div><div class="trou"></div></div>
+    <div id="indice">Glissez les cartouches dans les canons</div>
+    <div id="plateau"><div class="cart"></div><div class="cart"></div></div>
+  </div>
+  <button id="feu">FEU</button>
+</section>
+
+<div class="voile" id="voile"><div class="big" id="vGrand"></div><p id="vTexte"></p><button id="vBouton">Lancer la partie</button></div>
+
+<script src="lib/peerjs.min.js"></script>
+<script src="reseau.js"></script>
+<script src="manette.js"></script>
+</body>
+</html>

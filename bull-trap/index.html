@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PULL ! Ball-trap entre amis</title>
+<meta name="description" content="Ball-trap entre amis : la télé affiche le jeu, votre téléphone sert de fusil.">
+<meta property="og:title" content="PULL ! Ball-trap entre amis">
+<meta property="og:description" content="La télé affiche le jeu, votre téléphone sert de fusil. Jusqu'à 4 joueurs.">
+<meta property="og:image" content="https://kingdream-digital.github.io/bull-trap/apercu.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{--ink:#14202b;--card:#fffdf6;--red:#e8433a;--sky:#2f86e6}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#9fd3ff;font-family:Nunito,system-ui,sans-serif;color:var(--ink)}
+canvas{display:block}
+h1,h2,.big,.num,button{font-family:'Lilita One',Impact,system-ui,sans-serif;font-weight:400}
+#ui{position:fixed;inset:0;pointer-events:none}
+#ui>*{pointer-events:auto}
+.cross{position:fixed;left:0;top:0;width:8vh;height:8vh;margin:-4vh 0 0 -4vh;pointer-events:none;will-change:transform}
+.cross i{position:absolute;inset:0;border:.55vh solid var(--c);border-radius:50%;box-shadow:0 0 0 .25vh #fff,inset 0 0 0 .25vh #fff}
+.cross b{position:absolute;left:50%;top:50%;width:1.2vh;height:1.2vh;margin:-.6vh;border-radius:50%;background:var(--c);box-shadow:0 0 0 .25vh #fff}
+.cross span{position:absolute;left:50%;top:100%;transform:translate(-50%,.4vh);font:1.7vh 'Lilita One',sans-serif;color:#fff;background:var(--c);padding:.1vh .9vh;border-radius:1vh;white-space:nowrap}
+.cross.boom i{animation:boom .3s ease-out}
+@keyframes boom{from{transform:scale(.6);opacity:1}to{transform:scale(1.6);opacity:.2}}
+.pop{position:fixed;font:5vh 'Lilita One',sans-serif;color:#fff;-webkit-text-stroke:.35vh var(--c);paint-order:stroke;pointer-events:none;animation:pop 1.1s ease-out forwards;white-space:nowrap}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(.4)}20%{transform:translate(-50%,-90%) scale(1.15)}100%{transform:translate(-50%,-260%) scale(1);opacity:0}}
+
+#lobby{position:fixed;left:3vw;top:4vh;bottom:4vh;width:min(46vw,760px);background:var(--card);border-radius:3vh;box-shadow:0 2vh 6vh #0003;padding:3.5vh 3vw;display:flex;flex-direction:column;gap:2vh;overflow:auto}
+#lobby h1{margin:0;font-size:9vh;line-height:.9;color:var(--red);letter-spacing:.02em}
+#lobby h1 small{display:block;font-size:3.2vh;color:var(--ink);letter-spacing:0;margin-top:1vh}
+.join{display:grid;grid-template-columns:auto 1fr;gap:2.5vw;align-items:center}
+#qr{width:24vh;height:24vh;background:#fff;border-radius:1.5vh;padding:1vh;box-shadow:0 0 0 .4vh var(--ink)}
+#qr svg{width:100%;height:100%;display:block}
+.join p{margin:0 0 1vh;font-size:2.3vh;line-height:1.35}
+#code{font-size:8vh;letter-spacing:.12em;line-height:1;color:var(--ink)}
+#lien{font-size:1.8vh;word-break:break-all;opacity:.75}
+#joueurs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1vw}
+.slot{border-radius:1.6vh;padding:1.4vh 1vw;background:#eee9dc;min-height:10vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-weight:800;font-size:2.1vh;color:#8a8475}
+.slot.on{background:var(--c);color:#fff}
+.slot .num{font-size:3.6vh;line-height:1}
+.row{display:flex;gap:1vw;flex-wrap:wrap;align-items:center}
+button{border:0;border-radius:1.6vh;padding:1.6vh 2.4vw;font-size:3.2vh;cursor:pointer;background:var(--red);color:#fff;box-shadow:0 .7vh 0 #a52a23}
+button:active{transform:translateY(.5vh);box-shadow:0 .2vh 0 #a52a23}
+button:disabled{background:#c9c2b3;box-shadow:0 .7vh 0 #9b9586;cursor:not-allowed}
+button.sec{background:var(--ink);box-shadow:0 .7vh 0 #000;font-size:2.2vh;padding:1.2vh 1.6vw}
+button.sec.on{background:var(--sky);box-shadow:0 .7vh 0 #1c5aa0}
+.seg{display:flex;gap:.6vw;align-items:center;font-weight:800;font-size:2.1vh}
+.seg button{font-size:2.1vh;padding:1vh 1.3vw;background:#e3dccb;color:var(--ink);box-shadow:0 .5vh 0 #b7ae99}
+.seg button.on{background:var(--ink);color:#fff;box-shadow:0 .5vh 0 #000}
+#etat{font-size:1.8vh;opacity:.75}
+:focus-visible{outline:.4vh solid var(--sky);outline-offset:.3vh}
+
+#hud{position:fixed;left:0;right:0;top:2vh;display:none;flex-direction:column;align-items:center;gap:1.2vh;pointer-events:none}
+#plateau{font:3.4vh 'Lilita One',sans-serif;color:#fff;background:#14202bcc;padding:.6vh 2vw;border-radius:2vh}
+#scores{display:flex;gap:1vw;flex-wrap:wrap;justify-content:center}
+.chip{background:var(--c);color:#fff;border-radius:1.6vh;padding:.8vh 1.4vw;display:flex;align-items:center;gap:1vw;font-weight:800;font-size:2.2vh;box-shadow:0 .5vh 0 #0003}
+.chip .num{font-size:4vh;line-height:1}
+.chip .ammo{display:flex;gap:.3vw}
+.chip .ammo i{width:.9vh;height:2.4vh;border-radius:.3vh;background:#fff;opacity:.3}
+.chip .ammo i.p{opacity:1;background:linear-gradient(#ffd77a 0 30%,#fff 30%)}
+.chip.off{filter:grayscale(1);opacity:.6}
+
+#centre{position:fixed;inset:0;display:none;place-items:center;pointer-events:none}
+#centre .big{font-size:22vh;color:#fff;-webkit-text-stroke:1.2vh var(--red);paint-order:stroke;animation:pulse .8s ease-out}
+@keyframes pulse{from{transform:scale(1.6);opacity:0}to{transform:scale(1);opacity:1}}
+
+#fin{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(70vw,900px);background:var(--card);border-radius:3vh;padding:4vh 3vw;box-shadow:0 2vh 6vh #0004;display:none;flex-direction:column;gap:2vh;align-items:center}
+#fin h2{margin:0;font-size:7vh;color:var(--red)}
+#podium{width:100%;display:flex;flex-direction:column;gap:1.2vh}
+.rang{display:grid;grid-template-columns:7vh 1fr auto;align-items:center;gap:1.5vw;background:#eee9dc;border-radius:1.6vh;padding:1.2vh 1.5vw;font-weight:800;font-size:3vh}
+.rang .num{font-size:4.6vh;color:var(--c)}
+.rang .bar{height:1.4vh;border-radius:1vh;background:var(--c);margin-top:.6vh}
+#son{position:fixed;right:2vw;bottom:2vh;font-size:2vh;padding:1vh 1.4vw}
+#aide{position:fixed;left:50%;bottom:2vh;transform:translateX(-50%);background:#14202bcc;color:#fff;font-weight:800;font-size:2vh;padding:.8vh 1.6vw;border-radius:2vh;display:none;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="ui">
+  <section id="lobby" aria-label="Salle d'attente">
+    <h1>PULL !<small>Ball-trap entre amis, le téléphone sert de fusil</small></h1>
+    <div class="join">
+      <div id="qr" aria-label="QR code pour rejoindre"></div>
+      <div>
+        <p><b>1.</b> Scannez le QR code avec votre téléphone<br>ou ouvrez <span id="lien">…</span> et tapez le code :</p>
+        <div id="code" class="big">····</div>
+        <p style="margin-top:1vh"><b>2.</b> Tenez le téléphone à plat, le haut pointé vers l'écran, et tirez sur les plateaux orange.</p>
+      </div>
+    </div>
+    <div id="joueurs"></div>
+    <div class="seg" role="group" aria-label="Nombre de plateaux">Plateaux :
+      <button data-n="10">10</button><button data-n="20" class="on">20</button><button data-n="30">30</button>
+    </div>
+    <div class="row">
+      <button id="go" disabled>Lancer la partie</button>
+      <button id="souris" class="sec">Jouer à la souris</button>
+      <button id="plein" class="sec">Plein écran</button>
+    </div>
+    <div id="etat">Connexion au serveur…</div>
+  </section>
+  <div id="hud"><div id="plateau"></div><div id="scores"></div></div>
+  <div id="centre"><div class="big"></div></div>
+  <section id="fin" aria-label="Résultats">
+    <h2>Résultats</h2>
+    <div id="podium"></div>
+    <div class="row"><button id="rejouer">Rejouer</button><button id="salle" class="sec">Salle d'attente</button></div>
+  </section>
+  <button id="son" class="sec">Activer le son</button>
+  <div id="aide"></div>
+</div>
+<script src="lib/peerjs.min.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="reseau.js"></script>
+<script type="module" src="jeu.js"></script>
+</body>
+</html>
