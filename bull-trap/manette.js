@@ -98,10 +98,13 @@
       if (jeu === 'peche') { ecran('pe-m'); majPeche(d); }
       if (jeu === 'bowling') { ecran('bo-m'); majBowling(d); }
       if (jeu === 'tennis') { ecran('te-m'); majTennis(d); }
+      if (jeu === 'laser') { ecran('lz-m'); majLaser(d); }
       return;
     }
     if (d.t === 'pn') { grignote(); return; }
     if (d.t === 'te') { retourTennis(d.ev); return; }
+    if (d.t === 'la') { retourLaser(d.ev); return; }
+    if (d.t === 'lz') { lzPos = d; carteLaser(); return; }
     if (d.t === 'pc') { majCombat(d); return; }
     if (d.t === 'touche') {
       $('#score').textContent = d.score;
@@ -621,6 +624,94 @@
     b.addEventListener('pointerup', lacher); b.addEventListener('pointercancel', lacher);
   }
   addEventListener('resize', dessinePiste);
+
+  // ================= ZONE LASER =================
+  // Joystick (bouger + viser) et bouton FEU. Pendant la phase secrète, une mini-carte montre
+  // sa propre position : la télé, elle, ne montre personne.
+  let lzD = null, lzPos = null, lzJoy = { x: 0, y: 0 }, lzEnvoi = 0, lzDernier = '', lzT = 0, lzFlash = 0, lzMsgT = 0;
+  function majLaser(d) {
+    lzD = d;
+    const m = $('#lz-m');
+    m.dataset.etape = d.etape || '';
+    $('#lz-manches').textContent = d.phase === 'salle' ? '' : `${d.manches || 0}/${d.but} ★`;
+    const enJeu = d.phase === 'jeu';
+    $('#lz-go').style.display = enJeu ? 'none' : '';
+    $('#lz-menu').style.display = enJeu ? 'none' : '';
+    m.classList.toggle('off', !enJeu || d.etape === 'mort' || d.etape === 'regarde' || d.etape === 'manche');
+    $('#lz-titre').textContent = d.etape === 'cache' ? `CACHEZ-VOUS ! ${d.reste || ''}` : d.etape === 'combat' ? 'FEU À VOLONTÉ !' : d.etape === 'mort' ? 'ÉLIMINÉ !' : 'ZONE LASER';
+    if (performance.now() > lzMsgT) {
+      const x = $('#lz-texte');
+      if (d.phase === 'salle') x.textContent = 'Le joystick pour bouger et viser, FEU pour tirer. Lancez la partie quand tout le monde est là.';
+      else if (d.phase === 'fin') x.textContent = 'Fin de la partie !';
+      else if (d.etape === 'cache') x.textContent = 'Placez-vous en secret : la télé ne vous voit pas. Seul votre téléphone sait où vous êtes.';
+      else if (d.etape === 'revele') x.textContent = 'Les voilà ! Préparez-vous…';
+      else if (d.etape === 'combat') x.textContent = 'Visez avec le joystick (regardez la télé) et appuyez sur FEU. Évitez la zone rouge !';
+      else if (d.etape === 'mort') x.textContent = 'Vous êtes éliminé pour cette manche. Regardez la télé !';
+      else if (d.etape === 'manche') x.textContent = d.gagnant ? `${d.gagnant} gagne la manche !` : 'Égalité !';
+      else if (d.etape === 'regarde') x.textContent = 'Vous regardez cette partie.';
+    }
+    $('#lz-vies').innerHTML = d.phase === 'jeu' && d.etape !== 'regarde' ? [...Array(d.pvMax || 3).keys()].map((i) => `<span class="${i < d.pv ? '' : 'vide'}">♥</span>`).join('') : '';
+    if (d.etape !== 'cache') lzPos = null;
+    carteLaser();
+  }
+  function carteLaser() {
+    const c = $('#lz-carte'); if (!lzD || lzD.etape !== 'cache') return;
+    const r = c.getBoundingClientRect(); if (!r.width) return;
+    const k = Math.min(devicePixelRatio || 1, 2);
+    if (c.width !== Math.round(r.width * k)) { c.width = Math.round(r.width * k); c.height = Math.round(r.height * k); }
+    const g = c.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0);
+    const w = r.width, h = r.height, R = Math.min(w / 2.1, h / 1.85), cx = w / 2, cy = h / 2;
+    g.clearRect(0, 0, w, h);
+    const hex = (rr) => { g.beginPath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; g.lineTo(cx + Math.cos(a) * rr, cy - Math.sin(a) * rr); } g.closePath(); };
+    hex(R); g.fillStyle = '#1c2436'; g.fill(); g.lineWidth = 4; g.strokeStyle = '#36e3ff'; g.stroke();
+    hex(R * .62); g.lineWidth = 1.5; g.strokeStyle = '#ffffff22'; g.stroke();
+    hex(R * .3); g.stroke();
+    if (lzPos) {
+      const x = cx + lzPos.x * R, y = cy - lzPos.y * R;
+      const col = getComputedStyle(document.documentElement).getPropertyValue('--c') || '#fff';
+      g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 18;
+      g.beginPath(); g.arc(x, y, 13, 0, Math.PI * 2); g.fill(); g.shadowBlur = 0;
+      const ax = -Math.sin(lzPos.a), ay = Math.cos(lzPos.a);
+      g.strokeStyle = '#fff'; g.lineWidth = 4; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + ax * 30, y - ay * 30); g.stroke();
+      g.fillStyle = '#fff'; g.font = '800 13px Nunito,sans-serif'; g.textAlign = 'center'; g.fillText('VOUS', x, y + 30);
+    }
+  }
+  function retourLaser(ev) {
+    const x = $('#lz-texte'); const msg = (t) => { x.textContent = t; lzMsgT = performance.now() + 1500; };
+    if (ev === 'touche') { vibre([70, 40, 70]); msg('Touché !'); }
+    else if (ev === 'ko') { vibre(400); msg('Éliminé !'); }
+    else if (ev === 'hors') { vibre([30, 30, 30, 30, 30]); msg('Sortez de la zone rouge !'); }
+    else if (ev === 'gagne') { vibre([40, 40, 160]); msg('Manche gagnée !'); }
+  }
+  function envoyerJoy(force) {
+    const t = performance.now(), cle = lzJoy.x.toFixed(2) + ',' + lzJoy.y.toFixed(2);
+    if (cle === lzDernier) return;
+    if (!force && t - lzEnvoi < 50) { clearTimeout(lzT); lzT = setTimeout(() => envoyerJoy(true), 55); return; }
+    lzEnvoi = t; lzDernier = cle;
+    envoyer({ t: 'joy', x: +lzJoy.x.toFixed(2), y: +lzJoy.y.toFixed(2) });
+  }
+  {
+    const joy = $('#lz-joy'), bt = $('#lz-bouton'); let jid = null;
+    const suivre = (e) => {
+      const r = joy.getBoundingClientRect(), R = r.width * .36;
+      let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      const m = Math.hypot(dx, dy); if (m > R) { dx *= R / m; dy *= R / m; }
+      bt.style.transform = `translate(${dx}px,${dy}px)`;
+      lzJoy = { x: dx / R, y: -dy / R }; envoyerJoy();
+    };
+    joy.addEventListener('pointerdown', (e) => { e.preventDefault(); jid = e.pointerId; try { joy.setPointerCapture(jid); } catch {} suivre(e); });
+    joy.addEventListener('pointermove', (e) => { if (e.pointerId === jid) suivre(e); });
+    const fin = (e) => { if (e.pointerId !== jid) return; jid = null; bt.style.transform = ''; lzJoy = { x: 0, y: 0 }; envoyerJoy(true); };
+    joy.addEventListener('pointerup', fin); joy.addEventListener('pointercancel', fin);
+  }
+  $('#lz-feu').addEventListener('pointerdown', (e) => {
+    e.preventDefault(); envoyer({ t: 'feu' }); vibre(15);
+    const b = $('#lz-feu'); b.classList.add('flash'); clearTimeout(lzFlash); lzFlash = setTimeout(() => b.classList.remove('flash'), 120);
+  });
+  $('#lz-go').onclick = () => envoyer({ t: 'lancer' });
+  $('#lz-menu').onclick = () => envoyer({ t: 'menu' });
+  addEventListener('resize', carteLaser);
 
   // ================= TENNIS =================
   // On balance le téléphone comme une raquette : la vitesse de rotation donne la force.

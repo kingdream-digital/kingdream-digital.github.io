@@ -42,14 +42,14 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
 #menu-m{background:linear-gradient(160deg,#1d2f4a,#14202b 60%,#2a1530);color:#fff}
 #menu-m h2{margin:4px 0 0;font-size:34px;color:var(--gold)}
 #menu-m p{margin:0;font-weight:800;color:#f5ecd9}
-.choix{flex:1;display:flex;flex-direction:column;gap:14px;min-height:0}
+.choix{flex:1;display:flex;flex-direction:column;gap:14px;min-height:0;overflow-y:auto;padding-bottom:10px;margin-bottom:-10px}
 .choix button{position:relative;overflow:hidden;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:18px;border-radius:22px;font-size:38px;gap:4px}
 .choix button span{font:800 15px Nunito,sans-serif;opacity:.9}
 .choix svg{position:absolute;right:16px;top:12px;width:42%;height:52%;pointer-events:none}
 .choix .pull{background:linear-gradient(#2a7fe0 0 55%,#56b332 55%);box-shadow:0 8px 0 #2b6e22}
 .choix .barillet{background:linear-gradient(#2e1a10 0 55%,#1f8a50 55%);box-shadow:0 8px 0 #0d4426}
 .choix .peche{background:linear-gradient(#7fd0ea,#2a8cc0 55%,#1673b8 55%);box-shadow:0 8px 0 #0d3f63}
-.choix button{font-size:30px;padding:12px 16px}
+.choix button{font-size:30px;padding:12px 16px;flex:1 0 92px}
 .choix .bowling{background:linear-gradient(#2a1350 0 55%,#d9a462 55%);box-shadow:0 8px 0 #7a4a1f}
 
 /* tennis */
@@ -64,6 +64,26 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
 #te-frapper svg{width:44%;max-height:58%}
 #te-frapper.flash{background:radial-gradient(circle at 50% 40%,#e9ff6a,#9ab81a);color:#0a1830}
 #te-frapper small{font:800 15px Nunito,sans-serif;opacity:.9}
+/* zone laser */
+.choix .laser{background:linear-gradient(135deg,#0b0e1c 0 55%,#2a0d2a);box-shadow:0 8px 0 #000;color:#36e3ff;text-shadow:0 0 12px #36e3ff99}
+#lz-m{background:radial-gradient(circle at 50% 0,#1b2350,#05070d 70%);color:#fff}
+#lz-m .nom{color:#fff}
+#lz-m .score{color:#ffd34d;font-size:28px}
+#lz-titre{margin:0;text-align:center;font-size:30px;line-height:1.05;color:#36e3ff;text-shadow:0 0 14px #36e3ff88}
+#lz-texte{margin:0;text-align:center;font-weight:800;font-size:16px;color:#f5ecd9;min-height:44px}
+#lz-milieu{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+#lz-carte{width:100%;height:100%;display:none}
+#lz-m[data-etape=cache] #lz-carte{display:block}
+#lz-m[data-etape=cache] #lz-vies{display:none}
+#lz-vies{display:flex;gap:14px;font-size:58px;line-height:1}
+#lz-vies span{color:#ff3d5a;text-shadow:0 0 18px #ff3d5a88}
+#lz-vies span.vide{color:#ffffff22;text-shadow:none}
+#lz-cmd{display:flex;gap:14px;height:min(40vh,300px);align-items:stretch}
+#lz-joy{flex:1.15;position:relative;border-radius:50%;aspect-ratio:1;align-self:center;max-height:100%;background:radial-gradient(circle,#ffffff14 0 55%,#ffffff26 56% 58%,#ffffff0a 59%);box-shadow:inset 0 0 0 3px #36e3ff55}
+#lz-bouton{position:absolute;left:31%;top:31%;width:38%;height:38%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#9ff2ff,#36a8d8);box-shadow:0 6px 0 #0d4a66,0 0 18px #36e3ff88;pointer-events:none}
+#lz-feu{flex:1;border-radius:50%;aspect-ratio:1;align-self:center;max-height:100%;padding:0;font-size:38px;background:radial-gradient(circle at 45% 35%,#ff7ab8,#e0206e);box-shadow:0 8px 0 #7a0f3a,0 0 24px #ff3d9a88}
+#lz-feu.flash{background:radial-gradient(circle,#fff,#ff7ab8)}
+#lz-m.off #lz-cmd{opacity:.35;pointer-events:none}
 
 /* bowling */
 #bo-m{background:radial-gradient(circle at 50% 0,#3a1a6a,#120a2a 70%);color:#fff}
@@ -171,6 +191,7 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
   <h2>Choisissez un jeu</h2>
   <p>Il s'ouvre sur la télé pour tout le monde.</p>
   <div class="choix">
+    <button class="laser" data-choix="laser"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M60 6l40 23v22L60 74 20 51V29z" fill="none" stroke="#ff3d9a" stroke-width="3"/><path d="M8 62L70 30l40 40" fill="none" stroke="#36e3ff" stroke-width="3"/><circle cx="70" cy="30" r="5" fill="#fff"/></svg>ZONE LASER<span>Cachez-vous, puis tirez · joystick + FEU</span></button>
     <button class="pull" data-choix="pull"><svg viewBox="0 0 120 80" aria-hidden="true"><ellipse cx="24" cy="18" rx="16" ry="7" fill="#fff" opacity=".85"/><path d="M8 74 Q50 10 86 34" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 6" opacity=".8"/><circle cx="90" cy="38" r="20" fill="none" stroke="#e8433a" stroke-width="4"/><path d="M90 12v10M90 54v10M64 38h10M106 38h10" stroke="#fff" stroke-width="3"/><ellipse cx="90" cy="38" rx="12" ry="4.5" fill="#ff7a1f"/></svg>PULL !<span>Ball-trap · le téléphone sert de fusil</span></button>
     <button class="peche" data-choix="peche"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M112 80 Q100 10 46 8" stroke="#3b2412" stroke-width="3" fill="none"/><path d="M46 8V52" stroke="#fff" stroke-width="1.2"/><ellipse cx="46" cy="58" rx="16" ry="4" fill="none" stroke="#fff" stroke-width="1.5"/><g transform="translate(46 54)"><rect x="-1" y="-10" width="2" height="6" fill="#1673b8"/><path d="M-5 0a5 5 0 0 1 10 0z" fill="#fff"/><path d="M-5 0a5 6 0 0 0 10 0z" fill="#e8433a"/></g><g transform="translate(86 54) rotate(-15)"><path d="M-20 0l-9-7v14z" fill="#9c6a22"/><ellipse rx="21" ry="8" fill="#c99a3e"/><circle cx="13" cy="-2" r="2.5" fill="#fff"/><circle cx="13.5" cy="-2" r="1.2" fill="#14202b"/></g></svg>LA PÊCHE<span>Au bord de l'étang · le téléphone sert de canne</span></button>
     <button class="bowling" data-choix="bowling"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M44 80l12-62h8l12 62z" fill="#f3d49d"/><g fill="#fff"><path d="M58 30c-3-5-2-9 0-11 1-2 0-4 2-5 2 1 1 3 2 5 2 2 3 6 0 11z"/><path d="M50 30c-3-5-2-9 0-11 1-2 0-4 2-5 2 1 1 3 2 5 2 2 3 6 0 11z"/><path d="M66 30c-3-5-2-9 0-11 1-2 0-4 2-5 2 1 1 3 2 5 2 2 3 6 0 11z"/></g><circle cx="60" cy="66" r="11" fill="#8b4fd8"/><g fill="#14202b"><circle cx="57" cy="62" r="1.6"/><circle cx="63" cy="62" r="1.6"/><circle cx="60" cy="67" r="1.8"/></g><g transform="translate(96 34)"><ellipse cx="0" cy="6" rx="12" ry="5" fill="#ffd21f"/><circle cx="6" cy="-3" r="6" fill="#ffd21f"/><ellipse cx="13" cy="-2" rx="4" ry="1.6" fill="#ff8a1f"/></g></svg>BOWLING FOU<span>À tour de rôle · lancez du bout du doigt</span></button>
@@ -264,6 +285,15 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
   <button id="te-frapper"><svg viewBox="0 0 80 100" aria-hidden="true"><ellipse cx="40" cy="34" rx="26" ry="31" fill="none" stroke="#fff" stroke-width="6"/><g stroke="#fff" stroke-width="1.6" opacity=".7"><path d="M26 10v48M33 5v58M40 3v62M47 5v58M54 10v48M16 22h48M14 30h52M14 38h52M16 46h48M21 54h38"/></g><rect x="36" y="65" width="8" height="32" rx="4" fill="#fff"/></svg>FRAPPER<small>ou balancez le téléphone</small></button>
   <div class="modes" id="te-modes" role="group" aria-label="Façon de frapper"><button class="sec on" id="te-mGeste">Au geste + bouton</button><button class="sec" id="te-mBouton">Bouton seul</button></div>
   <div class="modes"><button class="sec" id="te-go">Lancer le match</button><button class="sec" id="te-menu">Menu</button></div>
+</section>
+
+<section id="lz-m" class="ecran">
+  <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="lz-manches">0</div></div>
+  <h2 id="lz-titre">ZONE LASER</h2>
+  <p id="lz-texte"></p>
+  <div id="lz-milieu"><canvas id="lz-carte"></canvas><div id="lz-vies"></div></div>
+  <div id="lz-cmd"><div id="lz-joy"><div id="lz-bouton"></div></div><button id="lz-feu">FEU</button></div>
+  <div class="modes"><button class="sec" id="lz-go">Lancer la partie</button><button class="sec" id="lz-menu">Menu</button></div>
 </section>
 
 <div class="voile" id="voile"><img id="vAv" alt="" style="display:none"><div class="big" id="vGrand"></div><p id="vTexte"></p><button id="vRejouer">Rejouer</button><button class="sec" id="vMenu">Menu</button></div>

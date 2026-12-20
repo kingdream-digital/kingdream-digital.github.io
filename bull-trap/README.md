@@ -1,4 +1,4 @@
-# Soirée jeux : TENNIS, PULL !, BARILLET, LA PÊCHE et BOWLING FOU
+# Soirée jeux : ZONE LASER, TENNIS, PULL !, BARILLET, LA PÊCHE et BOWLING FOU
 
 Des jeux entre amis : la **télé** affiche le jeu et chaque **téléphone** sert de manette. On peut
 jouer jusqu'à 4 dans la même pièce. Un menu permet de choisir le jeu, puis d'y revenir pour passer
@@ -20,6 +20,20 @@ Tous les jeux partagent le même personnage : une mascotte ronde, façon jouet e
 dans Blender. Chaque joueur a sa couleur (J1 rouge, J2 bleu, J3 jaune, J4 violet) et sa coiffure.
 Ses portraits (normal, joie, peur, KO) et sa vue de dos sont dans `persos/`. On la retrouve dans
 le salon, sur le podium, sur le téléphone et dans chaque jeu.
+
+## ZONE LASER (1 à 4 joueurs, l'ordinateur complète)
+
+- Une arène hexagonale de nuit, en cage, avec néons et public (rendue dans Blender). Les mascottes
+  tiennent un pistolet laser jouet à leur couleur, dessinées en 8 directions.
+- **Phase secrète (5 secondes)** : chacun se place avec le joystick de son téléphone. La télé ne
+  montre personne ; seul le téléphone affiche sa propre position sur une mini-carte.
+- **Révélation** : tout le monde apparaît d'un coup sur la télé, pistolet en main.
+- **Combat** : le joystick fait bouger et viser, le bouton FEU tire. Les lasers rebondissent une
+  fois sur les murs (attention au retour !). 3 vies, un court moment d'invincibilité après un tir
+  reçu.
+- **La zone se réduit** : le sol rouge hors de la zone fait perdre une vie toutes les 1,2 s.
+- Le dernier debout gagne la manche. Partie en 1, 2 ou 3 manches gagnantes, avec 0 à 3
+  ordinateurs (facile, normal ou fort). Au clavier : flèches et espace.
 
 ## TENNIS (1 à 4 joueurs)
 
@@ -82,9 +96,10 @@ Sur la télé, le bouton **Jouer à la souris** permet de tester sans téléphon
 
 - C'est une page statique, sans installation ni étape de build :
   - pour la télé : `index.html` et `hote.js` (menu, joueurs, réseau), `pull.js` (PULL ! en 3D),
-    `rendu2d.js` (rendu 2D de secours), `barillet.js` (BARILLET), `peche.js` (LA PÊCHE), `bowling.js` (BOWLING FOU), `tennis.js` (TENNIS), `mascotte.js` (la mascotte),
+    `rendu2d.js` (rendu 2D de secours), `barillet.js` (BARILLET), `peche.js` (LA PÊCHE), `bowling.js` (BOWLING FOU), `tennis.js` (TENNIS), `laser.js` (ZONE LASER), `mascotte.js` (la mascotte),
     `commun.js` (sons et outils) ;
-  - les images rendues dans Blender : `tennis/` (stade, filet, planches d'animation des joueurs)
+  - les images rendues dans Blender : `tennis/` (stade, filet, planches d'animation des joueurs),
+    `laser/` (arène, murs avant, mascottes armées en 8 directions)
     et `persos/` (portraits de la mascotte) ;
   - pour le téléphone : `manette.html` et `manette.js` ;
   - les réglages partagés sont dans `reseau.js`, et les bibliothèques (Three.js, PeerJS, QR code,

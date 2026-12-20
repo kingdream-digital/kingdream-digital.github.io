@@ -6,6 +6,7 @@ import { creerBarillet } from './barillet.js?v=8';
 import { creerPeche } from './peche.js?v=8';
 import { creerBowling } from './bowling.js?v=8';
 import { creerTennis } from './tennis.js?v=8';
+import { creerLaser } from './laser.js?v=8';
 import { chargerMascotte, urlBuste } from './mascotte.js?v=8';
 chargerMascotte();
 
@@ -16,7 +17,7 @@ const hote = {
   diffuser(msg) { joueurs.forEach((j) => hote.envoyer(j, msg)); },
   afficherFin, cacherFin,
 };
-const JEUX = { pull: creerPull(hote), barillet: creerBarillet(hote), peche: creerPeche(hote), bowling: creerBowling(hote), tennis: creerTennis(hote) };
+const JEUX = { pull: creerPull(hote), barillet: creerBarillet(hote), peche: creerPeche(hote), bowling: creerBowling(hote), tennis: creerTennis(hote), laser: creerLaser(hote) };
 let jeu = null; // null = menu
 
 // ---------- Menu et changement de jeu ----------
@@ -42,7 +43,7 @@ function menu() {
   montrer(null);
   hote.diffuser({ t: 'ecran', jeu: 'menu' });
 }
-document.querySelectorAll('[data-jeu]').forEach((b) => b.onclick = () => choisir(b.dataset.jeu));
+document.querySelectorAll('button[data-jeu]').forEach((b) => b.onclick = () => choisir(b.dataset.jeu));
 document.querySelectorAll('.vers-menu').forEach((b) => b.onclick = () => { if (!jeu || jeu.peutQuitter()) menu(); });
 $('#plein').onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {}); };
 

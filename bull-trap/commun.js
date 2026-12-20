@@ -55,6 +55,10 @@ export const SON = {
   frappe: (p = .6) => { sonBruit(1400 + p * 900, 2.5, .5 + p * .4, .07, 'bandpass'); sonOsc(520 + p * 200, 260, .22, .06, 'triangle'); },
   rebond: () => { sonBruit(700, 3, .3, .05, 'bandpass'); sonOsc(240, 160, .12, .05, 'sine'); },
   filet: () => { sonBruit(500, 1, .35, .18, 'lowpass'); sonBruit(2200, 6, .15, .1, 'bandpass'); },
+  laser: () => { sonOsc(1900, 240, .13, .22, 'sawtooth'); sonOsc(950, 160, .09, .2, 'square'); sonBruit(4000, 1, .12, .08, 'highpass'); },
+  zap: () => { sonBruit(2600, 2, .45, .2, 'bandpass', 600); sonOsc(320, 70, .25, .28, 'square'); },
+  boum: () => { sonBruit(900, .7, .8, .6, 'lowpass', 120); sonOsc(140, 40, .5, .5, 'sine'); },
+  alarme: () => { sonOsc(880, 640, .1, .14, 'square'); },
   rigole: () => [392, 370, 349, 262].forEach((f, i) => sonOsc(f, f * .97, .18, i === 3 ? .7 : .25, 'triangle', i * .28)),
 };
 const btnSon = $('#son');
