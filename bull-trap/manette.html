@@ -46,6 +46,47 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
 .choix svg{position:absolute;right:16px;top:12px;width:42%;height:52%;pointer-events:none}
 .choix .pull{background:linear-gradient(#2a7fe0 0 55%,#56b332 55%);box-shadow:0 8px 0 #2b6e22}
 .choix .barillet{background:linear-gradient(#2e1a10 0 55%,#1f8a50 55%);box-shadow:0 8px 0 #0d4426}
+.choix .peche{background:linear-gradient(#7fd0ea,#2a8cc0 55%,#1673b8 55%);box-shadow:0 8px 0 #0d3f63}
+.choix button{font-size:34px;padding:14px 18px}
+
+/* pêche */
+#pe-m{background:linear-gradient(#7fd0ea,#2a8cc0 45%,#1d6f9f);color:#fff}
+#pe-m .nom{color:#fff}
+#pe-m .score{color:#fff;font-size:30px}
+#pe-titre{margin:4px 0 0;text-align:center;font-size:34px;line-height:1.05;color:var(--gold);text-shadow:0 3px 0 #0d3f63}
+#pe-texte{margin:0;text-align:center;font-weight:800;font-size:16px;color:#fff;min-height:22px}
+#pe-zone{flex:1;display:grid;min-height:0;position:relative}
+.pz{display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:0}
+.pz.on{display:flex}
+.pz svg{max-width:100%;max-height:100%}
+#pe-lancer-z{border:3px dashed #ffffff88;border-radius:24px;background:#ffffff14;touch-action:none}
+#pe-lancer-z svg{width:60%;flex:1;min-height:0}
+#pe-lancer-z b{font:24px 'Lilita One',sans-serif}
+#pe-fleche{animation:monte 1.2s ease-in-out infinite}
+@keyframes monte{50%{transform:translateY(-14px)}}
+#pe-bouchon{overflow:hidden;border-radius:24px}
+#pe-bouchon svg{width:100%;height:100%;overflow:visible}
+#pe-bob{transition:transform .25s}
+#pe-bouchon.mord #pe-bob{transform:translateY(26px)}
+#pe-bouchon.grignote #pe-bob{animation:grignote .5s}
+@keyframes grignote{30%{transform:translateY(8px)}60%{transform:translateY(-2px)}}
+#pe-combat{gap:12px}
+#pe-tens{width:100%;height:26px;border-radius:13px;background:#0d3f63;overflow:hidden;box-shadow:inset 0 3px 6px #0006}
+#pe-tens i{display:block;height:100%;width:0;background:#58c25e;border-radius:13px;transition:width .1s}
+#pe-alerte{font:26px 'Lilita One',sans-serif;min-height:34px;text-align:center}
+#pe-combat.tire #pe-alerte{color:#ffd34d;animation:clign .3s infinite alternate}
+@keyframes clign{to{transform:scale(1.08)}}
+#pe-moul{width:min(72vw,40vh);aspect-ratio:1;touch-action:none;filter:drop-shadow(0 10px 8px #0006)}
+#pe-moul svg{width:100%;height:100%;display:block}
+#pe-combat.tire #pe-moul{animation:secoue .12s infinite alternate}
+@keyframes secoue{to{transform:translateX(4px) rotate(1deg)}}
+#pe-prise{font:28px 'Lilita One',sans-serif;text-align:center}
+#pe-prise big{font-size:56px;color:var(--gold);text-shadow:0 4px 0 #0d3f63;line-height:1}
+#pe-actions{display:flex;flex-direction:column;gap:10px}
+#pe-ferrer{min-height:20vh;font-size:40px;border-radius:26px}
+#pe-m.mord #pe-ferrer{background:#ffb020;box-shadow:0 8px 0 #b36d00;animation:clign .25s infinite alternate}
+#pe-m.mord{animation:alerte .5s ease-out}
+@keyframes alerte{from{box-shadow:inset 0 0 0 100vmax #ffd34dcc}}
 
 /* pull */
 #pull{background:var(--card)}
@@ -105,6 +146,7 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
   <p>Il s'ouvre sur la télé pour tout le monde.</p>
   <div class="choix">
     <button class="pull" data-choix="pull"><svg viewBox="0 0 120 80" aria-hidden="true"><ellipse cx="24" cy="18" rx="16" ry="7" fill="#fff" opacity=".85"/><path d="M8 74 Q50 10 86 34" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 6" opacity=".8"/><circle cx="90" cy="38" r="20" fill="none" stroke="#e8433a" stroke-width="4"/><path d="M90 12v10M90 54v10M64 38h10M106 38h10" stroke="#fff" stroke-width="3"/><ellipse cx="90" cy="38" rx="12" ry="4.5" fill="#ff7a1f"/></svg>PULL !<span>Ball-trap · le téléphone sert de fusil</span></button>
+    <button class="peche" data-choix="peche"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M112 80 Q100 10 46 8" stroke="#3b2412" stroke-width="3" fill="none"/><path d="M46 8V52" stroke="#fff" stroke-width="1.2"/><ellipse cx="46" cy="58" rx="16" ry="4" fill="none" stroke="#fff" stroke-width="1.5"/><g transform="translate(46 54)"><rect x="-1" y="-10" width="2" height="6" fill="#1673b8"/><path d="M-5 0a5 5 0 0 1 10 0z" fill="#fff"/><path d="M-5 0a5 6 0 0 0 10 0z" fill="#e8433a"/></g><g transform="translate(86 54) rotate(-15)"><path d="M-20 0l-9-7v14z" fill="#9c6a22"/><ellipse rx="21" ry="8" fill="#c99a3e"/><circle cx="13" cy="-2" r="2.5" fill="#fff"/><circle cx="13.5" cy="-2" r="1.2" fill="#14202b"/></g></svg>LA PÊCHE<span>Au bord de l'étang · le téléphone sert de canne</span></button>
     <button class="barillet" data-choix="barillet"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M33 2h14v10l-7 7-7-7z" fill="#e8433a"/><circle cx="40" cy="44" r="32" fill="#a9b2bb" stroke="#2b3036" stroke-width="3"/><g fill="#15181c"><circle cx="40" cy="24" r="7"/><circle cx="57" cy="34" r="7"/><circle cx="57" cy="54" r="7"/><circle cx="40" cy="64" r="7"/><circle cx="23" cy="54" r="7"/><circle cx="23" cy="34" r="7"/></g><circle cx="40" cy="44" r="5" fill="#d8dee4"/></svg>BARILLET<span>Autour de la table · 2 à 4 joueurs</span></button>
   </div>
 </section>
@@ -147,10 +189,39 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
   </div>
 </section>
 
+<section id="pe-m" class="ecran">
+  <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="pe-score">0,0 kg</div></div>
+  <h2 id="pe-titre">LA PÊCHE</h2>
+  <p id="pe-texte"></p>
+  <div id="pe-zone">
+    <div id="pe-lancer-z" class="pz">
+      <svg viewBox="0 0 100 120" aria-hidden="true"><g id="pe-fleche"><path d="M50 8l22 26H58v26H42V34H28z" fill="#ffd34d" stroke="#0d3f63" stroke-width="3" stroke-linejoin="round"/></g><path d="M30 118 Q40 80 78 64" stroke="#3b2412" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="36" cy="100" r="7" fill="#9aa4ae"/></svg>
+      <b>Lancez !</b>
+    </div>
+    <div id="pe-bouchon" class="pz">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><rect x="-300" y="-300" width="700" height="366" fill="#7fd0ea" opacity=".25"/><ellipse cx="50" cy="66" rx="40" ry="10" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/><ellipse cx="50" cy="66" rx="22" ry="5" fill="none" stroke="#fff" stroke-width="2.5"/><g id="pe-bob"><rect x="47.5" y="22" width="5" height="20" rx="2" fill="var(--c)"/><path d="M36 54a14 14 0 0 1 28 0z" fill="#fff"/><path d="M36 54a14 16 0 0 0 28 0z" fill="#e8433a"/></g><rect x="-300" y="66" width="700" height="300" fill="#1d6f9f" opacity=".7"/></svg>
+    </div>
+    <div id="pe-combat" class="pz">
+      <div id="pe-tens"><i></i></div>
+      <div id="pe-alerte">Moulinez !</div>
+      <div id="pe-moul" aria-label="Moulinet : tournez le doigt en rond">
+        <svg viewBox="-60 -60 120 120"><circle r="54" fill="#9aa4ae" stroke="#2f353c" stroke-width="3"/><circle r="44" fill="#c9d1d9"/><circle r="40" fill="none" stroke="#ffffff88" stroke-width="2" stroke-dasharray="6 8"/>
+        <g id="pe-manivelle"><rect x="-5" y="-42" width="10" height="42" rx="5" fill="#2f353c"/><circle cx="0" cy="-42" r="12" fill="var(--c)" stroke="#14202b" stroke-width="3"/></g><circle r="9" fill="#2f353c"/></svg>
+      </div>
+    </div>
+    <div id="pe-prise" class="pz"><big id="pe-pgrand"></big><span id="pe-ppetit"></span></div>
+  </div>
+  <div id="pe-actions">
+    <button id="pe-ferrer">FERRER !</button>
+    <button class="sec" id="pe-relancer">Relancer la ligne</button>
+    <div class="modes"><button class="sec" id="pe-go">Lancer la partie</button><button class="sec" id="pe-menu">Menu</button></div>
+  </div>
+</section>
+
 <div class="voile" id="voile"><div class="big" id="vGrand"></div><p id="vTexte"></p><button id="vRejouer">Rejouer</button><button class="sec" id="vMenu">Menu</button></div>
 
-<script src="lib/peerjs.min.js?v=5"></script>
-<script src="reseau.js?v=5"></script>
-<script src="manette.js?v=5"></script>
+<script src="lib/peerjs.min.js?v=6"></script>
+<script src="reseau.js?v=6"></script>
+<script src="manette.js?v=6"></script>
 </body>
 </html>

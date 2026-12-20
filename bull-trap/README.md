@@ -1,4 +1,4 @@
-# Soirée jeux : PULL ! et BARILLET
+# Soirée jeux : PULL !, BARILLET et LA PÊCHE
 
 Des jeux entre amis : la **télé** affiche le jeu et chaque **téléphone** sert de manette. On peut
 jouer jusqu'à 4 dans la même pièce. Un menu permet de choisir le jeu, puis d'y revenir pour passer
@@ -34,22 +34,34 @@ En ligne : https://kingdream-digital.github.io/bull-trap/
 - Au départ, il y a 1 balle sur 6. Après chaque tour de table, on en ajoute une, jusqu'à 3.
   Après un PAN, on recharge avec 1 balle. Le dernier joueur en lice gagne.
 
+## LA PÊCHE (1 à 4 joueurs, tous en même temps)
+
+- **Lancer** : faire un grand geste de canne vers l'avant avec le téléphone, ou glisser le doigt
+  vers le haut. Plus le geste est fort, plus on lance loin, et plus les poissons sont gros (et
+  coriaces).
+- **Ferrer** : quand le bouchon plonge (« ÇA MORD ! », le téléphone vibre), on donne un coup sec
+  vers le haut ou on appuie sur FERRER. Si on ferre trop tôt, le poisson a peur et s'en va.
+- **Mouliner** : tourner le doigt en rond sur le moulinet. Quand le poisson tire (« IL TIRE ! »),
+  il faut arrêter, sinon la ligne casse. Si on arrête trop longtemps, il s'échappe.
+- Gardon, perche, truite, carpe, brochet… mais aussi parfois une vieille botte, ou un rare poisson
+  d'or. On s'entraîne librement, puis une partie dure 2 minutes : le panier le plus lourd gagne.
+
 Sur la télé, le bouton **Jouer à la souris** permet de tester sans téléphone.
 
 ## Comment ça marche
 
 - C'est une page statique, sans installation ni étape de build :
   - pour la télé : `index.html` et `hote.js` (menu, joueurs, réseau), `pull.js` (PULL ! en 3D),
-    `rendu2d.js` (rendu 2D de secours), `barillet.js` (BARILLET), `commun.js` (sons et outils) ;
+    `rendu2d.js` (rendu 2D de secours), `barillet.js` (BARILLET), `peche.js` (LA PÊCHE), `commun.js` (sons et outils) ;
   - pour le téléphone : `manette.html` et `manette.js` ;
   - les réglages partagés sont dans `reseau.js`, et les bibliothèques (Three.js, PeerJS, QR code,
     sous licence MIT) dans `lib/`.
 - Pour **ajouter un jeu**, on crée un module qui exporte `creerXxx(hote)`, sur le modèle de
-  `barillet.js`, puis on le déclare dans `JEUX` (`hote.js`) avec une carte dans le menu.
+  `barillet.js` ou `peche.js`, puis on le déclare dans `JEUX` (`hote.js`) avec une carte dans le menu.
 - Les téléphones et la télé communiquent directement (WebRTC, avec PeerJS). Le serveur gratuit
   `0.peerjs.com` sert seulement à les mettre en relation : il faut donc une connexion internet.
-- Le jeu doit être hébergé en **HTTPS**, car sur iPhone le gyroscope ne marche que sur une page
-  sécurisée.
+- Le jeu doit être hébergé en **HTTPS**, car sur iPhone les capteurs de mouvement (viser, lancer,
+  ferrer) ne marchent que sur une page sécurisée.
 - Tous les sons sont créés par le navigateur : il n'y a aucun fichier audio.
 - Après une mise à jour, augmenter le numéro `?v=` des scripts dans `index.html` et
   `manette.html`, ainsi que celui des `import`, pour que les navigateurs ne gardent pas l'ancienne

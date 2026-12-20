@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Soirée jeux : PULL ! et BARILLET</title>
-<meta name="description" content="Soirée jeux entre amis : la télé affiche le jeu, votre téléphone sert de manette. PULL ! (ball-trap) et BARILLET.">
-<meta property="og:title" content="Soirée jeux : PULL ! et BARILLET">
+<title>Soirée jeux : PULL !, BARILLET et LA PÊCHE</title>
+<meta name="description" content="Soirée jeux entre amis : la télé affiche le jeu, votre téléphone sert de manette. PULL ! (ball-trap), BARILLET et LA PÊCHE.">
+<meta property="og:title" content="Soirée jeux : PULL !, BARILLET et LA PÊCHE">
 <meta property="og:description" content="La télé affiche le jeu, votre téléphone sert de manette. Jusqu'à 4 joueurs.">
 <meta property="og:image" content="https://kingdream-digital.github.io/bull-trap/apercu.png">
 <meta property="og:type" content="website">
@@ -19,6 +19,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:Nunito,system-ui,sans
 body{background:#9fd3ff}
 body[data-jeu=menu]{background:radial-gradient(circle at 12% 18%,#e8433a 0 1.2vh,transparent 1.3vh),radial-gradient(circle at 88% 12%,#f2a900 0 1.6vh,transparent 1.7vh),radial-gradient(circle at 80% 88%,#2f7de1 0 1.3vh,transparent 1.4vh),radial-gradient(circle at 48% 92%,#58c25e 0 1vh,transparent 1.1vh),radial-gradient(circle at 30% 6%,#8b4fd8 0 .9vh,transparent 1vh),linear-gradient(160deg,#1d2f4a,#14202b 60%,#2a1530)}
 body[data-jeu=barillet]{background:#120906}
+body[data-jeu=peche]{background:#3ba3cf}
 canvas.scene{position:fixed;inset:0;display:block}
 h1,h2,.big,.num,button{font-family:'Lilita One',Impact,system-ui,sans-serif;font-weight:400}
 #ui{position:fixed;inset:0;pointer-events:none}
@@ -32,14 +33,14 @@ button.sec.on{background:var(--sky);box-shadow:0 .7vh 0 #1c5aa0}
 .row{display:flex;gap:1vw;flex-wrap:wrap;align-items:center}
 
 /* ----- menu ----- */
-#menu{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,40fr) minmax(0,60fr);grid-template-rows:auto 1fr auto;gap:2.5vh 2.5vw;padding:4vh 3vw}
+#menu{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,33fr) minmax(0,67fr);grid-template-rows:auto 1fr auto;gap:2.5vh 2.5vw;padding:4vh 3vw}
 .marque{grid-column:1/-1;display:flex;align-items:baseline;gap:2vw;flex-wrap:wrap}
 .marque h1{margin:0;font-size:9vh;line-height:.9;color:var(--gold);text-shadow:0 .8vh 0 #00000055}
 .marque p{margin:0;color:#f5ecd9;font-weight:800;font-size:2.8vh}
 .rejoindre{background:var(--card);border-radius:3vh;padding:3vh 2.2vw;display:flex;flex-direction:column;gap:1.8vh;box-shadow:0 2vh 6vh #0005;min-height:0;overflow:auto}
 .rejoindre h2{margin:0;font-size:4.2vh;color:var(--red)}
 .join{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.6vw;align-items:center}
-#qr{width:20vh;height:20vh;background:#fff;border-radius:1.5vh;padding:1vh;box-shadow:0 0 0 .4vh var(--ink)}
+#qr{width:17vh;height:17vh;background:#fff;border-radius:1.5vh;padding:1vh;box-shadow:0 0 0 .4vh var(--ink)}
 #qr svg,#coin .qr svg{width:100%;height:100%;display:block}
 .join p{margin:0 0 .8vh;font-size:2.1vh;line-height:1.35}
 #code{font-size:7.5vh;letter-spacing:.12em;line-height:1}
@@ -49,17 +50,18 @@ button.sec.on{background:var(--sky);box-shadow:0 .7vh 0 #1c5aa0}
 .slot.on{background:var(--c);color:#fff}
 .slot .num{font-size:3.2vh;line-height:1}
 #etat{font-size:1.7vh;opacity:.7}
-.jeux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2vw;min-height:0}
+.jeux{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6vw;min-height:0}
 .jeu{display:flex;flex-direction:column;text-align:left;padding:0;border-radius:3vh;overflow:hidden;background:var(--card);color:var(--ink);box-shadow:0 1.2vh 0 #00000066,0 2vh 6vh #0005;transition:transform .15s}
 .jeu:hover,.jeu:focus-visible{transform:translateY(-.8vh) rotate(-.6deg)}
 .jeu:active{transform:translateY(.4vh);box-shadow:0 .4vh 0 #00000066}
 .jeu svg{width:100%;flex:1;min-height:0;display:block}
 .jeu .txt{padding:2vh 1.6vw 2.4vh;display:flex;flex-direction:column;gap:.6vh}
-.jeu h2{margin:0;font-size:6vh;line-height:1}
+.jeu h2{margin:0;font-size:5vh;line-height:1}
 .jeu.pull h2{color:var(--red)}
 .jeu.barillet h2{color:#1f7a4a}
+.jeu.peche h2{color:#1673b8}
 .jeu .meta{font-family:Nunito,sans-serif;font-weight:800;font-size:2.1vh;color:#8a8475}
-.jeu .desc{font-family:Nunito,sans-serif;font-weight:600;font-size:2.2vh;line-height:1.35}
+.jeu .desc{font-family:Nunito,sans-serif;font-weight:600;font-size:2vh;line-height:1.35}
 .jeu .jouer{align-self:flex-start;margin-top:.8vh;background:var(--ink);color:#fff;border-radius:1.4vh;padding:.8vh 1.4vw;font-size:2.4vh}
 .outils{grid-column:1/-1;justify-content:flex-start}
 
@@ -92,11 +94,13 @@ body:not([data-jeu=pull]) .cross{display:none}
 .chip .ammo i{width:.9vh;height:2.4vh;border-radius:.3vh;background:#fff;opacity:.3}
 .chip .ammo i.p{opacity:1;background:linear-gradient(#ffd77a 0 30%,#fff 30%)}
 .chip.off{filter:grayscale(1);opacity:.6}
-#bar-salle{position:fixed;left:50%;bottom:2.5vh;transform:translateX(-50%);width:min(66vw,1000px);display:none;flex-direction:row;align-items:center;gap:2vw;background:#fffdf5ee;border-radius:2.4vh;padding:1.4vh 1.8vw;box-shadow:0 2vh 6vh #0006}
-#bar-salle h2{display:none}
-#bar-salle ol{margin:0;padding-left:1.6vw;font-weight:600;font-size:1.8vh;line-height:1.4;flex:1}
-#bar-salle .row{flex-direction:column;flex-wrap:nowrap;gap:1vh}
-#bar-souris{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);display:none}
+#bar-salle,#pe-salle{position:fixed;left:50%;bottom:2.5vh;transform:translateX(-50%);width:min(66vw,1000px);display:none;flex-direction:row;align-items:center;gap:2vw;background:#fffdf5ee;border-radius:2.4vh;padding:1.4vh 1.8vw;box-shadow:0 2vh 6vh #0006}
+#bar-salle h2,#pe-salle h2{display:none}
+#bar-salle ol,#pe-salle ol{margin:0;padding-left:1.6vw;font-weight:600;font-size:1.8vh;line-height:1.4;flex:1}
+#bar-salle .row,#pe-salle .row{flex-direction:column;flex-wrap:nowrap;gap:1vh}
+#bar-souris,#pe-souris{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);display:none}
+#pe-salle{bottom:auto;top:11vh}
+#pe-souris{left:auto;right:2vw;bottom:24vh;transform:none}
 #centre{position:fixed;inset:0;display:none;place-items:center;pointer-events:none}
 #centre .big{font-size:22vh;color:#fff;-webkit-text-stroke:1.2vh var(--c,var(--red));paint-order:stroke;animation:pulse .8s ease-out}
 @keyframes pulse{from{transform:scale(1.6);opacity:0}to{transform:scale(1);opacity:1}}
@@ -161,6 +165,24 @@ body:not([data-jeu=pull]) .cross{display:none}
         </svg>
         <div class="txt"><h2>BARILLET</h2><span class="meta">Autour de la table · 2 à 4 joueurs</span><span class="desc">Faites tourner, appuyez sur la détente… et priez pour entendre « clic ».</span><span class="jouer">Jouer</span></div>
       </button>
+      <button class="jeu peche" data-jeu="peche">
+        <svg viewBox="0 0 320 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs><linearGradient id="lac" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0ea"/><stop offset="1" stop-color="#1d6f9f"/></linearGradient></defs>
+          <rect width="320" height="60" fill="#bfe6ff"/>
+          <path d="M0 60 Q60 28 120 52 T240 46 T320 50V62H0z" fill="#6dbb4f"/>
+          <g fill="#3f9e45"><circle cx="30" cy="50" r="12"/><circle cx="90" cy="48" r="10"/><circle cx="250" cy="46" r="13"/><circle cx="292" cy="50" r="10"/></g>
+          <rect y="58" width="320" height="112" fill="url(#lac)"/>
+          <g stroke="#fff" stroke-width="2" opacity=".45" stroke-linecap="round"><path d="M30 80h22M200 76h18M120 120h26M250 130h22"/></g>
+          <ellipse cx="60" cy="140" rx="22" ry="7" fill="#3f9e45"/><circle cx="54" cy="137" r="5" fill="#ff8fb8"/>
+          <path d="M248 170 Q236 60 150 50" stroke="#3b2412" stroke-width="4" fill="none"/>
+          <path d="M150 50 L150 108" stroke="#fff" stroke-width="1.5"/>
+          <ellipse cx="150" cy="112" rx="24" ry="6" fill="none" stroke="#fff" stroke-width="2" opacity=".8"/>
+          <g transform="translate(150 106)"><rect x="-1.5" y="-14" width="3" height="8" fill="#1673b8"/><path d="M-7 0a7 7 0 0 1 14 0z" fill="#fff"/><path d="M-7 0a7 8 0 0 0 14 0z" fill="#e8433a"/></g>
+          <g transform="translate(86 112) rotate(-20)"><path d="M-34 0l-14-11v22z" fill="#9c6a22"/><ellipse rx="36" ry="13" fill="#c99a3e"/><ellipse cx="0" cy="6" rx="30" ry="6" fill="#f2d68e"/><circle cx="22" cy="-3" r="4" fill="#fff"/><circle cx="23" cy="-3" r="2" fill="#14202b"/></g>
+          <text x="236" y="98" font-family="Lilita One,Impact,sans-serif" font-size="24" fill="#ffd34d" stroke="#0d3f63" stroke-width="2" paint-order="stroke" transform="rotate(-8 236 98)">ÇA MORD !</text>
+        </svg>
+        <div class="txt"><h2>LA PÊCHE</h2><span class="meta">Au bord de l'étang · 1 à 4 joueurs</span><span class="desc">Lancez d'un geste, ferrez quand ça mord, moulinez sans casser la ligne.</span><span class="jouer">Jouer</span></div>
+      </button>
     </section>
     <div class="row outils"><button id="souris" class="sec">Jouer à la souris</button><button id="plein" class="sec">Plein écran</button></div>
   </section>
@@ -185,6 +207,17 @@ body:not([data-jeu=pull]) .cross{display:none}
   </section>
   <div id="bar-souris" class="row"><button id="bar-tourner">Faire tourner</button><button id="bar-tirer">Appuyer sur la détente</button></div>
 
+  <section id="pe-salle" aria-label="LA PÊCHE">
+    <h2>LA PÊCHE</h2>
+    <ol>
+      <li>Lancez : un grand geste de canne avec le téléphone, ou glissez vers le haut (plus fort = plus loin, plus gros).</li>
+      <li>Quand le bouchon plonge : FERREZ ! (un coup sec vers le haut, ou le bouton). Trop tôt, le poisson a peur.</li>
+      <li>Moulinez en tournant le doigt. Quand le poisson tire, arrêtez, sinon la ligne casse. 2 minutes, le plus lourd panier gagne.</li>
+    </ol>
+    <div class="row"><button id="pe-go" disabled>Lancer la partie</button><button class="sec vers-menu">Menu</button></div>
+  </section>
+  <div id="pe-souris" class="row"><button id="pe-s-lancer">Lancer la ligne</button><button id="pe-s-ferrer">Ferrer</button><button id="pe-s-mouliner">Mouliner (maintenir)</button></div>
+
   <div id="centre"><div class="big"></div></div>
   <section id="fin" aria-label="Résultats">
     <h2>Résultats</h2>
@@ -199,9 +232,9 @@ body:not([data-jeu=pull]) .cross{display:none}
 window.onerror = (m, f, l) => { const e = document.getElementById('etat'); if (e) e.textContent = 'Erreur : ' + m + ' (' + String(f).split('/').pop() + ':' + l + ')'; };
 window.addEventListener('unhandledrejection', (ev) => window.onerror(String(ev.reason), 'promesse', 0));
 </script>
-<script src="lib/peerjs.min.js?v=5"></script>
-<script src="lib/qrcode.js?v=5"></script>
-<script src="reseau.js?v=5"></script>
-<script type="module" src="hote.js?v=5"></script>
+<script src="lib/peerjs.min.js?v=6"></script>
+<script src="lib/qrcode.js?v=6"></script>
+<script src="reseau.js?v=6"></script>
+<script type="module" src="hote.js?v=6"></script>
 </body>
 </html>

@@ -28,9 +28,11 @@
     if (!nom) return msg('Indiquez votre prénom.');
     try { localStorage.setItem('pull-prenom', nom); } catch {}
     // iPhone : l'accès au gyroscope se demande au moment du clic
-    try {
-      if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') await DeviceOrientationEvent.requestPermission();
-    } catch {}
+    // (orientation pour viser, mouvement pour lancer et ferrer : on demande les deux d'un coup)
+    const demandes = [];
+    try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') demandes.push(DeviceOrientationEvent.requestPermission().catch(() => {})); } catch {}
+    try { if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function') demandes.push(DeviceMotionEvent.requestPermission().catch(() => {})); } catch {}
+    await Promise.all(demandes);
     reveil();
     voulu = true;
     msg('Connexion…');
@@ -89,8 +91,11 @@
         setPhase(d.phase);
       }
       if (jeu === 'barillet') { ecran('bar-m'); majBarillet(d); }
+      if (jeu === 'peche') { ecran('pe-m'); majPeche(d); }
       return;
     }
+    if (d.t === 'pn') { grignote(); return; }
+    if (d.t === 'pc') { majCombat(d); return; }
     if (d.t === 'touche') {
       $('#score').textContent = d.score;
       vibre([40, 40, 80]);
@@ -314,6 +319,143 @@
   }
   $('#b-lancer').onclick = () => envoyer({ t: 'lancer' });
   $('#b-menu').onclick = () => envoyer({ t: 'menu' });
+
+  // ================= LA PÊCHE =================
+  let peEtape = '', peCle = '', tLance = 0, tFerre = 0, aTire = false;
+  const kg = (v) => (+v || 0).toFixed(1).replace('.', ',') + ' kg';
+  function zonePeche(id) { $$('#pe-zone .pz').forEach((z) => z.classList.toggle('on', z.id === id)); }
+  function majPeche(d) {
+    peEtape = d.etape;
+    const t = $('#pe-titre'), x = $('#pe-texte'), e = d.etape, k = e + '|' + d.poisson + '|' + d.info;
+    const nouveau = k !== peCle; peCle = k;
+    $('#pe-score').textContent = kg(d.score);
+    $('#pe-m').classList.toggle('mord', e === 'mord');
+    $('#pe-bouchon').classList.toggle('mord', e === 'mord');
+    $('#pe-ferrer').style.display = e === 'flotte' || e === 'mord' ? '' : 'none';
+    $('#pe-relancer').style.display = e === 'flotte' ? '' : 'none';
+    $('#pe-go').style.display = d.phase === 'salle' || d.phase === 'fin' ? '' : 'none';
+    $('#pe-menu').style.display = d.phase === 'salle' || d.phase === 'fin' ? '' : 'none';
+    const chrono = d.phase === 'jeu' && d.reste > 0 ? ` · ${Math.floor(d.reste / 60)}:${String(d.reste % 60).padStart(2, '0')}` : '';
+    if (e === 'lancer') {
+      zonePeche('pe-lancer-z');
+      t.textContent = d.phase === 'salle' ? 'Entraînement' : 'Lancez !' ;
+      x.textContent = 'Un grand geste de canne vers l\'avant, ou glissez vers le haut' + chrono;
+    } else if (e === 'vol' || e === 'flotte') {
+      zonePeche('pe-bouchon');
+      t.textContent = 'Patience…';
+      x.textContent = (d.info || 'Ferrez quand le bouchon plonge') + chrono;
+    } else if (e === 'mord') {
+      zonePeche('pe-bouchon');
+      t.textContent = 'ÇA MORD !'; x.textContent = 'Ferrez : un coup sec vers le haut, ou le bouton';
+      if (nouveau) vibre([200, 60, 200]);
+    } else if (e === 'combat') {
+      zonePeche('pe-combat');
+      t.textContent = 'Ferré !'; x.textContent = 'Tournez le doigt sur le moulinet. Il tire ? Arrêtez !';
+      if (nouveau) { vibre(120); aTire = false; majCombat({ tension: .2, tire: false }); }
+    } else if (e === 'prise') {
+      zonePeche('pe-prise');
+      t.textContent = 'Attrapé !';
+      $('#pe-pgrand').textContent = d.poisson;
+      $('#pe-ppetit').textContent = d.poids ? kg(d.poids) : '0 kg… mais quel style !';
+      x.textContent = '';
+      if (nouveau) vibre([60, 40, 60, 40, 160]);
+    } else if (e === 'rate') {
+      zonePeche('pe-prise');
+      t.textContent = 'Raté !';
+      $('#pe-pgrand').textContent = /cass/i.test(d.info) ? 'CASSÉ !' : 'Échappé…';
+      $('#pe-ppetit').textContent = d.info;
+      x.textContent = '';
+      if (nouveau) vibre([300]);
+    } else {
+      zonePeche('pe-prise');
+      $('#pe-pgrand').textContent = '';
+      if (e === 'attente') { t.textContent = 'Prêts ?'; $('#pe-ppetit').textContent = 'Regardez la télé…'; }
+      else { t.textContent = d.phase === 'fin' ? 'Fin de la partie' : 'Temps écoulé !'; $('#pe-ppetit').textContent = d.phase === 'fin' ? 'Les résultats arrivent sur la télé.' : 'On attend les derniers combats…'; }
+      x.textContent = '';
+    }
+  }
+  function grignote() { const b = $('#pe-bouchon'); b.classList.remove('grignote'); void b.offsetWidth; b.classList.add('grignote'); vibre(25); }
+  function majCombat(d) {
+    const p = Math.max(0, Math.min(1, d.tension));
+    const barre = $('#pe-tens i');
+    barre.style.width = (p * 100) + '%';
+    barre.style.background = p > .75 ? '#ff4d4d' : p > .5 ? '#ffb020' : '#58c25e';
+    $('#pe-combat').classList.toggle('tire', !!d.tire);
+    $('#pe-alerte').textContent = d.tire ? 'IL TIRE ! Stop !' : p > .75 ? 'Doucement…' : 'Moulinez !';
+    if (d.tire && !aTire) vibre([150, 50, 150, 50, 150]);
+    aTire = !!d.tire;
+  }
+  function lancerLigne(x, p) {
+    if (peEtape !== 'lancer') return;
+    peEtape = 'envoye'; tLance = performance.now();
+    vibre(40);
+    envoyer({ t: 'lance', x: +x.toFixed(2), p: +p.toFixed(2) });
+  }
+  function ferrerLigne() {
+    if (peEtape !== 'flotte' && peEtape !== 'mord') return;
+    if (performance.now() - tFerre < 700) return;
+    tFerre = performance.now();
+    vibre(50); envoyer({ t: 'ferre' });
+  }
+  // glisser vers le haut pour lancer
+  {
+    const z = $('#pe-lancer-z'); let dep = null;
+    z.addEventListener('pointerdown', (e) => { dep = { x: e.clientX, y: e.clientY, t: performance.now() }; z.setPointerCapture(e.pointerId); });
+    const fin = (e) => {
+      if (!dep) return;
+      const dy = dep.y - e.clientY, dx = e.clientX - dep.x, dt = Math.max(40, performance.now() - dep.t), r = z.getBoundingClientRect();
+      dep = null;
+      if (dy < 40 || e.type !== 'pointerup') return;
+      const p = Math.max(.15, Math.min(1, dy / r.height * .55 + (dy / dt) / 2.4 * .6));
+      lancerLigne(Math.max(-1, Math.min(1, dx / (r.width * .5))), p);
+    };
+    z.addEventListener('pointerup', fin); z.addEventListener('pointercancel', fin);
+  }
+  // geste de canne (capteur de mouvement) : lancer, puis ferrer
+  {
+    let pic = 0, mesure = 0;
+    addEventListener('devicemotion', (e) => {
+      if (jeu !== 'peche') return;
+      const r = e.rotationRate; if (!r) return;
+      const m = Math.hypot(r.alpha || 0, r.beta || 0, r.gamma || 0);
+      if (peEtape === 'lancer') {
+        if (!mesure && m > 300) { mesure = performance.now(); pic = m; }
+        if (mesure) {
+          pic = Math.max(pic, m);
+          if (performance.now() - mesure > 220) { const p = Math.max(.2, Math.min(1, (pic - 220) / 650)); mesure = 0; lancerLigne((Math.random() - .5) * .8, p); }
+        }
+      } else mesure = 0;
+      if ((peEtape === 'flotte' || peEtape === 'mord') && m > 280 && performance.now() - tLance > 1600) ferrerLigne();
+    });
+  }
+  $('#pe-ferrer').addEventListener('pointerdown', (e) => { e.preventDefault(); ferrerLigne(); });
+  $('#pe-relancer').onclick = () => { if (peEtape === 'flotte') envoyer({ t: 'relance' }); };
+  $('#pe-go').onclick = () => envoyer({ t: 'lancer' });
+  $('#pe-menu').onclick = () => envoyer({ t: 'menu' });
+  // moulinet : tourner le doigt en rond
+  {
+    const mo = $('#pe-moul'), man = $('#pe-manivelle'); let dep = null, cumul = 0, angleM = 0;
+    mo.addEventListener('pointerdown', (e) => {
+      mo.setPointerCapture(e.pointerId);
+      const r = mo.getBoundingClientRect();
+      dep = { cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
+      dep.prec = Math.atan2(e.clientY - dep.cy, e.clientX - dep.cx);
+    });
+    mo.addEventListener('pointermove', (e) => {
+      if (!dep) return;
+      const a = Math.atan2(e.clientY - dep.cy, e.clientX - dep.cx);
+      let da = a - dep.prec; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI;
+      dep.prec = a;
+      cumul += Math.abs(da) / (2 * Math.PI);
+      angleM += da * 180 / Math.PI; man.setAttribute('transform', `rotate(${angleM.toFixed(1)})`);
+    });
+    const fin = () => { dep = null; };
+    mo.addEventListener('pointerup', fin); mo.addEventListener('pointercancel', fin);
+    setInterval(() => {
+      if (cumul > .005 && peEtape === 'combat') { envoyer({ t: 'mouline', d: +Math.min(1.5, cumul).toFixed(3) }); if (cumul > .05) vibre(6); }
+      cumul = 0;
+    }, 100);
+  }
 
   // ----- Écran toujours allumé -----
   async function reveil() { try { await navigator.wakeLock?.request('screen'); } catch {} }
