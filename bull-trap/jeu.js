@@ -8,7 +8,14 @@ const PEAUX = ['#f2c7a5', '#f6d2b5', '#8d5a3b', '#f0c09a'];
 const STYLES = ['pics', 'meche', 'boucles', 'chignon'];
 
 // ---------- Rendu ----------
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+// Sans WebGL (accélération graphique coupée, vieux pilote), on garde le réseau
+// et le QR code, et on explique comment activer la 3D.
+let renderer, sans3D = false;
+try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
+catch {
+  sans3D = true;
+  renderer = { setPixelRatio() {}, setSize() {}, render() {}, shadowMap: {}, capabilities: { getMaxAnisotropy: () => 1 }, domElement: document.createElement('div') };
+}
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
@@ -601,6 +608,7 @@ function boucle() {
 window.PULL.debug = { plateaux, camera, joueurs, W };
 phase('salle');
 majSalle();
+if (sans3D) $('#sans3d').style.display = 'block';
 ouvrir();
 majSon();
 boucle();
