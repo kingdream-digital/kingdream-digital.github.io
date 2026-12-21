@@ -6,7 +6,7 @@ import { $, COULEURS, CHEVEUX, PEAUX, STYLES, rnd, pick, SON, audio, majSon, gra
 import { buste } from './mascotte.js?v=10';
 
 const TAU = Math.PI * 2, CRAN = TAU / 6;
-const TETE_Y = .43; // hauteur du centre de la tête dans le portrait (fraction)
+const TETE_Y = .48; // hauteur du centre de la tête dans le portrait (fraction)
 // vieux navigateurs (certaines TV) : pas de roundRect
 if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
 const ease = (p) => 1 - Math.pow(1 - p, 3);

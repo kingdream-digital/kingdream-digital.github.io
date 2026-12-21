@@ -6,6 +6,7 @@
 // Images pré-rendues (arène, mascottes en 8 directions) : Canvas 2D, marche sans 3D.
 import { $, COULEURS, rnd, pick, SON, audio, majSon } from './commun.js?v=10';
 import { medaillon } from './mascotte.js?v=10';
+import { plancheDe } from './perso.js?v=10';
 
 const TAU = Math.PI * 2;
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -95,9 +96,8 @@ export function creerLaser(hote) {
     const imgSp = (nom) => img(`laser/${nom}.webp?v=10`).catch(() => img(`laser/${nom}.png?v=10`));
     chargement = fetch('laser/donnees.json?v=10').then((r) => r.json()).then((d) => {
       IMG.d = d;
-      fond.style.backgroundImage = 'url(laser/fond.jpg?v=10)';
-      const t = [img('laser/fond.jpg?v=10'), img('laser/avant.png?v=10').then((i) => { IMG.avant = i; })];
-      for (let s = 0; s < 4; s++) t.push(imgSp(`sp_${s}`).then((i) => { IMG.sp[s] = i; }));
+      fond.style.backgroundImage = 'url(laser/fond.jpg?v=11)';
+      const t = [img('laser/fond.jpg?v=11'), img('laser/avant.png?v=10').then((i) => { IMG.avant = i; })];
       return Promise.all(t);
     }).then(() => { IMG.pret = true; }).catch((e) => { IMG.erreur = 'Images de l\'arène introuvables (' + e.message + ')'; chargement = null; });
     return chargement;
@@ -252,7 +252,7 @@ export function creerLaser(hote) {
       if (mieux) a = angleDe(mieux.x - P.x, mieux.y - P.y);
       P.a = a;
     }
-    const b = IMG.d ? IMG.d.bouche : [.1, .75, .95];
+    const b = bouche();
     const [fx, fy] = dirDe(a), rx = fy, ry = -fx;   // devant, à droite
     let x = P.x + fx * b[1] * .85 + rx * b[0], y = P.y + fy * b[1] * .85 + ry * b[0];
     if (hexDist(x, y) > A_MUR - .05) { x = P.x; y = P.y; }
@@ -426,8 +426,8 @@ export function creerLaser(hote) {
   }
 
   // ----- dessin -----
-  function cadre(P) {
-    const d = IMG.d;
+  // l'image du personnage : d = la méta de sa planche (anim/laser/calques.json)
+  function cadre(P, d) {
     let anim = 'attente', fr = (S.t * 4 + P.slot) % 4;
     if (!P.vivant) { anim = 'ko'; fr = Math.min(d.nb.ko - 1, P.tKo * 14); }
     else if (P.joie) { anim = 'joie'; fr = (S.t * 9) % d.nb.joie; }
@@ -435,10 +435,13 @@ export function creerLaser(hote) {
     else if (Math.hypot(P.vx, P.vy) > .4) { anim = 'course'; fr = P.fr; }
     const n = d.nb[anim], dirs = d.dirs[anim];
     const k = dirs > 1 ? ((Math.round(P.a / (Math.PI / 4)) % 8) + 8) % 8 : 0;
-    return d.cadres[anim][k * n + (Math.floor(fr) % n)];
+    return `${anim}_${k}_${String(Math.floor(fr) % n).padStart(2, '0')}`;
   }
+  // la bouche du pistolet (mètres, dans le repère du joueur) : celle du nouveau personnage dès qu'il est là
+  const bouche = () => { for (let s = 0; s < 4; s++) { const pl = plancheDe('laser', s); if (pl) return pl.meta.bouche; } return IMG.d ? IMG.d.bouche : [.1, .75, .95]; };
   function dessinerP(P, pop) {
-    const d = IMG.d, img = IMG.sp[P.slot]; if (!img) return;
+    const pl = plancheDe('laser', P.slot); if (!pl) return;
+    const d = pl.meta;
     const p = proj(P.x, P.y, 0);
     // anneau de couleur au sol
     g.save();
@@ -447,11 +450,12 @@ export function creerLaser(hote) {
     g.beginPath(); g.ellipse(p.x, p.y, p.k * .5, p.k * .5 * .74, 0, 0, TAU); g.stroke();
     if (P.hors > 0 && P.vivant) { g.strokeStyle = '#ff3d5a'; g.globalAlpha = .5 + .5 * Math.sin(S.t * 20); g.beginPath(); g.ellipse(p.x, p.y, p.k * .62, p.k * .62 * .74, 0, 0, TAU); g.stroke(); }
     g.restore();
-    const [sx, sy, sw, sh, dx, dy] = cadre(P);
+    const c = pl.c[cadre(P, d)]; if (!c) return;
+    const [sx, sy, sw, sh, dx, dy, pg] = c;
     const s = ech * d.prof / p.zc * (pop || 1);
     g.save();
     if (P.inv > 0 && P.vivant && Math.floor(S.t * 18) % 2) g.globalAlpha = .45;
-    g.drawImage(img, sx, sy, sw, sh, p.x + (dx - d.ax) * s, p.y + (dy - d.ay) * s, sw / d.f * s, sh / d.f * s);
+    g.drawImage(pl.pages[pg], sx, sy, sw, sh, p.x + (dx - d.ax) * s, p.y + (dy - d.ay) * s, sw / pl.f * s, sh / pl.f * s);
     g.restore();
   }
   function etiquette(P) {
@@ -646,7 +650,7 @@ export function creerLaser(hote) {
         const C = pick(P_.filter((Q) => Q !== P));
         P.a = angleDe(C.x - P.x, C.y - P.y) + rnd(-.25, .25);
         P.tirT = .25;
-        const [fx, fy] = dirDe(P.a), b = IMG.d.bouche;
+        const [fx, fy] = dirDe(P.a), b = bouche();
         const x = P.x + fx * b[1] * .85 + fy * b[0], y = P.y + fy * b[1] * .85 - fx * b[0];
         const m = rayonMur(x, y, fx, fy, A_MUR);
         S.tirs.push({ pts: [[x, y, b[2]], [x + fx * m.t, y + fy * m.t, b[2]]], c: COULEURS[P.slot], t: 0 });

@@ -169,60 +169,6 @@ export function creerRendu2D(THREE, canvas, camera, D) {
     }
   }
 
-  // personnages de dos, au premier plan
-  function personnage(j, D_) {
-    const o = j.perso, u = o.userData, x = o.position.x, z = o.position.z, i = j.slot;
-    o.updateMatrixWorld(true);
-    const L = (a, b, c) => PV(u.visee.localToWorld(tmp.set(a, b, c)));
-    const chemise = D_.COULEURS[i], peau = D_.PEAUX[i], cheveux = D_.CHEVEUX[i];
-    // bras et fusil (devant le corps, donc cachés en partie par le dos)
-    trait(L(-.45, -.08, .05), L(.04, -.04, -.75), .26 * (L(0, 0, 0)?.k || 1), col(chemise, 0, .85));
-    trait(L(.16, -.02, .18), L(.1, .03, -.35), .15 * (L(0, 0, 0)?.k || 1), '#7b4a26');
-    trait(L(.06, -.01, -.45), L(.06, .02, -.9), .11 * (L(0, 0, 0)?.k || 1), '#7b4a26');
-    trait(L(.08, .06, -.25), L(.06, .08, -1.45), .09 * (L(0, 0, 0)?.k || 1), '#2b2f36');
-    rond(L(.04, -.04, -.75), .09 * (L(0, 0, 0)?.k || 1), peau);
-    trait(L(.4, -.08, .1), L(.12, -.06, -.3), .26 * (L(0, 0, 0)?.k || 1), col(chemise, 0, .9));
-    // la mascotte : corps tout rond, short blanc, petites jambes
-    const b = P(x, -.5, z), ventre = P(x, .78, z); if (!b || !ventre) return;
-    const k = ventre.k;
-    for (const sx of [-1, 1]) {
-      const pd = P(x + sx * .26, -.45, z), gn = P(x + sx * .26, .05, z);
-      if (pd && gn) { trait(gn, pd, .28 * k, col(peau, 0, .9)); rond({ x: pd.x, y: pd.y + .02 * k }, .2 * k, '#ffffff', .12 * k); }
-    }
-    const sh = P(x, .22, z); if (sh) rond(sh, .58 * k, '#f2f0ea', .32 * k);
-    const grad = g.createLinearGradient(ventre.x - .62 * k, 0, ventre.x + .62 * k, 0);
-    grad.addColorStop(0, col(chemise, 0, .8)); grad.addColorStop(.45, col(chemise)); grad.addColorStop(1, col(chemise, 0, .72));
-    rond(ventre, .62 * k, grad, .67 * k);
-    // tête vue de dos, grosse comme dans un dessin animé
-    const lacet = u.tete.rotation.y;
-    const t = P(x - Math.sin(lacet) * .07, 1.78 + u.tete.rotation.x * .14, z); if (!t) return;
-    const r = .55 * t.k;
-    rond({ x: t.x - r * .95, y: t.y + r * .05 }, r * .24, col(peau, 0, .9), r * .3);
-    rond({ x: t.x + r * .95, y: t.y + r * .05 }, r * .24, col(peau, 0, .9), r * .3);
-    rond(t, r, peau);
-    g.save(); g.beginPath(); g.rect(t.x - r * 1.5, t.y - r * 1.5, r * 3, r * 1.5 + r * .78); g.clip();
-    rond({ x: t.x, y: t.y - r * .03 }, r * 1.04, cheveux);
-    g.restore();
-    const style = D_.STYLES[i];
-    g.fillStyle = cheveux;
-    if (style === 'pics') for (let n = 0; n < 7; n++) {
-      const a = -Math.PI * (.12 + n * .127), cx = t.x + Math.cos(a) * r * .85, cy = t.y + Math.sin(a) * r * .85;
-      g.beginPath(); g.moveTo(cx + Math.cos(a + 1.4) * r * .22, cy + Math.sin(a + 1.4) * r * .22);
-      g.lineTo(cx + Math.cos(a) * r * .5, cy + Math.sin(a) * r * .5);
-      g.lineTo(cx + Math.cos(a - 1.4) * r * .22, cy + Math.sin(a - 1.4) * r * .22); g.fill();
-    }
-    if (style === 'boucles') for (let n = 0; n < 11; n++) {
-      const a = Math.PI * (1.05 + n * .09);
-      rond({ x: t.x + Math.cos(a) * r * .92, y: t.y + Math.sin(a) * r * .92 }, r * .3, col(cheveux, 0, n % 2 ? 1 : 1.25));
-    }
-    if (style === 'chignon') { rond({ x: t.x, y: t.y - r * .55 }, r * .48, col(cheveux, 0, 1.1)); rond({ x: t.x, y: t.y - r * .62 }, r * .25, col(cheveux, 0, 1.3)); }
-    if (style === 'meche') rond({ x: t.x + r * .1, y: t.y - r * .78 }, r * .7, col(cheveux, 0, 1.1), r * .3);
-    // bandeau aux couleurs du joueur
-    g.save(); g.beginPath(); g.arc(t.x, t.y, r * 1.06, 0, Math.PI * 2); g.clip();
-    g.fillStyle = chemise; g.beginPath(); g.ellipse(t.x, t.y - r * .1, r * 1.1, r * .2, 0, 0, Math.PI * 2); g.fill();
-    g.restore();
-  }
-
   const rendu = {
     etat: null,
     setPixelRatio() {}, shadowMap: {}, capabilities: { getMaxAnisotropy: () => 1 }, domElement: canvas,
@@ -238,7 +184,7 @@ export function creerRendu2D(THREE, canvas, camera, D) {
       decor(e.W.t);
       plateaux(e.plateaux);
       eclats(e.eclats);
-      e.joueurs.slice().sort((a, b) => Math.abs(b.perso.position.x) - Math.abs(a.perso.position.x)).forEach((j) => personnage(j, e));
+      // les personnages des joueurs sont dessinés par pull.js, sur leur propre calque
     },
   };
   return rendu;

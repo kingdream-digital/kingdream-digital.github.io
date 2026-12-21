@@ -1,48 +1,48 @@
-// La mascotte « Soirée jeux », la même dans tous les jeux : des portraits rendus dans Blender
-// (4 couleurs × 4 expressions) et une vue de dos avec chapeau de pêcheur.
-// Tant que les images ne sont pas chargées, chaque jeu garde son dessin de secours.
-const EXPRS = ['normal', 'joie', 'peur', 'ko'];
-const M = { bustes: {}, dos: {}, mainDos: {}, pret: false };
-let lance = false;
+// Le personnage de chaque joueur en portrait : rendu dans Blender (4 expressions et une vue de dos),
+// avec SA tenue, SES couleurs et SES accessoires (voir perso.js, planche « portraits »).
+// Tant que la planche du joueur n'est pas prête, chaque jeu garde son dessin de secours.
+import { plancheDe, prechargerJeu, dessinerImage, persoDe } from './perso.js?v=10';
 
-export function chargerMascotte() {
-  if (lance) return; lance = true;
-  const img = (src, ok) => { const i = new Image(); i.onload = () => ok(i); i.src = src; };
-  for (let s = 0; s < 4; s++) {
-    for (const e of EXPRS) img(`persos/buste_${s}_${e}.webp?v=10`, (i) => { M.bustes[s + e] = i; });
-    img(`persos/dos_${s}.webp?v=10`, (i) => { M.dos[s] = i; });
-  }
-  fetch('persos/persos.json?v=10').then((r) => r.json()).then((d) => { Object.assign(M.mainDos, d.main); }).catch(() => {});
-}
-export const urlBuste = (slot, e = 'normal') => `persos/buste_${slot}_${e}.webp?v=10`;
+const J = 'portraits';
+export function chargerMascotte() { prechargerJeu(J); }
 
-// portrait de face : (x, yBas) = milieu du bas de l'image, h = hauteur ; renvoie false si pas encore chargé
+// portrait de face : (x, yBas) = milieu du bas de l'image, h = hauteur ; renvoie false si pas encore prêt
 export function buste(g, slot, e, x, yBas, h) {
-  const i = M.bustes[slot + e] || M.bustes[slot + 'normal'];
-  if (!i) return false;
-  const w = h * i.width / i.height;
-  g.drawImage(i, x - w / 2, yBas - h, w, h);
-  return true;
+  const pl = plancheDe(J, slot); if (!pl) return false;
+  const R = pl.meta.res;
+  return dessinerImage(g, pl, 'buste_' + e, x, yBas, h / R, R / 2, R) || dessinerImage(g, pl, 'buste_normal', x, yBas, h / R, R / 2, R);
 }
-// portrait dans un rond (tableaux de score)
+// portrait dans un rond (tableaux de score), cadré sur la tête
 export function medaillon(g, slot, e, x, y, r, fond) {
-  const i = M.bustes[slot + e] || M.bustes[slot + 'normal'];
-  if (!i) return false;
+  const pl = plancheDe(J, slot); if (!pl) return false;
+  const R = pl.meta.res, s = r * 2.7 / R;
   g.save();
   g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2);
   if (fond) { g.fillStyle = fond; g.fill(); }
   g.clip();
-  // le visage occupe le haut de l'image : on cadre sur la tête
-  const h = r * 3.1, w = h * i.width / i.height;
-  g.drawImage(i, x - w / 2, y - r * 1.25, w, h);
+  // la tête est dans le haut de l'image : son centre vers 45 % de la hauteur
+  if (!dessinerImage(g, pl, 'buste_' + e, x, y, s, R / 2, R * .45)) dessinerImage(g, pl, 'buste_normal', x, y, s, R / 2, R * .45);
   g.restore();
   return true;
 }
-// de dos, avec le chapeau : on cale la main droite (qui tient la canne) sur le point (mx, my)
+// de dos : on cale la main droite (qui tient la canne) sur le point (mx, my), h = hauteur de l'image
 export function deDos(g, slot, mx, my, h) {
-  const i = M.dos[slot], m = M.mainDos[slot];
-  if (!i || !m) return false;
-  const k = h / i.height;
-  g.drawImage(i, mx - m[0] * k, my - m[1] * k, i.width * k, h);
-  return true;
+  const pl = plancheDe(J, slot); if (!pl || !pl.meta.main_dos) return false;
+  const R = pl.meta.res, [ax, ay] = pl.meta.main_dos;
+  return dessinerImage(g, pl, 'dos', mx, my, h / R, ax, ay);
+}
+// le portrait en image (pour les listes HTML : podium, votes) ; '' tant qu'il n'est pas prêt
+const urls = new Map();
+export function urlBuste(slot, e = 'normal') {
+  const pl = plancheDe(J, slot); if (!pl) return '';
+  const cle = slot + e + JSON.stringify(persoDe(slot));
+  if (!urls.has(cle)) {
+    const c = document.createElement('canvas'); c.width = c.height = 160;
+    const g = c.getContext('2d'), R = pl.meta.res;
+    // tête et épaules
+    dessinerImage(g, pl, 'buste_' + e, 80, 80, 160 * 1.45 / R, R / 2, R * .42);
+    urls.set(cle, c.toDataURL('image/webp', .85));
+    if (urls.size > 40) urls.delete(urls.keys().next().value);
+  }
+  return urls.get(cle);
 }

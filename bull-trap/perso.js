@@ -1,4 +1,4 @@
-// Soirée jeux : le personnage de chaque joueur, assemblé et colorié par la télé.
+// BOOMIX : le personnage de chaque joueur, assemblé et colorié par la télé.
 // Blender a rendu chaque pièce une fois, en blanc (l'éclairage seul), avec un masque qui dit
 // quelle couleur va où (R = peau, chapeau ou accessoire ; V = couleur 1 ; B = couleur 2) et, pour
 // les tissus, un masque de motif (R = pois, V = rayures, B = carreaux). La télé multiplie l'ombre
@@ -101,4 +101,137 @@ export function vitrine(canvas, apres) {
     enCours = false; suite();
   }
   return { montrer(cfg) { voulu = cfg; suite(); } };
+}
+
+// ======================================================================================
+// Le personnage dans les jeux. Pour chaque jeu, Blender a rendu toutes les images de chaque pièce
+// (anim/<jeu>/<pièce>.webp, _m.webp, _p.webp, rangées en atlas, et calques.json). La télé
+// colorie les pièces du joueur une seule fois, les empile et les range dans sa propre planche.
+// Un jeu demande plancheDe(jeu, slot) à chaque image : null tant que la planche n'est pas prête.
+// ======================================================================================
+const DOS_ANIM = { sweat: 'sweat', doudoune: 'doudoune', robe: 'robe', poncho: 'poncho' };
+export function pieces_anim(cfg) {
+  return pieces_de(cfg).map((l) => {
+    const m = /^acc_(sac|cape)_(.+)$/.exec(l.id);
+    return m ? { ...l, id: `acc_${m[1]}_${DOS_ANIM[m[2]] || 'sweat'}` } : l;
+  });
+}
+const metasAnim = new Map();
+export function metaAnim(jeu) {
+  if (!metasAnim.has(jeu)) metasAnim.set(jeu, fetch(`anim/${jeu}/calques.json${V}`).then((r) => r.json()).catch((e) => { metasAnim.delete(jeu); throw e; }));
+  return metasAnim.get(jeu);
+}
+// les atlas bruts d'une pièce (les plus récents gardés : le corps sert à plusieurs joueurs)
+const bruts = new Map();
+async function brut(jeu, id, motif) {
+  const cle = jeu + '/' + id;
+  if (bruts.has(cle)) { const b = bruts.get(cle); bruts.delete(cle); bruts.set(cle, b); return b; }
+  const dos = `anim/${jeu}/${id}`;
+  const L = [image(dos + '.webp' + V), image(dos + '_m.webp' + V)];
+  if (motif) L.push(image(dos + '_p.webp' + V));
+  const [o, m, p] = await Promise.all(L);
+  const b = { o: donnees(o), m: donnees(m).data, p: p ? donnees(p).data : null };
+  bruts.set(cle, b);
+  if (bruts.size > 4) bruts.delete(bruts.keys().next().value);
+  return b;
+}
+function teinterAtlas(b, R, c1, c2, motif) {
+  const { width: w, height: h, data: s } = b.o, ma = b.m, pm = b.p;
+  const out = new ImageData(w, h), d = out.data;
+  const cr = rgb(R), a1 = rgb(c1), a2 = rgb(c2);
+  const km = pm && motif in MOTIF ? MOTIF[motif] : -1;
+  for (let i = 0, n = w * h * 4; i < n; i += 4) {
+    const a = s[i + 3]; if (!a) continue;
+    const r = ma[i] / 255, g = ma[i + 1] / 255, bl = ma[i + 2] / 255;
+    const M = km >= 0 ? Math.min(g, pm[i + km] / 255) : 0;
+    const blanc = Math.max(0, 1 - r - g - bl);
+    d[i] = s[i] * (r * cr[0] + (g - M) * a1[0] + (bl + M) * a2[0] + blanc);
+    d[i + 1] = s[i + 1] * (r * cr[1] + (g - M) * a1[1] + (bl + M) * a2[1] + blanc);
+    d[i + 2] = s[i + 2] * (r * cr[2] + (g - M) * a1[2] + (bl + M) * a2[2] + blanc);
+    d[i + 3] = a;
+  }
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  c.getContext('2d').putImageData(out, 0, 0);
+  return c;
+}
+const LARG = 2048, HMAX = 4096;
+// -> { pages: [canvas…], c: { image: [sx, sy, w, h, dx, dy, page] }, meta } ; dx, dy en pixels du rendu
+// en pleine résolution (comme ax, ay de la méta), w, h en pixels de la planche (= rendu × meta.f)
+export async function composerPlanche(jeu, cfg) {
+  const m = await metaAnim(jeu);
+  const L = pieces_anim(cfg).filter((l) => m.pieces[l.id]);
+  const f = m.f || 1;
+  const U = {};
+  for (const nom of m.images) {
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const l of L) {
+      const c = m.pieces[l.id].cadres[nom]; if (!c || !c[2]) continue;
+      x0 = Math.min(x0, c[4]); y0 = Math.min(y0, c[5]); x1 = Math.max(x1, c[4] + c[2]); y1 = Math.max(y1, c[5] + c[3]);
+    }
+    if (x1 > x0) U[nom] = [x0, y0, x1 - x0, y1 - y0];
+  }
+  // rangement en étagères, sur une ou plusieurs pages
+  const noms = Object.keys(U).sort((a, b) => U[b][3] - U[a][3]);
+  const pos = {}, hauts = []; let x = 0, y = 0, hl = 0, pg = 0;
+  for (const n of noms) {
+    const [, , w, h] = U[n];
+    if (x + w > LARG) { x = 0; y += hl + 1; hl = 0; }
+    if (y + h > HMAX) { hauts[pg] = y; pg++; x = y = hl = 0; }
+    pos[n] = [x, y, pg]; x += w + 1; hl = Math.max(hl, h);
+  }
+  hauts[pg] = y + hl;
+  const pages = hauts.map((h) => { const c = document.createElement('canvas'); c.width = LARG; c.height = Math.max(1, h); return c; });
+  const ctx = pages.map((c) => c.getContext('2d'));
+  for (const l of L) {
+    const P = m.pieces[l.id];
+    const b = await brut(jeu, l.id, P.motif);
+    const t = teinterAtlas(b, l.r, cfg.c1, cfg.c2, cfg.motif);
+    for (const n of noms) {
+      const c = P.cadres[n]; if (!c || !c[2]) continue;
+      const [px, py, p] = pos[n], u = U[n];
+      ctx[p].drawImage(t, c[0], c[1], c[2], c[3], px + c[4] - u[0], py + c[5] - u[1], c[2], c[3]);
+    }
+    await new Promise((ok) => setTimeout(ok, 0));   // on laisse respirer l'affichage entre deux pièces
+  }
+  const c = {};
+  for (const n of noms) { const [px, py, p] = pos[n], u = U[n]; c[n] = [px, py, u[2], u[3], u[0] / f, u[1] / f, p]; }
+  return { pages, c, meta: m, f };
+}
+
+// Les joueurs (slot -> personnage) et leurs planches, préparées une à la fois.
+const PERSOS = {};
+// les adversaires joués par l'ordinateur (places libres) : un personnage fixe par couleur
+const ORDI = [
+  { peau: '#f0bf9b', tenue: 'sweat', motif: 'uni', c1: '#e8433a', c2: '#f4f1ea', tete: 'casquette', cc: '#25386a', vis: 'aucun', cv: '#3a3a44', acc: 'aucun', ca: '#ffd24a' },
+  { peau: '#b57a4f', tenue: 'tshirt', motif: 'rayures', c1: '#2f7de1', c2: '#f4f1ea', tete: 'bonnet', cc: '#ffd24a', vis: 'lunettes', cv: '#3a3a44', acc: 'aucun', ca: '#e8433a' },
+  { peau: '#f6d7c3', tenue: 'salopette', motif: 'uni', c1: '#f2a900', c2: '#3a3a44', tete: 'bob', cc: '#58c25e', vis: 'aucun', cv: '#3a3a44', acc: 'noeud', ca: '#e8433a' },
+  { peau: '#82512f', tenue: 'doudoune', motif: 'uni', c1: '#8b4fd8', c2: '#ffd24a', tete: 'capuche_chat', cc: '#8b4fd8', vis: 'lunettes_soleil', cv: '#3a3a44', acc: 'aucun', ca: '#ffd24a' },
+];
+const planches = new Map();   // jeu|slot -> { cle, pl, enCours }
+let file = Promise.resolve();
+export function definirPerso(slot, cfg) { if (cfg) PERSOS[slot] = cfg; else delete PERSOS[slot]; }
+export const persoDe = (slot) => PERSOS[slot] || ORDI[slot] || null;
+export function plancheDe(jeu, slot) {
+  const cfg = persoDe(slot); if (!cfg) return null;
+  const k = jeu + '|' + slot, cle = JSON.stringify(cfg);
+  let e = planches.get(k);
+  if (!e) planches.set(k, (e = { cle: null, pl: null, enCours: null }));
+  if (e.cle !== cle && e.enCours !== cle) {
+    e.enCours = cle;
+    file = file.then(() => (e.enCours === cle ? composerPlanche(jeu, cfg) : null))
+      .then((pl) => { if (pl && e.enCours === cle) { e.pl = pl; e.cle = cle; e.enCours = null; } })
+      .catch((err) => { console.warn('planche', jeu, err); if (e.enCours === cle) e.enCours = null; e.cle = cle; });
+  }
+  return e.pl;
+}
+// prépare d'avance les planches d'un jeu pour tous les joueurs connus
+export function prechargerJeu(jeu) { for (let s = 0; s < 4; s++) plancheDe(jeu, s); }
+// oublie les planches d'un jeu (en quittant le jeu, pour la mémoire de la télé)
+export function oublierJeu(jeu) { for (const k of [...planches.keys()]) if (k.startsWith(jeu + '|')) planches.delete(k); }
+// dessine l'image « nom » de la planche : le point (ax, ay) du rendu tombe en (x, y), échelle s
+export function dessinerImage(g, pl, nom, x, y, s, ax, ay) {
+  const c = pl && pl.c[nom]; if (!c) return false;
+  const k = s / pl.f;
+  g.drawImage(pl.pages[c[6]], c[0], c[1], c[2], c[3], x + (c[4] - ax) * s, y + (c[5] - ay) * s, c[2] * k, c[3] * k);
+  return true;
 }

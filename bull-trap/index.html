@@ -10,14 +10,13 @@
 <meta property="og:image" content="https://kingdream-digital.github.io/bull-trap/apercu.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
 <style>
-:root{--ink:#14202b;--card:#fffdf6;--red:#e8433a;--sky:#2f86e6;--gold:#ffd34d}
+:root{--ink:#14202b;--card:#fffdf6;--red:#e8433a;--sky:#2f86e6;--gold:#ffd34d;--nuit:#170a33;--rose:#ff3fb4;--violet:#8b3dff;--cyan:#36e3ff;--jaune:#ffc21a}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;font-family:Nunito,system-ui,sans-serif;color:var(--ink)}
 body{background:#9fd3ff}
-body[data-jeu=menu]{background:radial-gradient(circle at 12% 18%,#e8433a 0 1.2vh,transparent 1.3vh),radial-gradient(circle at 88% 12%,#f2a900 0 1.6vh,transparent 1.7vh),radial-gradient(circle at 80% 88%,#2f7de1 0 1.3vh,transparent 1.4vh),radial-gradient(circle at 48% 92%,#58c25e 0 1vh,transparent 1.1vh),radial-gradient(circle at 30% 6%,#8b4fd8 0 .9vh,transparent 1vh),linear-gradient(160deg,#1d2f4a,#14202b 60%,#2a1530)}
+body[data-jeu=menu]{background:radial-gradient(ellipse 45% 55% at 16% 30%,#7a2cff66,transparent 70%),radial-gradient(ellipse 50% 60% at 90% 95%,#ff2fa844,transparent 70%),radial-gradient(ellipse 40% 40% at 70% 0,#1fc8ff2e,transparent 70%),linear-gradient(160deg,#1c0b3d,#0d0622 58%,#22093a)}
+body[data-jeu=menu]::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle,#ffffff14 .12vh,transparent .2vh) 0 0/4vh 4vh;mask-image:linear-gradient(#000,transparent 80%);-webkit-mask-image:linear-gradient(#000,transparent 80%)}
 body[data-jeu=barillet]{background:#120906}
 body[data-jeu=peche]{background:#3ba3cf}
 body[data-jeu=bowling]{background:#120a2a}
@@ -37,33 +36,40 @@ button.sec.on{background:var(--sky);box-shadow:0 .7vh 0 #1c5aa0}
 .row{display:flex;gap:1vw;flex-wrap:wrap;align-items:center}
 
 /* ----- menu ----- */
-#menu{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,33fr) minmax(0,67fr);grid-template-rows:auto 1fr auto;gap:2.5vh 2.5vw;padding:4vh 3vw}
-.marque{grid-column:1/-1;display:flex;align-items:baseline;gap:2vw;flex-wrap:wrap}
-.marque h1{margin:0;font-size:9vh;line-height:.9;color:var(--gold);text-shadow:0 .8vh 0 #00000055}
-.marque p{margin:0;color:#f5ecd9;font-weight:800;font-size:2.8vh}
-.rejoindre{background:var(--card);border-radius:3vh;padding:3vh 2.2vw;display:flex;flex-direction:column;gap:1.8vh;box-shadow:0 2vh 6vh #0005;min-height:0;overflow:auto}
-.rejoindre h2{margin:0;font-size:4.2vh;color:var(--red)}
+#menu{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,32fr) minmax(0,68fr);grid-template-rows:minmax(0,1fr) auto;gap:2vh 2.4vw;padding:3vh 3vw 2.4vh}
+.cote{display:flex;flex-direction:column;gap:1.6vh;min-height:0}
+.marque{position:relative;flex:none;display:flex;justify-content:center;height:36vh}
+.marque::before{content:"";position:absolute;inset:-4vh -2vw;background:radial-gradient(closest-side,#a44dff66,#ff3fb422 60%,transparent);pointer-events:none}
+.marque .lama{position:relative;height:36vh;width:calc(36vh * 1185 / 1024);max-width:100%}
+@keyframes flotte{50%{transform:translateY(-.9vh) rotate(-.6deg)}}
+.droite{display:flex;flex-direction:column;gap:1.6vh;min-height:0}
+.tete-jeux{display:flex;align-items:center;gap:1.4vw;min-height:5.6vh}
+.tete-jeux h2{margin:0;font-size:5vh;line-height:1;color:#fff;text-shadow:0 0 2.4vh #b26bff,0 .6vh 0 #00000066}
+.tete-jeux h2 em{font-style:normal;color:var(--jaune);text-shadow:0 0 2.4vh #ffb21a99,0 .6vh 0 #00000066}
+.tete-jeux p{margin:0;font-weight:800;font-size:2.1vh;color:#d9ccff}
+.rejoindre{flex:1;position:relative;border:.35vh solid transparent;background:linear-gradient(160deg,#241249f2,#150a31f2) padding-box,linear-gradient(135deg,var(--rose),var(--violet) 45%,var(--cyan)) border-box;color:#f3eeff;border-radius:3vh;padding:2.6vh 2vw;display:flex;flex-direction:column;gap:1.6vh;box-shadow:0 0 5vh #8b3dff55,0 2vh 6vh #0007;min-height:0;overflow:auto}
+.rejoindre h2{margin:0;font-size:4vh;color:var(--jaune);text-shadow:0 0 2vh #ffb21a77}
 .join{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.6vw;align-items:center}
-#qr{width:17vh;height:17vh;background:#fff;border-radius:1.5vh;padding:1vh;box-shadow:0 0 0 .4vh var(--ink)}
+#qr{width:17vh;height:17vh;background:#fff;border-radius:1.5vh;padding:1vh;box-shadow:0 0 0 .4vh #fff,0 0 3vh #36e3ff88}
 #qr svg,#coin .qr svg{width:100%;height:100%;display:block}
-.join p{margin:0 0 .8vh;font-size:2.1vh;line-height:1.35}
-#code{font-size:7.5vh;letter-spacing:.12em;line-height:1}
+.join p{margin:0 0 .8vh;font-size:2.1vh;line-height:1.35;color:#e6dcff}
+#code{font-size:7.5vh;letter-spacing:.12em;line-height:1;color:#fff;text-shadow:0 0 2.4vh var(--rose),0 .6vh 0 #00000066}
 #lien{font-size:1.6vh;word-break:break-all;opacity:.7}
 #joueurs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8vw}
-.slot{border-radius:1.6vh;padding:1.2vh .6vw;background:#eee9dc;min-height:9vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-weight:800;font-size:1.9vh;color:#8a8475;overflow:hidden}
-.slot.on{background:var(--c);color:#fff}
+.slot{border-radius:1.6vh;padding:1.2vh .6vw;background:#ffffff0d;border:.25vh dashed #ffffff33;min-height:9vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-weight:800;font-size:1.9vh;color:#b8a9e0;overflow:hidden}
+.slot.on{background:var(--c);color:#fff;border-color:transparent;box-shadow:0 0 2.4vh color-mix(in srgb,var(--c) 60%,transparent)}
 .slot .num{font-size:3.2vh;line-height:1}
 .slot .av{height:9vh;width:9vh;margin:-.6vh 0 -.2vh;display:block}
 
 /* ----- le vote ----- */
-#bandeau-vote{margin-left:auto;align-self:center;display:none;align-items:center;gap:.8vw;background:var(--card);color:var(--ink);font-weight:800;font-size:2.4vh;padding:1vh 1.6vw;border-radius:2vh;box-shadow:0 .8vh 0 #00000055}
+#bandeau-vote{margin-left:auto;align-self:center;display:none;align-items:center;gap:.8vw;background:#fff;color:var(--ink);font-weight:800;font-size:2.4vh;padding:1vh 1.6vw;border-radius:2vh;box-shadow:0 .8vh 0 #00000055}
 #bandeau-vote.on{display:flex}
 #bandeau-vote b{font:3vh 'Lilita One',sans-serif;color:var(--red);font-weight:400}
 #bandeau-vote .chrono{display:inline-block;min-width:4.5vh;text-align:center;background:var(--ink);color:var(--gold);border-radius:1vh;padding:.2vh .6vw}
 .jeu .votes{position:absolute;left:2.2vh;bottom:1vh;display:flex;align-items:center;z-index:3;pointer-events:none}
 .jeu .votes img{width:7vh;height:7vh;border-radius:50%;background:var(--c);border:.45vh solid #fff;margin-left:-1.6vh;box-shadow:0 .5vh 1vh #0006;animation:pop-vote .35s cubic-bezier(.3,1.6,.6,1)}
 .jeu .votes b{margin-left:.6vw;min-width:4.6vh;height:4.6vh;border-radius:2.3vh;display:grid;place-items:center;background:var(--gold);color:var(--ink);font:3vh 'Lilita One',sans-serif;box-shadow:0 .5vh 0 #0005}
-.jeu.vote{box-shadow:0 0 0 .6vh var(--gold),0 1.2vh 0 #00000066,0 2vh 6vh #0005}
+.jeu.vote{box-shadow:0 0 0 .6vh var(--jaune),0 0 4vh #ffc21a88,0 1.2vh 0 #00000066,0 2vh 6vh #0005}
 .jeu.roulette{transform:scale(1.05);box-shadow:0 0 0 .8vh #fff,0 0 6vh 2vh var(--gold);z-index:5;transition:transform .08s}
 @keyframes pop-vote{from{transform:scale(0)}}
 #annonce{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;background:repeating-conic-gradient(from 0deg at 50% 45%,#ffffff0d 0 8deg,transparent 8deg 16deg),radial-gradient(circle at 50% 45%,#3d2a66,#14202b 70%);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
@@ -83,9 +89,9 @@ button.sec.on{background:var(--sky);box-shadow:0 .7vh 0 #1c5aa0}
 @keyframes entree{from{transform:scale(.4) rotate(-12deg);opacity:0}}
 
 /* ----- le vestiaire : chacun s'habille sur son téléphone ----- */
-#vestiaire{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;padding:5vh 3vw 3vh;background:radial-gradient(ellipse 80% 60% at 50% 105%,#4a2f6e,#1a2236 62%,#10151f);opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s;overflow:hidden}
+#vestiaire{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;padding:5vh 3vw 3vh;background:radial-gradient(ellipse 80% 60% at 50% 105%,#6a2bc0,#24104c 55%,#0d0622),linear-gradient(#1c0b3d,#0d0622);opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s;overflow:hidden}
 #vestiaire.on{opacity:1;visibility:visible}
-#vestiaire h2{margin:0;font-size:8.5vh;line-height:1;color:var(--gold);text-shadow:0 .8vh 0 #00000066}
+#vestiaire h2{margin:0;font-size:8.5vh;line-height:1;color:var(--jaune);text-shadow:0 0 3vh #ffb21a88,0 .8vh 0 #00000066}
 #vestiaire p{margin:1.4vh 0 0;font-weight:800;font-size:2.7vh;color:#f5ecd9}
 #cabines{flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:flex-end;gap:2vw;padding-top:2vh}
 .cabine{position:relative;flex:0 1 23vw;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
@@ -101,13 +107,13 @@ button.sec.on{background:var(--sky);box-shadow:0 .7vh 0 #1c5aa0}
 .cabine.pret .etiquette span{color:#c6f05a}
 .cabine.pret .etiquette span::before{content:'✓ '}
 .slot.on .num{font-size:1.8vh}
-#etat{font-size:1.7vh;opacity:.7}
-.jeux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:1.7vh 1.6vw;min-height:0}
+#etat{font-size:1.7vh;opacity:.7;color:#d9ccff}
+.jeux{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:1.6vh 1.4vw;min-height:0}
 .jeu.tennis{background:#0a1830;color:#fff}
-.jeu.tennis img,.jeu.laser img,.jeu.raft img{width:42%;height:100%;object-fit:cover;flex:none;display:block}
-.jeu.raft{background:linear-gradient(160deg,#e9f8ff,#bfe8f7);color:#0d3550}
-.jeu.raft h2{color:#1a7fb0}
-.jeu.raft .meta{color:#4f8a1c}
+.jeu img{width:44%;height:100%;object-fit:cover;flex:none;display:block}
+.jeu.raft{background:linear-gradient(160deg,#0f3a5c,#0a2440);color:#fff}
+.jeu.raft h2{color:#5fd0ff;text-shadow:0 0 1.4vh #5fd0ff77}
+.jeu.raft .meta{color:#a6e35a}
 .jeu.raft .jouer{background:#6fae22;color:#fff}
 .jeu.laser{background:#0b0e1c;color:#fff}
 .jeu.laser h2{color:#36e3ff;text-shadow:0 0 1.4vh #36e3ff88}
@@ -116,21 +122,52 @@ button.sec.on{background:var(--sky);box-shadow:0 .7vh 0 #1c5aa0}
 .jeu.tennis h2{color:#d9f03a}
 .jeu.tennis .meta{color:#9fb6d6}
 .jeu.tennis .jouer{background:#d9f03a;color:#0a1830}
-.jeu .neuf{position:absolute;top:1.2vh;left:1vw;box-shadow:0 .4vh 1vh #0006;font:800 1.5vh Nunito,sans-serif;background:#e8433a;color:#fff;border-radius:1vh;padding:.3vh .7vw}
-.jeu{position:relative;display:flex;flex-direction:row;text-align:left;padding:0;border-radius:3vh;overflow:hidden;background:var(--card);color:var(--ink);box-shadow:0 1.2vh 0 #00000066,0 2vh 6vh #0005;transition:transform .15s}
-.jeu:hover,.jeu:focus-visible{transform:translateY(-.8vh) rotate(-.6deg)}
+.jeu .neuf{position:absolute;top:.5vh;right:.5vw;transform:rotate(4deg);box-shadow:0 .4vh 1vh #0006;font:800 1.15vh Nunito,sans-serif;letter-spacing:.05em;background:#e8433a;color:#fff;border-radius:1vh;padding:.2vh .55vw}
+.jeu{position:relative;display:flex;flex-direction:row;text-align:left;padding:0;border-radius:2.6vh;overflow:hidden;background:linear-gradient(160deg,#24124a,#170b33);color:#f3eeff;box-shadow:0 0 0 .25vh #ffffff1f,0 1.2vh 3vh #0008;transition:transform .15s,box-shadow .15s}
+.jeu:hover,.jeu:focus-visible{transform:translateY(-.8vh) rotate(-.6deg);box-shadow:0 0 0 .35vh var(--rose),0 0 4vh #ff3fb477,0 1.2vh 3vh #0008}
 .jeu:active{transform:translateY(.4vh);box-shadow:0 .4vh 0 #00000066}
 .jeu svg{width:46%;height:100%;flex:none;min-height:0;display:block}
 .jeu .txt{padding:1.2vh 1.1vw;display:flex;flex-direction:column;justify-content:center;gap:.45vh;min-width:0}
 .jeu h2{margin:0;font-size:3.3vh;line-height:1}
-.jeu.pull h2{color:var(--red)}
-.jeu.barillet h2{color:#1f7a4a}
-.jeu.peche h2{color:#1673b8}
-.jeu.bowling h2{color:#b03fc0}
-.jeu .meta{font-family:Nunito,sans-serif;font-weight:800;font-size:1.65vh;color:#8a8475}
+.jeu.pull h2{color:#ff6a5c;text-shadow:0 0 1.4vh #ff6a5c66}
+.jeu.barillet h2{color:#44e08e;text-shadow:0 0 1.4vh #44e08e66}
+.jeu.peche h2{color:#55c2ff;text-shadow:0 0 1.4vh #55c2ff66}
+.jeu.bowling h2{color:#ff7ae6;text-shadow:0 0 1.4vh #ff7ae666}
+.jeu .meta{font-family:Nunito,sans-serif;font-weight:800;font-size:1.65vh;color:#b9a8e6}
 .jeu .desc{font-family:Nunito,sans-serif;font-weight:600;font-size:1.7vh;line-height:1.25}
 .jeu .jouer{display:none;align-self:flex-start;margin-top:.6vh;background:var(--ink);color:#fff;border-radius:1.4vh;padding:.8vh 1.4vw;font-size:2.4vh}
 .outils{grid-column:1/-1;justify-content:flex-start}
+.bientot{display:flex;align-items:center;gap:1.4vw;padding:1.4vh 1.6vw;border-radius:2.6vh;border:.3vh dashed #ffffff33;background:#ffffff08;color:#d9ccff}
+.bientot img{height:100%;max-height:17vh;width:auto;filter:drop-shadow(0 .8vh 1.4vh #0008)}
+.bientot h2{margin:0;font-size:3.2vh;color:#fff}
+.bientot p{margin:.6vh 0 0;font-weight:800;font-size:1.8vh}
+body[data-jeu=menu] button.sec{background:#ffffff14;box-shadow:0 0 0 .2vh #ffffff33,0 .6vh 0 #00000066;color:#f3eeff}
+body[data-jeu=menu] button.sec.on{background:var(--violet);box-shadow:0 0 2vh #8b3dff99,0 .6vh 0 #00000066}
+/* ----- l'intro : BOOM ! ----- */
+#intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;cursor:pointer;background:radial-gradient(circle at 50% 48%,#3a1478,#160838 45%,#07031a 80%);transition:opacity .6s,visibility .6s}
+#intro.fini{opacity:0;visibility:hidden}
+#intro .scene{position:absolute;inset:0;display:grid;place-items:center;animation:secousse .45s 1.25s both}
+#intro .rayons{position:absolute;left:50%;top:48%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;background:repeating-conic-gradient(#ffffff12 0 5deg,transparent 5deg 15deg);animation:rayons .5s 1.2s both,tourne 30s linear 1.2s infinite}
+#intro .halo{position:absolute;width:90vh;height:90vh;border-radius:50%;background:radial-gradient(closest-side,#ff3fb4aa,#8b3dff55 50%,transparent);animation:halo .9s 1.2s both}
+#intro .anneau{position:absolute;width:24vh;height:24vh;border-radius:50%;border:.8vh solid var(--c);box-shadow:0 0 3vh var(--c),inset 0 0 3vh var(--c);opacity:0;animation:charge .55s ease-in var(--t) both}
+#intro .noyau{position:absolute;width:5vh;height:5vh;border-radius:50%;transform:scale(0);background:#fff;box-shadow:0 0 4vh 2vh #ff3fb4,0 0 10vh 5vh #8b3dff;animation:noyau 1.25s ease-in both}
+#intro .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:flash .55s 1.22s ease-out}
+#intro .porte{position:relative;height:74vh;width:calc(74vh * 1185 / 1024);max-width:94vw;animation:boum .75s cubic-bezier(.2,1.55,.35,1) 1.22s both}
+#intro .porte .lama{height:100%}
+#intro .eclats{position:absolute;left:50%;top:50%}
+#intro .eclats i{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s) / -2);border-radius:28%;background:var(--c);box-shadow:0 0 1.5vh var(--c);animation:eclat 1.3s cubic-bezier(.1,.75,.3,1) 1.22s both}
+#intro .passer{position:absolute;right:3vw;bottom:3vh;font-weight:800;font-size:1.8vh;color:#ffffff88;animation:apparait .4s 2s both}
+@keyframes charge{from{transform:scale(3.4);opacity:0}40%{opacity:1}85%{opacity:1}to{transform:scale(.15);opacity:0}}
+@keyframes noyau{from{transform:scale(0)}70%{transform:scale(.8)}92%{transform:scale(1.4)}to{transform:scale(0)}}
+@keyframes flash{from{opacity:.95}to{opacity:0}}
+@keyframes boum{from{transform:scale(.05) rotate(-14deg)}}
+@keyframes rayons{from{opacity:0;transform:scale(.2)}}
+@keyframes halo{from{transform:scale(0);opacity:0}}
+@keyframes secousse{0%,100%{transform:none}20%{transform:translate(-1.4vh,.8vh) rotate(-.6deg)}40%{transform:translate(1.2vh,-1vh) rotate(.5deg)}60%{transform:translate(-.8vh,.6vh)}80%{transform:translate(.5vh,-.3vh)}}
+@keyframes tourne{to{rotate:360deg}}
+@keyframes eclat{from{transform:rotate(var(--a)) translateX(0) scale(.2);opacity:1}75%{opacity:1}to{transform:rotate(var(--a)) translateX(var(--d)) rotate(var(--r)) scale(1);opacity:0}}
+@keyframes apparait{from{opacity:0}}
+
 
 /* ----- en jeu ----- */
 #coin{position:fixed;left:1.5vw;bottom:2vh;display:none;align-items:center;gap:1vw;background:#14202bd9;color:#fff;border-radius:1.8vh;padding:1vh 1.2vw;font-weight:800;font-size:1.8vh}
@@ -187,13 +224,131 @@ body:not([data-jeu=pull]) .cross{display:none}
 .rang small{display:block;font-size:1.9vh;opacity:.65}
 .rang .bar{height:1.4vh;border-radius:1vh;background:var(--c);margin-top:.6vh}
 #son{position:fixed;right:2vw;bottom:2vh;font-size:2vh;padding:1vh 1.4vw}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===================== BOOMIX : le système de design ===================== */
+/* palette : nuit #0d0622 / #170a33, violet #8b3dff, rose #ff3fb4, cyan #36e3ff, jaune #ffc21a, orange #ff8a1f, vert #7dff5a
+   signature : le dégradé rose → violet → cyan ; l'action principale en jaune → orange ; ressort cubic-bezier(.2,1.5,.35,1) */
+:root{--ressort:cubic-bezier(.2,1.5,.35,1);--doux:cubic-bezier(.4,0,.2,1);--signature:linear-gradient(135deg,var(--rose),var(--violet) 45%,var(--cyan));--verre:linear-gradient(160deg,#261350f0,#140a2ef0)}
+button{background:linear-gradient(180deg,#ffd84a,#ff9a1f);color:#2a0f4f;box-shadow:0 .7vh 0 #b35a00,0 0 2.4vh #ffb21a44;transition:transform .12s,filter .12s}
+button:hover{filter:brightness(1.06)}
+button:active{box-shadow:0 .2vh 0 #b35a00}
+button:disabled{background:#3d2f5e;color:#9d8fc6;box-shadow:0 .7vh 0 #241a3d}
+button.sec{background:#ffffff14;color:#f3eeff;box-shadow:0 0 0 .2vh #ffffff2e,0 .6vh 0 #00000066}
+button.sec.on{background:linear-gradient(135deg,var(--rose),var(--violet));box-shadow:0 0 2vh #ff3fb466,0 .6vh 0 #00000066}
+/* fond du menu : une aurore qui respire */
+#aurore{position:fixed;inset:0;overflow:hidden;pointer-events:none;display:none}
+body[data-jeu=menu] #aurore{display:block}
+#aurore i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;opacity:.55;will-change:transform}
+#aurore i:nth-child(1){left:-25vmax;top:-30vmax;background:radial-gradient(closest-side,#8b3dff,transparent);animation:aurore1 19s ease-in-out infinite alternate}
+#aurore i:nth-child(2){right:-30vmax;bottom:-35vmax;background:radial-gradient(closest-side,#ff3fb4aa,transparent);animation:aurore2 23s ease-in-out infinite alternate}
+#aurore i:nth-child(3){right:-10vmax;top:-40vmax;background:radial-gradient(closest-side,#36e3ff66,transparent);animation:aurore3 27s ease-in-out infinite alternate}
+#aurore i:nth-child(4){left:20vmax;bottom:-45vmax;background:radial-gradient(closest-side,#ffc21a33,transparent);animation:aurore1 31s ease-in-out -9s infinite alternate-reverse}
+@keyframes aurore1{to{transform:translate(18vmax,12vmax) scale(1.15)}}
+@keyframes aurore2{to{transform:translate(-20vmax,-8vmax) scale(.9)}}
+@keyframes aurore3{to{transform:translate(-14vmax,16vmax) scale(1.2)}}
+/* entrée du menu : tout arrive en cascade */
+#menu.entree .marque{animation:arrive .8s var(--ressort) both}
+#menu.entree .rejoindre{animation:monte .7s var(--ressort) .12s both}
+#menu.entree .tete-jeux{animation:monte .6s var(--doux) .1s both}
+#menu.entree .jeux>*{animation:carte .7s var(--ressort) both;animation-delay:calc(.2s + var(--i,0) * 70ms)}
+.jeux>:nth-child(1){--i:0}.jeux>:nth-child(2){--i:1}.jeux>:nth-child(3){--i:2}.jeux>:nth-child(4){--i:3}.jeux>:nth-child(5){--i:4}.jeux>:nth-child(6){--i:5}.jeux>:nth-child(7){--i:6}.jeux>:nth-child(8){--i:7}
+#menu.entree .outils{animation:monte .5s var(--doux) .6s both}
+@keyframes arrive{from{transform:scale(.6);opacity:0}}
+@keyframes monte{from{transform:translateY(4vh);opacity:0}}
+@keyframes carte{from{transform:translateY(6vh) scale(.92) rotate(1.5deg);opacity:0}}
+/* les cartes de jeu : reflet au survol, halo en vote */
+.jeu::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#ffffff22 45%,transparent 60%) no-repeat;background-size:250% 100%;background-position:130% 0;transition:background-position .7s var(--doux)}
+.jeu:hover::after,.jeu:focus-visible::after{background-position:-30% 0}
+.jeu.vote{animation:halo 1.6s ease-in-out infinite}
+@keyframes halo{50%{box-shadow:0 0 0 .6vh var(--jaune),0 0 7vh #ffc21acc,0 1.2vh 3vh #0008}}
+/* un joueur arrive : sa place s'allume */
+.slot.arrive{animation:place .7s var(--ressort)}
+@keyframes place{0%{transform:scale(.5)}60%{transform:scale(1.12)}}
+/* le rideau entre deux écrans */
+#rideau{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden;visibility:hidden}
+#rideau.entre,#rideau.sort{visibility:visible}
+#rideau i{position:absolute;top:-30vh;bottom:-30vh;left:-20vw;width:140vw;transform:translateX(-130vw) skewX(-14deg)}
+#rideau i:nth-child(1){background:var(--rose)}
+#rideau i:nth-child(2){background:var(--violet)}
+#rideau i:nth-child(3){background:radial-gradient(circle at 50% 50%,#2a1060,#0d0622 70%)}
+#rideau.entre i{animation:rideau-in .5s var(--doux) both}
+#rideau.entre i:nth-child(2){animation-delay:.06s}
+#rideau.entre i:nth-child(3){animation-delay:.12s}
+#rideau.sort i{transform:none;animation:rideau-out .55s var(--doux) both}
+#rideau.sort i:nth-child(2){animation-delay:.05s}
+#rideau.sort i:nth-child(1){animation-delay:.1s}
+#rideau b{position:absolute;left:50%;top:50%;width:22vh;height:24vh;margin:-12vh 0 0 -11vh;background:url(boomix/badge.webp?v=1) center/contain no-repeat;filter:drop-shadow(0 2vh 3vh #000a);opacity:0}
+#rideau.entre b{animation:badge-in .5s var(--ressort) .22s both}
+#rideau.sort b{animation:badge-out .3s ease-in both}
+@keyframes rideau-in{from{transform:translateX(-130vw) skewX(-14deg)}to{transform:translateX(0) skewX(-14deg)}}
+@keyframes rideau-out{from{transform:translateX(0) skewX(-14deg)}to{transform:translateX(130vw) skewX(-14deg)}}
+@keyframes badge-in{from{transform:scale(.2) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes badge-out{from{opacity:1}to{transform:scale(1.4);opacity:0}}
+/* panneaux, résultats, coin : du verre sombre bordé de néon */
+.barre,#bar-salle,#pe-salle,#bo-salle,#te-salle,#lz-salle,#rf-salle,#fin{background:var(--verre) padding-box,var(--signature) border-box;border:.3vh solid transparent;color:#f3eeff;box-shadow:0 0 5vh #8b3dff44,0 2vh 6vh #0009}
+.barre b{color:var(--jaune);text-shadow:0 0 2vh #ffb21a77}
+.seg button{background:#ffffff14;color:#f3eeff;box-shadow:0 .5vh 0 #00000066}
+.seg button.on{background:linear-gradient(135deg,var(--rose),var(--violet));color:#fff;box-shadow:0 .5vh 0 #00000066,0 0 2vh #ff3fb466}
+#te-format{color:#9fd6ff}
+#lz-format{color:#ff9ad5}
+#fin{animation:fin-in .6s var(--ressort)}
+@keyframes fin-in{from{transform:translate(-50%,-44%) scale(.9);opacity:0}}
+#fin h2{background:linear-gradient(90deg,#ffd84a,#ff8a1f 45%,#ff3fb4);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .6vh 0 #00000077)}
+.rang{background:#ffffff0d;box-shadow:inset 0 0 0 .2vh #ffffff14;color:#f3eeff;animation:monte .5s var(--ressort) both}
+.rang:nth-child(1){background:linear-gradient(90deg,#ffc21a30,#ffffff0d 65%);box-shadow:inset 0 0 0 .25vh #ffc21a99,0 0 3vh #ffc21a33}
+.rang:nth-child(2){animation-delay:.08s}.rang:nth-child(3){animation-delay:.16s}.rang:nth-child(4){animation-delay:.24s}
+#coin{background:#170a33e8;color:#f3eeff;box-shadow:0 0 0 .2vh #ffffff26,0 0 3vh #8b3dff55}
+#coin::before{content:"";width:5.5vh;height:6vh;flex:none;background:url(boomix/badge.webp?v=1) center/contain no-repeat}
+#plateau{background:#170a33d9;box-shadow:0 0 0 .2vh #ffffff22}
+#annonce{background:radial-gradient(circle at 50% 45%,#ffffff0c 0 1px,transparent 1px) 0 0/3vh 3vh,repeating-conic-gradient(from 0deg at 50% 45%,#ffffff0b 0 8deg,transparent 8deg 16deg),radial-gradient(circle at 50% 45%,#4a1a8f,#170a33 55%,#0d0622)}
+#annonce .vis{box-shadow:0 0 0 .5vh #fff,0 0 0 1.1vh var(--rose),0 0 9vh #ff3fb499,0 2.5vh 8vh #000a}
+#annonce h2{color:var(--jaune);text-shadow:0 0 3vh #ffb21a99,0 1vh 0 #00000077}
+#annonce .compte{-webkit-text-stroke:1vh var(--violet);text-shadow:0 0 4vh #ff3fb4}
+#son{z-index:5}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#intro .eclats,#intro .noyau,#rideau{display:none}}
 </style>
 </head>
 <body data-jeu="menu">
+<div id="aurore" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div id="rideau" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+<div id="intro" aria-hidden="true">
+  <div class="scene">
+    <div class="rayons"></div><div class="halo"></div>
+    <div class="anneau" style="--c:#ff3fb4;--t:0s"></div><div class="anneau" style="--c:#36e3ff;--t:.3s"></div><div class="anneau" style="--c:#ffc21a;--t:.6s"></div>
+    <div class="noyau"></div>
+    <div class="eclats"></div>
+    <div class="porte"></div>
+  </div>
+  <div class="flash"></div>
+  <div class="passer">Touchez pour passer</div>
+</div>
+<script src="boomix/lama.js?v=2"></script>
+<script>
+(() => {
+  const intro = document.getElementById('intro'), ec = intro.querySelector('.eclats');
+  const cols = ['#ff3fb4', '#36e3ff', '#ffc21a', '#8b3dff', '#7dff5a', '#ffffff'];
+  for (let i = 0; i < 34; i++) {
+    const e = document.createElement('i');
+    e.style.cssText = `--a:${(i * 360 / 34 + Math.random() * 8).toFixed(1)}deg;--d:${(38 + Math.random() * 42).toFixed(1)}vh;--r:${Math.round(Math.random() * 540)}deg;--s:${(1 + Math.random() * 1.8).toFixed(2)}vh;--c:${cols[i % cols.length]}`;
+    ec.appendChild(e);
+  }
+  const lamaIntro = BoomixLama.creer(intro.querySelector('.porte'));
+  setTimeout(() => BoomixLama.joie(lamaIntro), 2050);
+  let fin = false;
+  const finir = () => {
+    if (fin) return; fin = true; intro.classList.add('fini'); setTimeout(() => intro.remove(), 700);
+    const m = document.getElementById('menu'); m.classList.remove('entree'); void m.offsetWidth; m.classList.add('entree');
+    const l = document.querySelector('#menu .lama'); if (l) BoomixLama.boum(l);
+  };
+  setTimeout(finir, 3700);
+  intro.addEventListener('pointerdown', finir);
+  addEventListener('keydown', finir, { once: true });
+})();
+</script>
 <div id="ui">
   <section id="menu" aria-label="Menu">
-    <div class="marque"><h1>SOIRÉE JEUX</h1><p>La télé pour regarder, les téléphones pour jouer</p><div id="bandeau-vote"></div></div>
+    <div class="cote">
+    <div class="marque" id="marque"></div>
     <section class="rejoindre" aria-label="Rejoindre">
       <h2>Rejoindre la partie</h2>
       <div class="join">
@@ -206,88 +361,41 @@ body:not([data-jeu=pull]) .cross{display:none}
       <div id="joueurs"></div>
       <div id="etat">Connexion au serveur…</div>
     </section>
+    </div>
+    <div class="droite">
+    <div class="tete-jeux"><h2>Choisissez <em>un jeu</em></h2><p>La télé pour regarder, les téléphones pour jouer</p><div id="bandeau-vote"></div></div>
     <section class="jeux" aria-label="Choisir un jeu">
       <button class="jeu raft" data-jeu="raft">
-        <img src="raft/vignette.jpg?v=10" alt="" loading="lazy">
+        <img src="vignettes/raft.webp?v=3" alt="" loading="lazy">
         <div class="txt"><h2>PROUT-RAFTING<span class="neuf">NOUVEAU</span></h2><span class="meta">Descente en équipe · 1 à 4 joueurs</span><span class="desc">Tous sur la même bouée : vos prouts la poussent. Gare aux ronces !</span><span class="jouer">Jouer</span></div>
       </button>
       <button class="jeu laser" data-jeu="laser">
-        <img src="laser/vignette.jpg?v=10" alt="" loading="lazy">
+        <img src="vignettes/laser.webp?v=3" alt="" loading="lazy">
         <div class="txt"><h2>ZONE LASER</h2><span class="meta">Arène de nuit · 1 à 4 joueurs</span><span class="desc">Cachez-vous 5 secondes, puis tout le monde apparaît, laser en main. Le dernier debout gagne.</span><span class="jouer">Jouer</span></div>
       </button>
       <button class="jeu tennis" data-jeu="tennis">
-        <img src="tennis/vignette.jpg?v=10" alt="" loading="lazy">
+        <img src="vignettes/tennis.webp?v=3" alt="" loading="lazy">
         <div class="txt"><h2>TENNIS</h2><span class="meta">Court central · 1 à 4 joueurs</span><span class="desc">Simple ou double : balancez le téléphone comme une raquette.</span><span class="jouer">Jouer</span></div>
       </button>
       <button class="jeu pull" data-jeu="pull">
-        <svg viewBox="0 0 320 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <defs><linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a7fe0"/><stop offset="1" stop-color="#cdebff"/></linearGradient></defs>
-          <rect width="320" height="170" fill="url(#ciel)"/>
-          <g fill="#fff"><ellipse cx="60" cy="40" rx="26" ry="9"/><ellipse cx="78" cy="34" rx="16" ry="9"/><ellipse cx="250" cy="28" rx="22" ry="8"/><ellipse cx="266" cy="24" rx="13" ry="7"/></g>
-          <rect y="112" width="320" height="58" fill="#56b332"/>
-          <g fill="#62c23c"><path d="M150 112h20l60 58h-30z"/><path d="M110 112h20l-40 58h-30z"/><path d="M190 112h20l110 58h-30z"/></g>
-          <g fill="#3e9e35"><circle cx="12" cy="104" r="13"/><circle cx="36" cy="100" r="15"/><circle cx="62" cy="106" r="12"/><circle cx="96" cy="102" r="14"/><circle cx="128" cy="105" r="12"/><circle cx="196" cy="103" r="13"/><circle cx="226" cy="100" r="15"/><circle cx="262" cy="105" r="12"/><circle cx="296" cy="101" r="15"/></g>
-          <path d="M90 92 Q140 40 184 62" stroke="#ffffff" stroke-width="3" stroke-dasharray="4 6" fill="none" opacity=".8"/>
-          <ellipse cx="192" cy="64" rx="16" ry="6" fill="#ff7a1f"/><ellipse cx="192" cy="66" rx="16" ry="5" fill="#b8430f" opacity=".5"/>
-          <g fill="none" stroke="#e8433a" stroke-width="4"><circle cx="192" cy="64" r="22"/></g>
-          <g stroke="#fff" stroke-width="3"><path d="M192 36v10M192 82v10M164 64h10M210 64h10"/></g>
-          <circle cx="192" cy="64" r="3" fill="#e8433a"/>
-        </svg>
+        <img src="vignettes/pull.webp?v=3" alt="" loading="lazy">
         <div class="txt"><h2>PULL !</h2><span class="meta">Ball-trap · 1 à 4 joueurs</span><span class="desc">Visez en bougeant votre téléphone et cassez un maximum de plateaux.</span><span class="jouer">Jouer</span></div>
       </button>
       <button class="jeu barillet" data-jeu="barillet">
-        <svg viewBox="0 0 320 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <defs><radialGradient id="salle" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#6a3f27"/><stop offset="1" stop-color="#170b06"/></radialGradient>
-          <radialGradient id="acier" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#eef2f6"/><stop offset=".5" stop-color="#9aa4ae"/><stop offset="1" stop-color="#4a525b"/></radialGradient></defs>
-          <rect width="320" height="170" fill="url(#salle)"/>
-          <path d="M140 0h40l90 170H50z" fill="#ffd68c" opacity=".14"/>
-          <ellipse cx="160" cy="140" rx="170" ry="60" fill="#5e3519"/><ellipse cx="160" cy="138" rx="158" ry="52" fill="#1f8a50"/>
-          <g transform="translate(160 92)">
-            <circle r="46" fill="url(#acier)" stroke="#2f353c" stroke-width="2"/>
-            <g fill="#15181c"><circle cx="0" cy="-25" r="9"/><circle cx="21.7" cy="-12.5" r="9"/><circle cx="21.7" cy="12.5" r="9"/><circle cx="0" cy="25" r="9"/><circle cx="-21.7" cy="12.5" r="9"/><circle cx="-21.7" cy="-12.5" r="9"/></g>
-            <circle r="7" fill="#c9d1d9"/>
-          </g>
-          <path d="M150 34h20l-10 12z" fill="#e8433a"/>
-          <text x="262" y="52" font-family="Lilita One,Impact,sans-serif" font-size="26" fill="#ffd34d" stroke="#2b1408" stroke-width="2" paint-order="stroke" transform="rotate(-10 262 52)">CLIC ?</text>
-        </svg>
+        <img src="vignettes/barillet.webp?v=3" alt="" loading="lazy">
         <div class="txt"><h2>BARILLET</h2><span class="meta">Autour de la table · 2 à 4 joueurs</span><span class="desc">Faites tourner, appuyez sur la détente… et priez pour entendre « clic ».</span><span class="jouer">Jouer</span></div>
       </button>
       <button class="jeu peche" data-jeu="peche">
-        <svg viewBox="0 0 320 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <defs><linearGradient id="lac" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0ea"/><stop offset="1" stop-color="#1d6f9f"/></linearGradient></defs>
-          <rect width="320" height="60" fill="#bfe6ff"/>
-          <path d="M0 60 Q60 28 120 52 T240 46 T320 50V62H0z" fill="#6dbb4f"/>
-          <g fill="#3f9e45"><circle cx="30" cy="50" r="12"/><circle cx="90" cy="48" r="10"/><circle cx="250" cy="46" r="13"/><circle cx="292" cy="50" r="10"/></g>
-          <rect y="58" width="320" height="112" fill="url(#lac)"/>
-          <g stroke="#fff" stroke-width="2" opacity=".45" stroke-linecap="round"><path d="M30 80h22M200 76h18M120 120h26M250 130h22"/></g>
-          <ellipse cx="60" cy="140" rx="22" ry="7" fill="#3f9e45"/><circle cx="54" cy="137" r="5" fill="#ff8fb8"/>
-          <path d="M248 170 Q236 60 150 50" stroke="#3b2412" stroke-width="4" fill="none"/>
-          <path d="M150 50 L150 108" stroke="#fff" stroke-width="1.5"/>
-          <ellipse cx="150" cy="112" rx="24" ry="6" fill="none" stroke="#fff" stroke-width="2" opacity=".8"/>
-          <g transform="translate(150 106)"><rect x="-1.5" y="-14" width="3" height="8" fill="#1673b8"/><path d="M-7 0a7 7 0 0 1 14 0z" fill="#fff"/><path d="M-7 0a7 8 0 0 0 14 0z" fill="#e8433a"/></g>
-          <g transform="translate(86 112) rotate(-20)"><path d="M-34 0l-14-11v22z" fill="#9c6a22"/><ellipse rx="36" ry="13" fill="#c99a3e"/><ellipse cx="0" cy="6" rx="30" ry="6" fill="#f2d68e"/><circle cx="22" cy="-3" r="4" fill="#fff"/><circle cx="23" cy="-3" r="2" fill="#14202b"/></g>
-          <text x="236" y="98" font-family="Lilita One,Impact,sans-serif" font-size="24" fill="#ffd34d" stroke="#0d3f63" stroke-width="2" paint-order="stroke" transform="rotate(-8 236 98)">ÇA MORD !</text>
-        </svg>
+        <img src="vignettes/peche.webp?v=3" alt="" loading="lazy">
         <div class="txt"><h2>LA PÊCHE</h2><span class="meta">Au bord de l'étang · 1 à 4 joueurs</span><span class="desc">Lancez d'un geste, ferrez quand ça mord, moulinez sans casser la ligne.</span><span class="jouer">Jouer</span></div>
       </button>
       <button class="jeu bowling" data-jeu="bowling">
-        <svg viewBox="0 0 320 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <defs><linearGradient id="mur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#120a2a"/><stop offset="1" stop-color="#2a1350"/></linearGradient>
-          <linearGradient id="bois" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d49d"/><stop offset="1" stop-color="#d9a462"/></linearGradient>
-          <radialGradient id="bo" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffffcc"/><stop offset=".3" stop-color="#8b4fd8"/><stop offset="1" stop-color="#14202b"/></radialGradient></defs>
-          <rect width="320" height="170" fill="url(#mur)"/>
-          <text x="160" y="30" text-anchor="middle" font-family="Lilita One,Impact,sans-serif" font-size="15" fill="#ff8fe6" style="filter:drop-shadow(0 0 4px #ff4fd8)">BOWLING</text>
-          <path d="M130 60h60l90 110H40z" fill="url(#bois)"/><path d="M118 60h12L40 170H18zM190 60h12l100 110h-22z" fill="#3a3a48"/>
-          <rect x="112" y="46" width="96" height="16" fill="#07050f"/>
-          <g fill="#fff" stroke="#c9c9d2" stroke-width=".8"><path d="M152 76c-4-6-3-12 0-15 2-3 0-6 3-8 3 2 1 5 3 8 3 3 4 9 0 15z"/><path d="M140 72c-3-5-2-10 0-12 2-2 0-5 2-6 2 1 0 4 2 6 2 2 3 7 0 12z"/><path d="M164 72c-3-5-2-10 0-12 2-2 0-5 2-6 2 1 0 4 2 6 2 2 3 7 0 12z"/></g>
-          <g fill="#e8433a"><rect x="152" y="62" width="6" height="1.5"/><rect x="140" y="59" width="4" height="1.2"/><rect x="164" y="59" width="4" height="1.2"/></g>
-          <g transform="translate(196 100) rotate(12) scale(.8)"><ellipse cx="0" cy="8" rx="16" ry="7" fill="#ffd21f"/><circle cx="8" cy="-4" r="8" fill="#ffd21f"/><ellipse cx="17" cy="-3" rx="5" ry="2.2" fill="#ff8a1f"/><circle cx="10" cy="-6" r="1.6" fill="#14202b"/></g>
-          <circle cx="132" cy="140" r="24" fill="url(#bo)"/><g fill="#0b0f14"><circle cx="126" cy="132" r="3"/><circle cx="137" cy="132" r="3"/><circle cx="131" cy="142" r="3.4"/></g>
-          <path d="M118 120 Q150 100 156 82" stroke="#fff" stroke-width="2.5" stroke-dasharray="4 6" fill="none" opacity=".75"/>
-        </svg>
+        <img src="vignettes/bowling.webp?v=3" alt="" loading="lazy">
         <div class="txt"><h2>BOWLING FOU</h2><span class="meta">À tour de rôle · 1 à 4 joueurs</span><span class="desc">Lancez la boule du bout du doigt… et survivez aux manches folles.</span><span class="jouer">Jouer</span></div>
       </button>
+      <div class="bientot" aria-hidden="true"><img src="boomix/badge.webp?v=1" alt=""><div><h2>D'autres jeux arrivent…</h2><p>Revenez souvent : la collection BOOMIX grandit.</p></div></div>
     </section>
+    </div>
     <div class="row outils"><button id="souris" class="sec">Jouer à la souris</button><button id="plein" class="sec">Plein écran</button></div>
   </section>
 
@@ -407,10 +515,11 @@ body:not([data-jeu=pull]) .cross{display:none}
 window.onerror = (m, f, l) => { const e = document.getElementById('etat'); if (e) e.textContent = 'Erreur : ' + m + ' (' + String(f).split('/').pop() + ':' + l + ')'; };
 window.addEventListener('unhandledrejection', (ev) => window.onerror(String(ev.reason), 'promesse', 0));
 </script>
+<script>window.lamaMenu = BoomixLama.creer(document.getElementById('marque'));</script>
 <script src="lib/peerjs.min.js?v=10"></script>
 <script src="lib/qrcode.js?v=10"></script>
 <script src="reseau.js?v=10"></script>
 <script src="perso-options.js?v=10"></script>
-<script type="module" src="hote.js?v=10"></script>
+<script type="module" src="hote.js?v=11"></script>
 </body>
 </html>

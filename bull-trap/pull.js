@@ -1,6 +1,7 @@
 // PULL ! : ball-trap. Décor 3D (ou 2D de secours), plateaux, tirs, scores.
 import * as THREE from './lib/three.module.min.js?v=10';
 import { creerRendu2D } from './rendu2d.js?v=10';
+import { plancheDe } from './perso.js?v=10';
 import { $, COULEURS, CHEVEUX, PEAUX, STYLES, rnd, pick, SON, audio, majSon, popup, grand } from './commun.js?v=10';
 
 // ---------- Rendu ----------
@@ -27,9 +28,20 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.domElement.classList.add('scene');
 renderer.domElement.style.display = 'none';
 document.body.prepend(renderer.domElement);
+// les personnages des joueurs (rendus dans Blender, coloriés par perso.js) : un calque 2D par-dessus la scène
+const cvP = document.createElement('canvas');
+cvP.className = 'scene'; cvP.style.pointerEvents = 'none'; cvP.style.display = 'none';
+renderer.domElement.after(cvP);
+const gP = cvP.getContext('2d');
+function tailleP() {
+  const r = Math.min(devicePixelRatio || 1, 2);
+  cvP.width = innerWidth * r; cvP.height = innerHeight * r; cvP.style.width = innerWidth + 'px'; cvP.style.height = innerHeight + 'px';
+  gP.setTransform(r, 0, 0, r, 0, 0);
+}
+tailleP();
 
 addEventListener('resize', () => {
-  renderer.setSize(innerWidth, innerHeight);
+  renderer.setSize(innerWidth, innerHeight); tailleP();
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
 });
@@ -210,63 +222,26 @@ const NUAGES = [];
 }
 
 // ---------- Personnages (de dos, au premier plan) ----------
-function membre(a, b, r, m) {
-  const d = new THREE.Vector3().subVectors(b, a);
-  const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 10), m);
-  c.position.copy(a).addScaledVector(d, .5);
-  c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
-  c.castShadow = true;
-  return c;
+// Les personnages de dos : l'image rendue la plus proche de la visée (lacet × tangage), posée sur
+// la position du joueur projetée par la caméra de la scène.
+const proche = (l, v) => l.reduce((b, x, i) => (Math.abs(x - v) < Math.abs(l[b] - v) ? i : b), 0);
+const vP = new THREE.Vector3();
+function dessinerPersos() {
+  gP.clearRect(0, 0, innerWidth, innerHeight);
+  const L = joueursPull.slice().sort((a, b) => Math.abs(b.perso.position.x) - Math.abs(a.perso.position.x));
+  for (const j of L) {
+    const pl = plancheDe('pull', j.slot); if (!pl) continue;
+    const m = pl.meta, u = j.perso.userData;
+    const c = pl.c[`vise_${proche(m.tangages, u.tangage + u.recul * .2)}_${proche(m.lacets, u.lacet)}`]; if (!c) continue;
+    vP.copy(j.perso.position).project(camera);
+    const x = (vP.x * .5 + .5) * innerWidth, y = (-vP.y * .5 + .5) * innerHeight + u.recul * innerHeight * .012;
+    const s = innerHeight / m.ecran[1], k = s / pl.f;
+    gP.globalAlpha = j.actif === false ? .5 : 1;
+    gP.drawImage(pl.pages[c[6]], c[0], c[1], c[2], c[3], x + (c[4] - m.ax) * s, y + (c[5] - m.ay) * s, c[2] * k, c[3] * k);
+  }
+  gP.globalAlpha = 1;
 }
-function personnage(i) {
-  const g = new THREE.Group();
-  const maillot = mat(COULEURS[i]), peau = mat(PEAUX[i]), cheveux = mat(CHEVEUX[i], { flat: STYLES[i] === 'pics' });
-  const add = (m, x, y, z) => { m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
-  // la mascotte Soirée jeux : corps tout rond, short blanc, petites jambes, grosse tête
-  const blanc = mat('#f6f4ee');
-  add(new THREE.Mesh(new THREE.SphereGeometry(.62, 24, 18), maillot), 0, .78, 0).scale.set(1, 1.08, .9);
-  add(new THREE.Mesh(new THREE.SphereGeometry(.58, 24, 14), blanc), 0, .22, 0).scale.set(1, .55, .9);
-  for (const s of [-1, 1]) {
-    add(new THREE.Mesh(new THREE.CylinderGeometry(.17, .17, .26, 14), blanc), s * .26, .02, 0);
-    add(new THREE.Mesh(new THREE.CylinderGeometry(.14, .14, .4, 12), peau), s * .26, -.2, 0);
-    add(new THREE.Mesh(new THREE.SphereGeometry(.2, 16, 10), mat('#ffffff')), s * .26, -.42, -.06).scale.set(.95, .6, 1.3);
-    add(new THREE.Mesh(new THREE.SphereGeometry(.205, 16, 8), maillot), s * .26, -.47, -.06).scale.set(.97, .28, 1.32);
-  }
-  const tete = new THREE.Group(); tete.position.y = 1.78; tete.scale.setScalar(1.5); g.add(tete);
-  const crane = new THREE.Mesh(new THREE.SphereGeometry(.36, 24, 18), peau); crane.castShadow = true; tete.add(crane);
-  for (const s of [-1, 1]) { const o = new THREE.Mesh(new THREE.SphereGeometry(.09, 10, 8), peau); o.position.set(s * .35, 0, .02); o.scale.z = .6; tete.add(o); }
-  const calotte = new THREE.Mesh(new THREE.SphereGeometry(.385, 24, 18, 0, Math.PI * 2, 0, Math.PI * .66), cheveux);
-  calotte.rotation.x = .35; calotte.position.set(0, .03, .02); calotte.castShadow = true; tete.add(calotte);
-  // bandeau aux couleurs du joueur, comme sur la mascotte
-  const bandeau = new THREE.Mesh(new THREE.TorusGeometry(.385, .045, 12, 48), maillot); bandeau.rotation.x = Math.PI / 2; bandeau.position.y = .1; bandeau.scale.set(1, 1, 1); tete.add(bandeau);
-  const style = STYLES[i];
-  if (style === 'pics') for (let k = 0; k < 9; k++) {
-    const p = new THREE.Mesh(new THREE.ConeGeometry(.11, .34, 5), cheveux);
-    const a = k / 9 * Math.PI * 2;
-    p.position.set(Math.cos(a) * .2, .32, Math.sin(a) * .2 + .05);
-    p.rotation.set(Math.sin(a) * .7, 0, -Math.cos(a) * .7); tete.add(p);
-  }
-  if (style === 'boucles') for (let k = 0; k < 14; k++) {
-    const b = new THREE.Mesh(new THREE.SphereGeometry(.12, 10, 8), cheveux);
-    const a = k / 14 * Math.PI * 2;
-    b.position.set(Math.cos(a) * .3, .15 + (k % 2) * .1, Math.sin(a) * .3 + .02); tete.add(b);
-  }
-  if (style === 'chignon') { const b = new THREE.Mesh(new THREE.SphereGeometry(.17, 14, 10), cheveux); b.position.set(0, .33, .16); tete.add(b); }
-  if (style === 'meche') { const m = new THREE.Mesh(new THREE.SphereGeometry(.2, 12, 8), cheveux); m.scale.set(1.6, .6, 1); m.position.set(.05, .3, -.1); tete.add(m); }
-  // fusil + bras, qui suivent la visée
-  const visee = new THREE.Group(); visee.position.set(.12, 1.42, 0); g.add(visee);
-  const bois = mat('#7b4a26'), acier = mat('#2b2f36', { extra: { metalness: .6, roughness: .4 } });
-  visee.add(membre(new THREE.Vector3(.16, -.02, .18), new THREE.Vector3(.1, .03, -.35), .07, bois));
-  visee.add(membre(new THREE.Vector3(.07, .05, -.25), new THREE.Vector3(.04, .08, -1.45), .035, acier));
-  visee.add(membre(new THREE.Vector3(.12, .05, -.25), new THREE.Vector3(.09, .08, -1.45), .035, acier));
-  visee.add(membre(new THREE.Vector3(.06, -.01, -.45), new THREE.Vector3(.06, .02, -.9), .05, bois));
-  visee.add(membre(new THREE.Vector3(.4, -.08, .1), new THREE.Vector3(.12, -.06, -.3), .12, maillot));
-  visee.add(membre(new THREE.Vector3(-.45, -.08, .05), new THREE.Vector3(.04, -.04, -.75), .12, maillot));
-  for (const p of [[.12, -.06, -.3], [.04, -.04, -.75]]) { const m = new THREE.Mesh(new THREE.SphereGeometry(.09, 10, 8), peau); m.position.set(...p); visee.add(m); }
-  g.userData = { visee, tete, recul: 0 };
-  return g;
-}
-
+let joueursPull = [];
 
 // ---------- La partie ----------
 const geoPlateau = new THREE.CylinderGeometry(.8, .9, .22, 24);
@@ -281,6 +256,7 @@ const texPouf = canvasTex(64, 64, (x) => {
 export function creerPull(hote) {
   const W = { phase: 'salle', total: 20, lances: 0, prochain: 2, groupe: 0, compte: 0, finA: 0, t: 0 };
   const joueurs = []; // joueurs présents dans ce jeu (objets de l'hôte, complétés ici)
+  joueursPull = joueurs;
   const plateaux = [], eclats = [];
   let actif = false, raf = 0;
   const salle = $('#pull-salle'), hud = $('#hud');
@@ -361,16 +337,14 @@ export function creerPull(hote) {
     el.innerHTML = '<i></i><b></b><span></span>';
     el.querySelector('span').textContent = j.nom;
     document.body.appendChild(el);
-    const perso = personnage(j.slot);
-    perso.position.set([-2.4, -.8, .8, 2.4][j.slot], 0, 3.8);
-    scene.add(perso);
+    const perso = { position: new THREE.Vector3([-2.4, -.8, .8, 2.4][j.slot], 0, 3.8), userData: { recul: 0, lacet: 0, tangage: .18 } };
     j.el = el; j.perso = perso;
     joueurs.push(j);
     majScores();
   }
   function retrait(j) {
     if (!joueurs.includes(j)) return;
-    j.el.remove(); scene.remove(j.perso);
+    j.el.remove();
     joueurs.splice(joueurs.indexOf(j), 1);
     majScores();
   }
@@ -484,12 +458,10 @@ export function creerPull(hote) {
       j.el.style.opacity = W.phase === 'fin' ? 0 : j.actif ? 1 : .35;
       const u = j.perso.userData;
       u.recul = Math.max(0, u.recul - dt * 6);
-      const lacet = -j.ax * .55 - (j.perso.position.x / 30), tangage = .18 + j.ay * .42;
-      u.visee.rotation.set(tangage + u.recul * .25, lacet, 0);
-      u.tete.rotation.set(tangage * .4, lacet * .6, 0);
-      j.perso.rotation.y = lacet * .35;
+      u.lacet = -j.ax * .55 - (j.perso.position.x / 30); u.tangage = .18 + j.ay * .42;
     }
     renderer.render(scene, camera);
+    dessinerPersos();
   }
 
   return {
@@ -498,7 +470,7 @@ export function creerPull(hote) {
     debug: { plateaux, camera, joueurs, W },
     entrer() {
       actif = true;
-      renderer.domElement.style.display = 'block';
+      renderer.domElement.style.display = 'block'; cvP.style.display = 'block';
       hote.joueurs.forEach(ajout);
       W.prochain = 1;
       phase('salle');
@@ -507,7 +479,7 @@ export function creerPull(hote) {
     },
     sortir() {
       actif = false; cancelAnimationFrame(raf);
-      renderer.domElement.style.display = 'none';
+      renderer.domElement.style.display = 'none'; cvP.style.display = 'none';
       salle.style.display = 'none'; hud.style.display = 'none'; grand('');
       joueurs.slice().forEach(retrait);
       plateaux.forEach((p) => scene.remove(p.m)); plateaux.length = 0;

@@ -1,4 +1,4 @@
-// Soirée jeux : ce que partagent tous les jeux côté télé (couleurs, sons, textes à l'écran).
+// BOOMIX : ce que partagent tous les jeux côté télé (couleurs, sons, textes à l'écran).
 export const $ = (s) => document.querySelector(s);
 export const COULEURS = ['#e8433a', '#2f7de1', '#f2a900', '#8b4fd8'];
 export const CHEVEUX = ['#c4471b', '#f3c84b', '#2b2018', '#e9b44c'];
@@ -63,6 +63,9 @@ export const SON = {
   prout: (h = 1) => { const d = .32 + Math.random() * .2; for (let i = 0; i < 9; i++) sonOsc((95 + Math.random() * 40) * h, (70 + Math.random() * 30) * h, .2, .05, i % 2 ? 'sawtooth' : 'square', i * d / 9); sonBruit(320 * h, 1.2, .3, d, 'lowpass', 140); },
   pschit: () => { sonBruit(5200, .8, .5, .7, 'highpass', 1800); sonOsc(600, 90, .15, .3, 'triangle'); },
   plouf: () => { sonBruit(700, .8, .6, .5, 'lowpass', 160); sonOsc(380, 90, .2, .25, 'sine'); sonBruit(2400, 2, .18, .3, 'bandpass', 900, .08); },
+  // BOOMIX : le rideau qui passe (souffle) et l'arrivée d'un joueur (carillon)
+  vague: () => { sonBruit(320, 1.4, .22, .55, 'bandpass', 3400); sonBruit(2600, 1, .12, .45, 'bandpass', 500, .28); },
+  arrivee: () => { sonOsc(784, 784, .16, .14, 'triangle'); sonOsc(1175, 1175, .16, .3, 'triangle', .1); sonOsc(1568, 1568, .06, .35, 'sine', .1); },
   rigole: () => [392, 370, 349, 262].forEach((f, i) => sonOsc(f, f * .97, .18, i === 3 ? .7 : .25, 'triangle', i * .28)),
 };
 const btnSon = $('#son');

@@ -1,0 +1,47 @@
+/* BOOMIX : le lama animé (voir lama.js) */
+.lama{position:relative;aspect-ratio:1185/1024;width:auto;height:auto;user-select:none;-webkit-user-select:none;pointer-events:none}
+.lama .l-g{position:absolute;inset:0;will-change:transform}
+.lama .l-img{position:absolute;display:block;max-width:none}
+.lama .l-anim{filter:drop-shadow(0 2.5% 3% #000a)}
+/* respiration */
+.lama .l-perso{animation:l-souffle 3.4s ease-in-out infinite}
+@keyframes l-souffle{50%{transform:translateY(-.35%) scale(1.006,1.014)}}
+/* la tête : se balance, hoche */
+.lama .l-tete{animation:l-tete 4.6s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes l-tete{0%,100%{transform:rotate(-1.6deg)}22%{transform:rotate(1.4deg) translateY(-.4%)}30%{transform:rotate(.6deg) translateY(.2%)}38%{transform:rotate(1.2deg) translateY(-.15%)}62%{transform:rotate(-.4deg)}80%{transform:rotate(-2.1deg) translateY(-.3%)}}
+/* oreilles : petits frémissements de temps en temps */
+.lama .l-oreilleG{animation:l-oreilleG 5.3s ease-in-out infinite}
+.lama .l-oreilleD{animation:l-oreilleD 6.1s ease-in-out 1.8s infinite}
+@keyframes l-oreilleG{0%,84%,100%{transform:none}87%{transform:rotate(-10deg)}90%{transform:rotate(3deg)}93%{transform:rotate(-5deg)}96%{transform:rotate(1deg)}}
+@keyframes l-oreilleD{0%,78%,100%{transform:none}81%{transform:rotate(9deg)}84%{transform:rotate(-3deg)}87%{transform:rotate(5deg)}91%{transform:none}}
+/* le pouce levé : « top ! » */
+.lama .l-pouce{animation:l-pouce 3.8s cubic-bezier(.3,0,.3,1) infinite}
+@keyframes l-pouce{0%,55%,100%{transform:none}62%{transform:rotate(-8deg) translateY(-1.2%)}68%{transform:rotate(2.5deg) translateY(.3%)}74%{transform:rotate(-1.2deg)}80%{transform:none}}
+/* le téléphone : balance, puis vibre (une notification de jeu !) */
+.lama .l-tel{animation:l-tel 4.4s ease-in-out infinite}
+@keyframes l-tel{0%,100%{transform:rotate(-1.5deg)}40%{transform:rotate(2deg) translateY(-.4%)}70%{transform:rotate(-.5deg)}72%{transform:rotate(-3deg)}74%{transform:rotate(2deg)}76%{transform:rotate(-2.5deg)}78%{transform:rotate(1.5deg)}80%{transform:rotate(-1deg)}}
+.lama .l-trait{animation:l-trait 4.4s ease-out infinite}
+.lama .l-traitD{animation-delay:.08s}
+@keyframes l-trait{0%,68%,100%{transform:none;opacity:1}73%{transform:scale(1.28);opacity:1}86%{transform:scale(.94)}}
+/* éclats autour du bandeau */
+.lama .l-eclat{animation:l-eclat 2.6s ease-in-out infinite}
+.lama .l-roseG{animation-delay:-.6s}.lama .l-cyanD{animation-delay:-1.3s}.lama .l-roseD{animation-delay:-1.9s}
+@keyframes l-eclat{0%,100%{transform:scale(1)}50%{transform:scale(1.16) rotate(-3deg)}}
+/* reflets qui passent sur les verres et sur le mot BOOMIX */
+.lama .l-reflet{position:absolute;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;background:linear-gradient(115deg,transparent 0 38%,#ffffffcc 44%,#ffffff 47%,transparent 49%,transparent 53%,#ffffff99 55%,transparent 58%) no-repeat;background-size:300% 100%;background-position:120% 0;mix-blend-mode:screen}
+.lama .l-verres{animation:l-reflet 4.2s ease-in-out 1s infinite}
+.lama .l-brillant{opacity:.8;animation:l-reflet 6.5s ease-in-out 2.5s infinite}
+@keyframes l-reflet{0%,55%{background-position:120% 0}85%,100%{background-position:-20% 0}}
+/* joie : saut, pouce et téléphone en fête */
+.lama.joie .l-anim{animation:l-saut 1.25s cubic-bezier(.3,0,.3,1)}
+@keyframes l-saut{0%{transform:none}14%{transform:scale(1.04,.94)}34%{transform:translateY(-7%) scale(.97,1.04)}52%{transform:translateY(0) scale(1.05,.95)}66%{transform:translateY(-2%) scale(.99,1.01)}80%,100%{transform:none}}
+.lama.joie .l-pouce{animation:l-pouceJ .42s ease-in-out 3}
+@keyframes l-pouceJ{50%{transform:rotate(-12deg) translateY(-2%)}}
+.lama.joie .l-tel{animation:l-telJ .14s linear 8}
+@keyframes l-telJ{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.lama.joie .l-trait{animation:l-traitJ .3s ease-out 4}
+@keyframes l-traitJ{50%{transform:scale(1.4)}}
+/* boum : apparition explosive */
+.lama.boum .l-anim{animation:l-boum 1s cubic-bezier(.2,1.55,.35,1) both}
+@keyframes l-boum{0%{transform:scale(.05) rotate(-14deg);opacity:0}15%{opacity:1}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.lama *{animation:none!important}}

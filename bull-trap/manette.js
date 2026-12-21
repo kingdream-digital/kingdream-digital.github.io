@@ -1,4 +1,4 @@
-// Soirée jeux : la manette (téléphone). Rejoindre, choisir un jeu, puis
+// BOOMIX : la manette (téléphone). Rejoindre, choisir un jeu, puis
 // PULL ! (viser, tirer, recharger) ou BARILLET (faire tourner, appuyer sur la détente).
 {
   const P = window.PULL;
@@ -17,7 +17,14 @@
   // ----- Accueil -----
   $('#code').value = (location.hash.slice(1) || '').toUpperCase().slice(0, 4);
   try { $('#prenom').value = localStorage.getItem('pull-prenom') || ''; } catch {}
-  if ($('#code').value) $('#prenom').focus();
+  const majCode = () => {
+    const c = $('#code').value;
+    document.body.classList.toggle('avec-code', c.length === 4);
+    $('#code-ok b').textContent = c;
+  };
+  majCode();
+  $('#code-changer').onclick = () => { document.body.classList.remove('avec-code'); $('#code').select(); $('#code').focus(); };
+  if ($('#code').value && !document.getElementById('intro-m')) $('#prenom').focus();
   const msg = (t) => { $('#msg').textContent = t; };
 
   $('#form').addEventListener('submit', async (e) => {
@@ -82,8 +89,7 @@
       monSlot = d.slot;
       if (d.perso) { cfg = PERSO.nettoyer(d.perso); memoriser(); }
       if (!d.persoOk) ouvrirPerso();
-      // le portrait de sa mascotte à la place du numéro
-      if (!monPortrait) $$('.pastille').forEach((e) => { e.style.backgroundImage = `url(persos/buste_${d.slot}_normal.webp?v=10)`; e.classList.add('portrait'); });
+      // le portrait de son personnage remplace le numéro dès que la télé l'envoie (message « portrait »)
       return;
     }
     if (d.t === 'ecran') {
@@ -115,7 +121,7 @@
     }
     if (d.t === 'resultat') {
       voile(d.rang === 1 ? '1er' : d.rang + 'e', d.texte || '', true);
-      const av = $('#vAv'); if (av && monSlot >= 0) { av.src = monPortrait || `persos/buste_${monSlot}_${d.rang === 1 ? 'joie' : 'normal'}.webp?v=10`; av.style.display = ''; }
+      const av = $('#vAv'); if (av && monPortrait) { av.src = monPortrait; av.style.display = ''; }
     }
   }
 

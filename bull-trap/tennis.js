@@ -4,6 +4,7 @@
 // Les joueurs se placent seuls. Simple, double, et l'ordinateur complète les équipes.
 // Les images (stade, filet, joueurs animés) sont pré-rendues : le jeu tourne en Canvas 2D partout.
 import { $, COULEURS, rnd, pick, SON, audio, majSon } from './commun.js?v=10';
+import { plancheDe } from './perso.js?v=10';
 
 const TAU = Math.PI * 2;
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -63,9 +64,8 @@ export function creerTennis(hote) {
     const imgSp = (nom) => img(`tennis/${nom}.webp?v=10`).catch(() => img(`tennis/${nom}.png?v=10`));
     chargement = fetch('tennis/donnees.json?v=10').then((r) => r.json()).then((d) => {
       IMG.donnees = d;
-      fond.style.backgroundImage = 'url(tennis/fond.jpg?v=10)';
-      const t = [img('tennis/fond.jpg?v=10'), img('tennis/filet.png?v=10').then((i) => { IMG.filet = i; })];
-      for (const vue of ['pres', 'loin']) for (let s = 0; s < 4; s++) t.push(imgSp(`${vue}_${s}`).then((i) => { IMG.sp[vue + s] = i; }));
+      fond.style.backgroundImage = 'url(tennis/fond.jpg?v=11)';
+      const t = [img('tennis/fond.jpg?v=11'), img('tennis/filet.png?v=10').then((i) => { IMG.filet = i; })];
       return Promise.all(t);
     }).then(() => { IMG.pret = true; }).catch((e) => { IMG.erreur = 'Images du court introuvables (' + e.message + ')'; chargement = null; });
     return chargement;
@@ -593,16 +593,18 @@ export function creerTennis(hote) {
   }
 
   // ----- dessin -----
+  const ANIM_NB = { attente: 'attente', courseG: 'course', courseD: 'course', coupdroit: 'coupdroit', revers: 'revers', service: 'service', joie: 'joie' };
   function dessinerJoueur(P) {
-    const d = IMG.donnees; if (!d) return;
-    const vue = P.eq === 0 ? 'pres' : 'loin', V = d.vues[vue];
-    const img = IMG.sp[vue + P.slot]; if (!img) return;
-    const liste = V.cadres[P.anim] || V.cadres.attente;
-    const fr = liste[Math.min(liste.length - 1, Math.max(0, Math.round(P.fr)) % liste.length)];
+    // le personnage du joueur (sa tenue, ses couleurs), colorié par perso.js
+    const pl = plancheDe('tennis', P.slot); if (!pl) return;
+    const vue = P.eq === 0 ? 'pres' : 'loin', V = pl.meta.vues[vue];
+    const anim = P.anim in ANIM_NB ? P.anim : 'attente';
+    const n = pl.meta.anims[ANIM_NB[anim]];
+    const i = Math.min(n - 1, Math.max(0, Math.round(P.fr)) % n);
+    const c = pl.c[`${vue}_${anim}_${String(i).padStart(2, '0')}`]; if (!c) return;
     const p = proj(P.x, P.y, 0);
-    const s = ech * V.prof / p.zc;
-    const [sx, sy, sw, sh, dx, dy] = fr;
-    g.drawImage(img, sx, sy, sw, sh, p.x + (dx - V.ax) * s, p.y + (dy - V.ay) * s, sw * s, sh * s);
+    const s = ech * V.prof / p.zc, k = s / pl.f;
+    g.drawImage(pl.pages[c[6]], c[0], c[1], c[2], c[3], p.x + (c[4] - V.ax) * s, p.y + (c[5] - V.ay) * s, c[2] * k, c[3] * k);
     // étiquette : le nom au-dessus de la tête
     if (P.j || true) {
       const t = proj(P.x, P.y, 2.15);

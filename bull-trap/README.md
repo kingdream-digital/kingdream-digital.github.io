@@ -1,4 +1,28 @@
-# Soirée jeux : PROUT-RAFTING, ZONE LASER, TENNIS, PULL !, BARILLET, LA PÊCHE et BOWLING FOU
+# BOOMIX : PROUT-RAFTING, ZONE LASER, TENNIS, PULL !, BARILLET, LA PÊCHE et BOWLING FOU
+
+**BOOMIX**, « Votre téléphone devient une manette ! ». La marque a un logo et une mascotte : un
+lama à lunettes de soleil, en sweat violet, avec un téléphone-manette (dossier `boomix/` : logo,
+badge, icônes). Le lama est la mascotte de la marque, pas un personnage jouable : dans les jeux,
+chacun joue avec le personnage qu'il s'est fait.
+
+- **Télé** : à l'ouverture, une intro de 3,7 s (anneaux qui se chargent, BOUM, le logo, des
+  éclats ; on peut toucher ou appuyer sur une touche pour passer), puis le menu néon : le logo et
+  « Rejoindre la partie » à gauche, les jeux à droite.
+- **Le lama est animé** (`boomix/lama.js`, `boomix/lama.css`, calques dans `boomix/lama/`) : le dessin
+  du logo est découpé en 13 calques (corps, tête, oreilles, pouce, téléphone, mot BOOMIX, éclats) qui
+  bougent en CSS, sans WebGL : respiration, tête qui se balance, oreilles qui frémissent, pouce levé,
+  téléphone qui vibre, reflets sur les lunettes et sur BOOMIX. `BoomixLama.joie()` le fait sauter
+  (à chaque joueur qui arrive), `BoomixLama.boum()` le fait apparaître. Le découpage se refait avec
+  `Jeux/boomix-outils/decoupe_lama.py`.
+- **Le système de design** (en tête des styles de `index.html` et `manette.html`) : nuit #0d0622 /
+  #170a33, violet #8b3dff, rose #ff3fb4, cyan #36e3ff, jaune #ffc21a ; le dégradé signature rose →
+  violet → cyan pour les bordures ; l'action principale en jaune → orange ; panneaux en verre sombre ;
+  mouvements « ressort ». Fond du menu en aurore animée, entrée des cartes en cascade, rideau BOOMIX
+  entre deux écrans (avec un souffle sonore une fois le son activé), carillon à l'arrivée d'un joueur.
+- **Téléphone**, après le QR code : « Bienvenue sur Boomix, la nouvelle façon de jouer avec son
+  téléphone », une jauge de chargement qui avance par à-coups (tac, tac), « BOUM ! » (avec
+  vibration), puis le prénom (le code de la partie est déjà rempli par le QR code) et le
+  vestiaire.
 
 Des jeux entre amis : la **télé** affiche le jeu et chaque **téléphone** sert de manette. On peut
 jouer jusqu'à 4 dans la même pièce. Un menu permet de choisir le jeu, puis d'y revenir pour passer
@@ -22,8 +46,8 @@ deux couleurs, capuche ou chapeau (24, avec sa couleur), un accessoire sur le vi
 lunettes de soleil, moustache, masque) et un accessoire en plus (écharpe, nœud papillon, cravate,
 collier de fleurs, casque, sac à dos, cape), chacun avec sa couleur. La télé affiche le vestiaire et montre chaque personnage en
 direct ; quand tout le monde a validé, on revient au menu. Le personnage est retenu sur le
-téléphone (« Changer mon personnage » dans le menu du téléphone pour le modifier). Son portrait
-remplace la mascotte dans la liste des joueurs, sur le téléphone et sur le podium de fin.
+téléphone (« Changer mon personnage » dans le menu du téléphone pour le modifier). Ce personnage
+est celui avec lequel on joue ensuite dans tous les jeux (voir plus bas).
 
 La télé assemble et colorie elle-même des calques pré-rendus dans Blender (dossier `perso/`, moins
 d'1 Mo) : voir `Jeux/personnage/README.md`. Fichiers : `perso-options.js` (la garde-robe, commune
@@ -39,12 +63,14 @@ roulette tourne entre les jeux à égalité. Puis l'écran « Le vote a parlé �
 nombre de voix, les portraits de ses partisans et un compte à rebours 3, 2, 1. Un clic sur une
 carte à la télé choisit encore le jeu directement.
 
-## La mascotte
+## Le personnage de chacun, dans tous les jeux
 
-Tous les jeux partagent le même personnage : une mascotte ronde, façon jouet en vinyle, modélisée
-dans Blender. Chaque joueur a sa couleur (J1 rouge, J2 bleu, J3 jaune, J4 violet) et sa coiffure.
-Ses portraits (normal, joie, peur, KO) et sa vue de dos sont dans `persos/`. On la retrouve dans
-le salon, sur le podium, sur le téléphone et dans chaque jeu.
+Chaque joueur joue avec **le personnage qu'il a habillé** dans le vestiaire : raquette en main au
+tennis, pistolet dans la Zone laser, assis sur la bouée du raft, fusil à l'épaule (de dos) à PULL !,
+en portrait autour de la table du Barillet (avec ses expressions : joie, peur, KO), de dos avec sa
+canne à la Pêche, et en médaillon au Bowling et sur les podiums. Les adversaires joués par
+l'ordinateur ont chacun un personnage fixe. Les images viennent de `anim/<jeu>/` (calques Blender
+que la télé colorie elle-même, voir `../personnage/README.md`).
 
 ## PROUT-RAFTING (1 à 4 joueurs, en équipe)
 
@@ -64,8 +90,8 @@ le salon, sur le podium, sur le téléphone et dans chaque jeu.
 
 ## ZONE LASER (1 à 4 joueurs, l'ordinateur complète)
 
-- Une arène hexagonale de nuit, en cage, avec néons et public (rendue dans Blender). Les mascottes
-  tiennent un pistolet laser jouet à leur couleur, dessinées en 8 directions.
+- Une arène hexagonale de nuit, en cage, avec néons et public (rendue dans Blender). Chacun joue
+  avec son personnage, un pistolet laser jouet à sa couleur 1 en main, dessiné en 8 directions.
 - **Phase secrète (5 secondes)** : chacun se place avec le joystick de son téléphone. La télé ne
   montre personne ; seul le téléphone affiche sa propre position sur une mini-carte.
 - **Révélation** : tout le monde apparaît d'un coup sur la télé, pistolet en main.
@@ -137,12 +163,12 @@ Sur la télé, le bouton **Jouer à la souris** permet de tester sans téléphon
 
 - C'est une page statique, sans installation ni étape de build :
   - pour la télé : `index.html` et `hote.js` (menu, joueurs, réseau), `pull.js` (PULL ! en 3D),
-    `rendu2d.js` (rendu 2D de secours), `barillet.js` (BARILLET), `peche.js` (LA PÊCHE), `bowling.js` (BOWLING FOU), `tennis.js` (TENNIS), `laser.js` (ZONE LASER), `raft.js` (PROUT-RAFTING), `mascotte.js` (la mascotte),
+    `rendu2d.js` (rendu 2D de secours), `barillet.js` (BARILLET), `peche.js` (LA PÊCHE), `bowling.js` (BOWLING FOU), `tennis.js` (TENNIS), `laser.js` (ZONE LASER), `raft.js` (PROUT-RAFTING), `perso.js` (le personnage de chacun : vestiaire et planches des jeux), `mascotte.js` (ses portraits),
     `commun.js` (sons et outils) ;
-  - les images rendues dans Blender : `tennis/` (stade, filet, planches d'animation des joueurs),
-    `laser/` (arène, murs avant, mascottes armées en 8 directions),
-    `raft/` (11 bandes de rivière, bouée, mascottes assises en 12 directions, fumée, calques des obstacles, tracé du parcours)
-    et `persos/` (portraits de la mascotte) ;
+  - les images rendues dans Blender : `tennis/` (stade, filet), `laser/` (arène, murs avant),
+    `raft/` (11 bandes de rivière, bouée, fumée, calques des obstacles, tracé du parcours),
+    `perso/` (les calques du vestiaire) et `anim/` (les calques animés du personnage pour chaque
+    jeu : `tennis`, `laser`, `raft`, `pull`, `portraits`) ;
   - pour le téléphone : `manette.html` et `manette.js` ;
   - les réglages partagés sont dans `reseau.js`, et les bibliothèques (Three.js, PeerJS, QR code,
     sous licence MIT) dans `lib/`.

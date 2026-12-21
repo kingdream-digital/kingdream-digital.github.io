@@ -3,9 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#14202b">
+<meta name="theme-color" content="#170a33">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Soirée jeux : manette</title>
+<title>BOOMIX : la manette</title>
+<link rel="icon" type="image/png" href="boomix/favicon.png?v=1">
+<link rel="apple-touch-icon" href="boomix/icone180.png?v=1">
+<link rel="stylesheet" href="boomix/lama.css?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
 <style>
@@ -15,10 +18,57 @@ html,body{margin:0;height:100%;background:var(--ink);color:var(--ink);font:16px/
 h1,h2,.big,button{font-family:'Lilita One',Impact,system-ui,sans-serif;font-weight:400}
 .ecran{position:fixed;inset:0;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 14px);gap:12px}
 .ecran.on{display:flex}
-#accueil{background:radial-gradient(circle at 15% 12%,#e8433a 0 10px,transparent 11px),radial-gradient(circle at 85% 20%,#f2a900 0 14px,transparent 15px),radial-gradient(circle at 75% 90%,#2f7de1 0 12px,transparent 13px),linear-gradient(160deg,#1d2f4a,#14202b 60%,#2a1530);justify-content:center}
+#accueil,#intro-m{background:radial-gradient(ellipse 80% 45% at 30% 18%,#7a2cff66,transparent 70%),radial-gradient(ellipse 70% 40% at 90% 100%,#ff2fa844,transparent 70%),linear-gradient(165deg,#1c0b3d,#0d0622 60%,#22093a)}
+#accueil{justify-content:center;align-items:center;gap:6px;overflow-y:auto;touch-action:pan-y}
+#accueil .logo-mini{--h:min(30vh,225px);height:var(--h);width:calc(var(--h) * 1185 / 1024);animation:entre-m .6s cubic-bezier(.2,1.5,.4,1) both}
+#accueil .logo-mini .lama,#intro-m .logo .lama{height:100%;margin:0 auto}
+#accueil .carte{width:100%;max-width:420px;border:3px solid transparent;background:linear-gradient(160deg,#26134d,#160a33) padding-box,linear-gradient(135deg,#ff3fb4,#8b3dff 45%,#36e3ff) border-box;color:#f3eeff;box-shadow:0 0 30px #8b3dff55,0 12px 30px #0008;animation:monte-m .5s .1s ease-out both}
+#accueil h1{margin:0;font-size:30px;line-height:1.05;color:#fff;text-shadow:0 0 16px #b26bff}
+#accueil h1 small{display:block;font:800 15px Nunito,sans-serif;color:#d9ccff;margin-top:6px;text-shadow:none}
+#accueil label{color:#e6dcff}
+#accueil input{border-color:#5b3a9a;background:#fff}
+#accueil input:focus{border-color:#ff3fb4;box-shadow:0 0 0 3px #ff3fb455}
+#accueil button[type=submit]{background:linear-gradient(180deg,#ffd84a,#ff9a1f);color:#2a0f4f;box-shadow:0 6px 0 #b35a00,0 0 22px #ffb21a66;font-size:26px}
+#accueil button[type=submit]:active{box-shadow:0 2px 0 #b35a00}
+#accueil #msg{color:#ff9ad5}
+#code-ok{display:none;align-items:center;gap:10px;background:#ffffff12;border:2px solid #ffffff22;border-radius:14px;padding:8px 12px;font-weight:800;font-size:15px;color:#d9ccff}
+#code-ok b{font:22px 'Lilita One',sans-serif;letter-spacing:.18em;color:#fff}
+#code-ok i{font-style:normal;color:#7dff5a}
+#code-ok button{margin-left:auto;min-height:36px;padding:6px 12px;font:800 13px Nunito,sans-serif;background:#ffffff1f;color:#fff;box-shadow:none;border-radius:10px}
+body.avec-code #code-ok{display:flex}
+body.avec-code #l-code{display:none}
+@keyframes entre-m{from{transform:scale(.4) rotate(-8deg);opacity:0}}
+@keyframes monte-m{from{transform:translateY(40px);opacity:0}}
+/* l'intro : bienvenue, chargement, BOUM ! */
+#intro-m{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;overflow:hidden;text-align:center;transition:opacity .45s,transform .45s}
+#intro-m.fini{opacity:0;transform:scale(1.15);pointer-events:none}
+#intro-m .rayons{position:absolute;left:50%;top:38%;width:260vmax;height:260vmax;margin:-130vmax 0 0 -130vmax;background:repeating-conic-gradient(#ffffff0e 0 5deg,transparent 5deg 15deg);animation:tourne-m 40s linear infinite}
+#intro-m .logo{--h:min(42vh,72vw,330px);position:relative;height:var(--h);width:calc(var(--h) * 1185 / 1024);animation:entre-m .7s cubic-bezier(.2,1.55,.35,1) .1s both}
+#intro-m .bienvenue{position:relative;display:flex;flex-direction:column;gap:4px;animation:monte-m .5s .55s ease-out both}
+#intro-m .bienvenue b{font:30px/1.05 'Lilita One',sans-serif;font-weight:400;color:#fff;text-shadow:0 0 16px #b26bff,0 3px 0 #0006}
+#intro-m .bienvenue b em{font-style:normal;color:#ffc21a}
+#intro-m .bienvenue span{font-weight:800;font-size:16px;color:#e6dcff;max-width:19em}
+#intro-m .charge{position:relative;width:min(72vw,300px);display:flex;flex-direction:column;gap:8px;align-items:center;animation:monte-m .4s .9s ease-out both}
+#intro-m .jauge{width:100%;height:16px;border-radius:9px;background:#ffffff14;box-shadow:inset 0 0 0 2px #ffffff26;overflow:hidden}
+#intro-m .jauge i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#ff3fb4,#8b3dff 50%,#36e3ff);box-shadow:0 0 12px #ff3fb4;transition:width .16s cubic-bezier(.3,1.6,.5,1)}
+#intro-m .tac{font-weight:800;font-size:14px;color:#d9ccff;letter-spacing:.04em;min-height:20px}
+#intro-m .boum{position:absolute;left:50%;top:44%;font:min(22vw,110px)/1 'Lilita One',sans-serif;color:#ffc21a;-webkit-text-stroke:min(1.8vw,8px) #2a0f4f;paint-order:stroke;text-shadow:0 0 30px #ff3fb4,0 10px 0 #000a;transform:translate(-50%,-50%) scale(0) rotate(-12deg);white-space:nowrap;pointer-events:none}
+#intro-m .eclats{position:absolute;left:50%;top:44%}
+#intro-m .eclats i{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s) / -2);border-radius:28%;background:var(--c);box-shadow:0 0 10px var(--c);opacity:0}
+#intro-m .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#intro-m.boum .logo,#intro-m.boum .bienvenue,#intro-m.boum .charge{transition:transform .25s ease-in,opacity .25s;transform:scale(.6);opacity:0;animation:none}
+#intro-m.boum .boum{animation:boum-m .9s cubic-bezier(.2,1.6,.35,1) both}
+#intro-m.boum .eclats i{animation:eclat-m 1s cubic-bezier(.1,.75,.3,1) both}
+#intro-m.boum .flash{animation:flash-m .45s ease-out}
+#intro-m.boum{animation:secousse-m .4s}
+#intro-m .passer{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);font-weight:800;font-size:12px;color:#ffffff66}
+@keyframes flotte-m{50%{transform:translateY(-6px) rotate(-1deg)}}
+@keyframes tourne-m{to{transform:rotate(360deg)}}
+@keyframes boum-m{from{transform:translate(-50%,-50%) scale(0) rotate(-12deg)}to{transform:translate(-50%,-50%) scale(1) rotate(-6deg)}}
+@keyframes eclat-m{from{transform:rotate(var(--a)) translateX(0) scale(.3);opacity:1}75%{opacity:1}to{transform:rotate(var(--a)) translateX(var(--d)) rotate(var(--r));opacity:0}}
+@keyframes flash-m{from{opacity:.9}to{opacity:0}}
+@keyframes secousse-m{20%{transform:translate(-8px,5px)}40%{transform:translate(7px,-6px)}60%{transform:translate(-5px,3px)}80%{transform:translate(3px,-2px)}}
 .carte{background:var(--card);border-radius:24px;padding:24px 20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 30px #0004}
-#accueil h1{margin:0;font-size:46px;line-height:.95;color:#e8433a}
-#accueil h1 small{display:block;font-size:18px;color:var(--ink);margin-top:6px}
 label{font-weight:800;font-size:14px;display:flex;flex-direction:column;gap:4px}
 input{font:22px 'Lilita One',sans-serif;padding:12px 14px;border-radius:14px;border:3px solid #d8d0bd;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text;touch-action:auto;width:100%}
 input:focus{outline:none;border-color:#2f7de1}
@@ -40,7 +90,7 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
 .modes button.on{background:var(--ink);color:#fff;box-shadow:0 5px 0 #000}
 
 /* personnage */
-#perso-m{background:radial-gradient(circle at 50% 0,#3b2a5e,#14202b 70%);color:#fff;gap:10px}
+#perso-m{background:radial-gradient(ellipse 90% 40% at 50% 0,#5a22b0,transparent 75%),linear-gradient(170deg,#1c0b3d,#0d0622 65%,#22093a);color:#fff;gap:10px}
 #perso-m h2{margin:2px 0 0;font-size:32px;line-height:1;color:var(--gold)}
 #perso-m .pm-aide{margin:0;font-weight:800;font-size:14px;color:#f5ecd9}
 #pm-onglets{display:flex;gap:6px}
@@ -228,16 +278,62 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
 .voile.on{display:flex}
 .voile .big{font-size:84px;line-height:1;color:var(--c)}
 .voile p{margin:0;font-size:18px;font-weight:800;max-width:22em}
+
+/* ===================== BOOMIX : le système de design (téléphone) ===================== */
+:root{--rose:#ff3fb4;--violet:#8b3dff;--cyan:#36e3ff;--jaune:#ffc21a;--nuit:#170a33;--ressort:cubic-bezier(.2,1.5,.35,1);--signature:linear-gradient(135deg,#ff3fb4,#8b3dff 45%,#36e3ff)}
+button{background:linear-gradient(180deg,#ffd84a,#ff9a1f);color:#2a0f4f;box-shadow:0 6px 0 #b35a00;transition:transform .1s}
+button:active{box-shadow:0 2px 0 #b35a00}
+button:disabled{background:#3d2f5e;color:#9d8fc6;box-shadow:0 6px 0 #241a3d}
+button.sec{background:#ffffff1f;color:#fff;box-shadow:0 0 0 2px #ffffff33,0 5px 0 #0006}
+button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
+.modes button.on,button.sec.on{background:linear-gradient(135deg,#ff3fb4,#8b3dff);color:#fff;box-shadow:0 0 16px #ff3fb466,0 5px 0 #0006}
+/* les gestes de jeu gardent leur rouge « action » */
+#feu,#b-detente,#pe-ferrer{background:#e8433a;color:#fff;box-shadow:0 6px 0 #a52a23}
+#feu:active,#b-detente:active,#pe-ferrer:active{box-shadow:0 2px 0 #a52a23}
+#b-tourner{background:linear-gradient(135deg,#ff3fb4,#8b3dff);color:#fff;box-shadow:0 6px 0 #4a1a8f}
+/* menu et vote */
+#menu-m{background:radial-gradient(ellipse 90% 40% at 50% 0,#5a22b0,transparent 75%),linear-gradient(170deg,#1c0b3d,#0d0622 65%,#22093a)}
+#menu-m h2{color:var(--jaune);text-shadow:0 0 16px #ffb21a77}
+#menu-m p{color:#e6dcff}
+.choix button{color:#fff;text-shadow:0 2px 0 #0005}
+.choix .laser{color:#36e3ff}
+#menu-m.on .choix button{animation:carte-m .55s var(--ressort) both}
+.choix button:nth-child(2){animation-delay:.05s!important}.choix button:nth-child(3){animation-delay:.1s!important}.choix button:nth-child(4){animation-delay:.15s!important}.choix button:nth-child(5){animation-delay:.2s!important}.choix button:nth-child(6){animation-delay:.25s!important}.choix button:nth-child(7){animation-delay:.3s!important}
+@keyframes carte-m{from{transform:translateY(26px) scale(.94);opacity:0}}
+.choix button.mien{outline:none;box-shadow:0 0 0 4px var(--jaune),0 0 26px #ffc21aaa,0 8px 0 #0006}
+.choix button .nbv{background:var(--jaune)}
+.choix button.mien::after{background:var(--jaune)}
+/* écrans d'attente et de fin */
+.voile{background:radial-gradient(ellipse 90% 50% at 50% 30%,#4a1a8fdd,transparent 70%),#0d0622f2;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.voile.on>*{animation:carte-m .5s var(--ressort) both}
+.voile.on>:nth-child(2){animation-delay:.06s}.voile.on>:nth-child(3){animation-delay:.12s}.voile.on>:nth-child(4){animation-delay:.18s}.voile.on>:nth-child(5){animation-delay:.24s}
+.voile .big{text-shadow:0 0 30px color-mix(in srgb,var(--c) 60%,transparent),0 6px 0 #0007}
+.pastille{box-shadow:0 0 0 3px #ffffff2e}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#pm-valider{background:linear-gradient(180deg,#ffd84a,#ff9a1f);color:#2a0f4f;box-shadow:0 6px 0 #b35a00}
+#pm-valider:active{box-shadow:0 2px 0 #b35a00}
+#pm-onglets button.on{background:linear-gradient(135deg,#ff3fb4,#8b3dff)}
 </style>
 </head>
 <body>
+<section id="intro-m" aria-live="polite">
+  <div class="rayons"></div>
+  <div class="logo"></div>
+  <div class="bienvenue"><b>Bienvenue sur <em>Boomix</em></b><span>La nouvelle façon de jouer avec son téléphone</span></div>
+  <div class="charge"><div class="jauge"><i></i></div><span class="tac">Chargement…</span></div>
+  <div class="eclats"></div>
+  <div class="boum">BOUM !</div>
+  <div class="flash"></div>
+  <div class="passer">Touchez pour passer</div>
+</section>
 <section id="accueil" class="ecran on">
+  <div class="logo-mini" id="logo-mini"></div>
   <form class="carte" id="form">
-    <h1>SOIRÉE JEUX<small>Votre téléphone devient la manette</small></h1>
-    <label>Code affiché sur la télé<input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text"></label>
+    <h1>Comment vous appelez-vous ?<small>Ensuite, on prépare votre personnage.</small></h1>
+    <div id="code-ok"><i>✓</i><span>Partie</span><b></b><button type="button" id="code-changer">Changer</button></div>
+    <label id="l-code">Code affiché sur la télé<input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text"></label>
     <label>Votre prénom<input id="prenom" maxlength="14" autocomplete="given-name"></label>
-    <button type="submit">Rejoindre</button>
+    <button type="submit">C'est parti !</button>
     <div id="msg" role="status"></div>
   </form>
 </section>
@@ -380,6 +476,50 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
 <script src="lib/peerjs.min.js?v=10"></script>
 <script src="reseau.js?v=10"></script>
 <script src="perso-options.js?v=10"></script>
+<script src="boomix/lama.js?v=2"></script>
+<script>BoomixLama.creer(document.getElementById('logo-mini'));</script>
 <script src="manette.js?v=10"></script>
+<script>
+// L'intro de la manette : bienvenue, chargement (tac, tac…), BOUM ! puis le prénom.
+(() => {
+  const intro = document.getElementById('intro-m');
+  if (!intro) return;
+  const $i = (s) => intro.querySelector(s);
+  const lama = BoomixLama.creer($i('.logo'));
+  setTimeout(() => BoomixLama.joie(lama), 1500);
+  const vibre = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
+  const cols = ['#ff3fb4', '#36e3ff', '#ffc21a', '#8b3dff', '#7dff5a', '#ffffff'];
+  for (let i = 0; i < 26; i++) {
+    const e = document.createElement('i');
+    e.style.cssText = `--a:${(i * 360 / 26 + Math.random() * 10).toFixed(1)}deg;--d:${(110 + Math.random() * 120).toFixed(0)}px;--r:${Math.round(Math.random() * 540)}deg;--s:${(8 + Math.random() * 10).toFixed(0)}px;--c:${cols[i % cols.length]}`;
+    $i('.eclats').appendChild(e);
+  }
+  // ce qui sert juste après : les icônes du vestiaire
+  const aCharger = ['perso/icones.webp?v=10'].map((src) => new Promise((ok) => { const im = new Image(); im.onload = im.onerror = ok; im.src = src; }));
+  const pret = Promise.race([Promise.all(aCharger), new Promise((ok) => setTimeout(ok, 4000))]);
+  const pas = [[1100, 18, 'Chargement…'], [1400, 37, 'Chargement…'], [1700, 58, 'On allume la manette…'], [2000, 76, 'On allume la manette…'], [2300, 91, 'Presque prêt…']];
+  let fini = false;
+  const timers = pas.map(([t, v, txt]) => setTimeout(() => { if (fini) return; $i('.jauge i').style.width = v + '%'; $i('.tac').textContent = txt; vibre(8); }, t));
+  const attente = new Promise((ok) => setTimeout(ok, 2600));
+  function terminer() {
+    if (fini) return; fini = true; timers.forEach(clearTimeout);
+    intro.classList.add('fini');
+    setTimeout(() => intro.remove(), 500);
+    const p = document.getElementById('prenom');
+    if (!p.value && document.getElementById('code').value) p.focus();
+  }
+  function boum() {
+    if (fini) return;
+    $i('.jauge i').style.width = '100%'; $i('.tac').textContent = 'Prêt !';
+    setTimeout(() => {
+      if (fini) return;
+      intro.classList.add('boum'); vibre([30, 40, 120]);
+      setTimeout(terminer, 1300);
+    }, 260);
+  }
+  Promise.all([attente, pret]).then(boum);
+  intro.addEventListener('click', terminer);
+})();
+</script>
 </body>
 </html>

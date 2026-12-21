@@ -1,15 +1,15 @@
-// Soirée jeux : la télé est l'hôte. Elle gère la connexion des téléphones, la liste
+// BOOMIX : la télé est l'hôte. Elle gère la connexion des téléphones, la liste
 // des joueurs, le menu et le passage d'un jeu à l'autre (les téléphones restent connectés).
-import { $, COULEURS, pick, audio, majSon } from './commun.js?v=10';
+import { $, COULEURS, pick, audio, majSon, SON } from './commun.js?v=10';
 import { creerPull } from './pull.js?v=10';
 import { creerBarillet } from './barillet.js?v=10';
 import { creerPeche } from './peche.js?v=10';
 import { creerBowling } from './bowling.js?v=10';
-import { creerTennis } from './tennis.js?v=10';
-import { creerLaser } from './laser.js?v=10';
+import { creerTennis } from './tennis.js?v=11';
+import { creerLaser } from './laser.js?v=11';
 import { creerRaft } from './raft.js?v=10';
 import { chargerMascotte, urlBuste } from './mascotte.js?v=10';
-import { vitrine, chargerMeta, infos } from './perso.js?v=10';
+import { vitrine, chargerMeta, infos, definirPerso, prechargerJeu, oublierJeu } from './perso.js?v=10';
 chargerMascotte();
 chargerMeta().then((m) => { $('#vestiaire').style.setProperty('--pied', ((m.h - m.sol) / m.h).toFixed(4)); }).catch(() => {});
 const PERSO = window.PERSO;
@@ -23,26 +23,48 @@ const hote = {
 };
 const JEUX = { pull: creerPull(hote), barillet: creerBarillet(hote), peche: creerPeche(hote), bowling: creerBowling(hote), tennis: creerTennis(hote), laser: creerLaser(hote), raft: creerRaft(hote) };
 let jeu = null; // null = menu
+const ANIMES = ['pull', 'tennis', 'laser', 'raft'];   // les jeux où le personnage bouge (anim/<jeu>/)
 
 // ---------- Menu et changement de jeu ----------
 function montrer(id) {
   $('#menu').style.display = id ? 'none' : 'grid';
+  if (!id && !$('#intro')) { const m = $('#menu'); m.classList.remove('entree'); void m.offsetWidth; m.classList.add('entree'); }
   $('#coin').style.display = id ? 'flex' : 'none';
   document.body.dataset.jeu = id || 'menu';
   majVestiaire();
 }
-function choisir(id) {
+// le rideau BOOMIX : il couvre l'écran, on change de jeu dessous, puis il s'ouvre
+let enRideau = false;
+function rideau(fait) {
+  const r = $('#rideau');
+  if (!r || enRideau || matchMedia('(prefers-reduced-motion: reduce)').matches) { fait(); return; }
+  enRideau = true;
+  r.classList.remove('sort'); r.classList.add('entre');
+  SON.vague();
+  setTimeout(() => {
+    try { fait(); } finally {
+      r.classList.remove('entre'); r.classList.add('sort');
+      setTimeout(() => { r.classList.remove('sort'); enRideau = false; }, 700);
+    }
+  }, 560);
+}
+function choisir(id) { if (JEUX[id]) rideau(() => choisirMaintenant(id)); }
+function choisirMaintenant(id) {
   if (!JEUX[id]) return;
   finVote();
   audio(); majSon();
   if (jeu) jeu.sortir();
   cacherFin();
+  // les planches animées du personnage : on libère celles du jeu quitté, on prépare celles du nouveau
+  for (const a of ANIMES) if (a !== id) oublierJeu(a);
+  if (ANIMES.includes(id)) prechargerJeu(id);
   jeu = JEUX[id];
   montrer(id);
   jeu.entrer();
   joueurs.forEach((j) => hote.envoyer(j, jeu.ecran(j)));
 }
-function menu() {
+function menu() { rideau(menuMaintenant); }
+function menuMaintenant() {
   if (jeu) jeu.sortir();
   jeu = null;
   cacherFin();
@@ -62,7 +84,7 @@ function afficherFin(titre, lignes, fnRejouer, sansBarre) {
   const max = Math.max(1, ...lignes.map((l) => l.valeur));
   $('#podium').innerHTML = lignes.map((l, i) => {
     const rang = i && l.valeur === lignes[i - 1].valeur ? '=' : (i + 1) + (i ? 'e' : 'er');
-    return `<div class="rang" style="--c:${COULEURS[l.j.slot]}"><span class="num">${rang}</span><img class="av" alt="" src="${l.j.portrait || urlBuste(l.j.slot, i === 0 ? 'joie' : 'normal')}"><div><span class="n"></span><small></small>${sansBarre ? '' : `<div class="bar" style="width:${(l.valeur / max) * 100}%"></div>`}</div><span class="num">${sansBarre ? '' : (l.affiche ?? l.valeur)}</span></div>`;
+    return `<div class="rang" style="--c:${COULEURS[l.j.slot]}"><span class="num">${rang}</span><img class="av" alt="" src="${urlBuste(l.j.slot, i === 0 ? 'joie' : 'normal') || l.j.portrait || ''}"><div><span class="n"></span><small></small>${sansBarre ? '' : `<div class="bar" style="width:${(l.valeur / max) * 100}%"></div>`}</div><span class="num">${sansBarre ? '' : (l.affiche ?? l.valeur)}</span></div>`;
   }).join('');
   [...$('#podium').children].forEach((d, i) => { d.querySelector('.n').textContent = lignes[i].j.nom; d.querySelector('small').textContent = lignes[i].detail || ''; });
   $('#fin').style.display = 'flex';
@@ -77,16 +99,20 @@ function nouveauJoueur(nom, conn, souris, perso) {
   const j = { slot: libres[0], nom, conn, souris, actif: true, perso: PERSO.nettoyer(perso), persoOk: !!souris };
   j.toile = document.createElement('canvas'); j.toile.className = 'toile';
   j.vit = vitrine(j.toile, () => miniature(j));
-  j.vit.montrer(j.perso);
+  j.vit.montrer(j.perso); definirPerso(j.slot, j.perso); chargerMascotte();
   joueurs.push(j);
   if (jeu) jeu.ajout(j);
   majJoueurs();
+  $('#joueurs').children[j.slot]?.classList.add('arrive');
+  if (!jeu && window.BoomixLama) BoomixLama.joie(window.lamaMenu);
+  SON.arrivee();
   return j;
 }
 function retirer(j) {
   if (jeu) jeu.retrait(j);
   votes.delete(j);
   joueurs.splice(joueurs.indexOf(j), 1);
+  definirPerso(j.slot, null);
   majJoueurs();
 }
 // la miniature du joueur (tête et épaules) dans sa case du menu
@@ -154,7 +180,7 @@ function majVotes() {
   document.querySelectorAll('button[data-jeu]').forEach((b) => {
     const id = b.dataset.jeu, qui = [...votes].filter(([, v]) => v === id).map(([j]) => j);
     b.classList.toggle('vote', qui.length > 0);
-    b.querySelector('.votes').innerHTML = qui.map((j) => `<img alt="" style="--c:${COULEURS[j.slot]}" src="${j.portrait || urlBuste(j.slot, 'joie')}">`).join('')
+    b.querySelector('.votes').innerHTML = qui.map((j) => `<img alt="" style="--c:${COULEURS[j.slot]}" src="${urlBuste(j.slot, 'joie') || j.portrait || ''}">`).join('')
       + (qui.length ? `<b>${qui.length}</b>` : '');
   });
   const V = votants(), habille = V.some((j) => !j.persoOk);
@@ -212,7 +238,7 @@ function lancerTirage() {
     const img = carte.querySelector('img,svg'); if (img) vis.appendChild(img.cloneNode(true));
     a.querySelector('h2').textContent = NOMS_JEUX[gagnant];
     a.querySelector('h2').className = gagnant;
-    a.querySelector('.fans').innerHTML = fans.map((j) => `<span style="--c:${COULEURS[j.slot]}"><img alt="" src="${j.portrait || urlBuste(j.slot, 'joie')}"><b></b></span>`).join('');
+    a.querySelector('.fans').innerHTML = fans.map((j) => `<span style="--c:${COULEURS[j.slot]}"><img alt="" src="${urlBuste(j.slot, 'joie') || j.portrait || ''}"><b></b></span>`).join('');
     [...a.querySelectorAll('.fans b')].forEach((b, i) => { b.textContent = fans[i].nom; });
     a.querySelector('.score').textContent = ex.length > 1 ? `Égalité à ${max} voix : la roulette a choisi !` : `${max} voix sur ${votes.size}`;
     const cpt = a.querySelector('.compte');
@@ -315,7 +341,7 @@ function reception(conn, d) {
   if (!j) return;
   if (d.t === 'perso') {
     j.perso = PERSO.nettoyer(d.cfg); j.persoOk = !!d.ok;
-    j.vit.montrer(j.perso); majVestiaire(); verifierVote();
+    j.vit.montrer(j.perso); definirPerso(j.slot, j.perso); chargerMascotte(); majVestiaire(); verifierVote();
     return;
   }
   if (d.t === 'vote' && !jeu) { voter(j, d.jeu); return; }

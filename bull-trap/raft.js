@@ -7,6 +7,7 @@
 // Canvas 2D, sans 3D.
 import { $, COULEURS, rnd, pick, SON } from './commun.js?v=10';
 import { medaillon } from './mascotte.js?v=10';
+import { plancheDe } from './perso.js?v=10';
 
 const TAU = Math.PI * 2;
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -68,7 +69,6 @@ export function creerRaft(hote) {
       const tuile = (k) => img(`raft/t${String(k).padStart(2, '0')}.jpg?v=10`).then((i) => { IMG.tuiles[k] = i; });
       const t = [tuile(0), tuile(1), tuile(2)];
       R_SIEGE = d.sp.r_siege || R_SIEGE;
-      for (let s = 0; s < 4; s++) t.push(imgW(`sp_${s}`).then((i) => { IMG.sp[s] = i; }));
       for (const nom of ['bouee', 'creve']) t.push(imgW(`bouee_${nom}`).then((i) => { IMG.bouee[nom] = i; }));
       t.push(imgW('fumee').then((i) => { IMG.fumee = i; }));
       t.push(imgW('calques').then((i) => { IMG.calques = i; }));
@@ -433,14 +433,16 @@ export function creerRaft(hote) {
   // position (au sol de la bouée) de la mascotte
   const placeP = (P) => P.plouf ? [P.plouf.x, P.plouf.y] : [S.R.x + Math.cos(P.th) * R_SIEGE, S.R.y + Math.sin(P.th) * R_SIEGE];
   function dessinerSprite(P, x, y, z, alpha = 1) {
-    const d = IMG.d.sp, img = IMG.sp[P.slot]; if (!img) return;
+    // le personnage du joueur (sa tenue, ses couleurs), colorié par perso.js
+    const pl = plancheDe('raft', P.slot); if (!pl) return;
+    const d = pl.meta;
     const anim = P.plouf ? 'plouf' : P.anim, nd = d.dirs[anim], n = d.nb[anim];
     const dir = nd > 1 ? ((Math.round(P.th / (TAU / nd)) % nd) + nd) % nd : 0;
     const i = Math.min(n - 1, Math.max(0, Math.floor(P.plouf ? (P.plouf.t * 7) % n : P.fr) % n));
-    const c = d.cadres[anim][dir * n + i]; if (!c) return;
-    const [sx, sy, sw, sh, dx, dy] = c, k = k0(), p = proj(x, y, z);
+    const c = pl.c[`${anim}_${dir}_${String(i).padStart(2, '0')}`]; if (!c) return;
+    const [sx, sy, sw, sh, dx, dy, pg] = c, k = ech * PPM / d.ppm, p = proj(x, y, z);
     g.globalAlpha = alpha;
-    g.drawImage(img, sx, sy, sw, sh, p.x + (dx - d.ax) * k, p.y + (dy - d.ay) * k, sw / d.f * k, sh / d.f * k);
+    g.drawImage(pl.pages[pg], sx, sy, sw, sh, p.x + (dx - d.ax) * k, p.y + (dy - d.ay) * k, sw / pl.f * k, sh / pl.f * k);
     g.globalAlpha = 1;
   }
   // les parts de la bouée, peintes sur le sommet du boudin aux couleurs des joueurs

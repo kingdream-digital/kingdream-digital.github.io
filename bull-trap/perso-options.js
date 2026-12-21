@@ -1,4 +1,4 @@
-// Soirée jeux : la garde-robe du personnage, commune à la télé et aux téléphones.
+// BOOMIX : la garde-robe du personnage, commune à la télé et aux téléphones.
 // Un personnage = { peau, tenue, motif, c1, c2, tete, cc, vis, cv, acc, ca } (couleurs en #rrggbb) :
 // vis = l'accessoire du visage, acc = l'accessoire en plus (cou, dos, oreilles).
 (function () {
