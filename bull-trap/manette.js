@@ -81,7 +81,7 @@
       $$('.nom').forEach((e) => { e.textContent = d.nom; });
       monSlot = d.slot;
       // le portrait de sa mascotte à la place du numéro
-      $$('.pastille').forEach((e) => { e.style.backgroundImage = `url(persos/buste_${d.slot}_normal.webp?v=8)`; e.classList.add('portrait'); });
+      $$('.pastille').forEach((e) => { e.style.backgroundImage = `url(persos/buste_${d.slot}_normal.webp?v=9)`; e.classList.add('portrait'); });
       return;
     }
     if (d.t === 'ecran') {
@@ -116,7 +116,7 @@
     }
     if (d.t === 'resultat') {
       voile(d.rang === 1 ? '1er' : d.rang + 'e', d.texte || '', true);
-      const av = $('#vAv'); if (av && monSlot >= 0) { av.src = `persos/buste_${monSlot}_${d.rang === 1 ? 'joie' : 'normal'}.webp?v=8`; av.style.display = ''; }
+      const av = $('#vAv'); if (av && monSlot >= 0) { av.src = `persos/buste_${monSlot}_${d.rang === 1 ? 'joie' : 'normal'}.webp?v=9`; av.style.display = ''; }
     }
   }
 
@@ -717,11 +717,14 @@
   addEventListener('resize', carteLaser);
 
   // ================= PROUT-RAFTING =================
-  // Le radeau vu de dessus (le haut = l'aval, comme sur la télé). On touche le bord pour choisir sa
-  // place ; la flèche montre où le prout poussera le radeau. Le gros bouton : PROUT !
-  let rfD = null, rfPl = [], rfGaz = 1, rfCible = null, rfMsgT = 0, rfFlash = 0, rfEnvoi = 0;
+  // En haut : la bouée vue de dessus (le haut = l'aval, comme sur la télé), partagée en autant de parts
+  // que de joueurs ; votre part est en surbrillance, la flèche montre où votre prout pousse la bouée.
+  // En bas : le gros bouton PROUT, qu'on fait glisser de gauche à droite pour bouger dans sa part
+  // (sa position = votre place dans la part), et qu'on touche pour péter.
+  let rfD = null, rfPl = [], rfPa = [], rfGaz = 1, rfS = 0, rfMsgT = 0, rfFlash = 0, rfEnvoi = 0, rfTient = false;
   function majRaft(d) {
-    rfD = d; rfPl = d.places || rfPl; rfGaz = d.gaz ?? rfGaz;
+    rfD = d; rfPl = d.places || rfPl; rfPa = d.parts || rfPa; rfGaz = d.gaz ?? rfGaz;
+    if (!rfTient && Number.isFinite(d.s)) rfS = d.s;
     const enJeu = d.phase === 'jeu';
     $('#rf-go').style.display = enJeu ? 'none' : '';
     $('#rf-menu').style.display = enJeu ? 'none' : '';
@@ -729,87 +732,129 @@
     $('#rf-score').textContent = enJeu ? `${d.prouts || 0} 💨` : '';
     $('#rf-titre').textContent = d.etape === 'depart' ? `PRÊTS ? ${d.reste || ''}` : d.etape === 'course' ? 'PROUTEZ !' : d.etape === 'plouf' ? 'CREVÉ !' : d.etape === 'arrivee' ? 'ARRIVÉE !' : 'PROUT-RAFTING';
     if (performance.now() > rfMsgT) {
-      const x = $('#rf-texte');
-      if (d.phase === 'salle') x.textContent = `Touchez le bord du radeau pour choisir votre place. ${d.nb > 1 ? `${d.nb} joueurs à bord.` : 'Seul à bord ? Ça marche aussi !'} Lancez quand tout le monde est là.`;
+      const x = $('#rf-texte'), n = d.nb || 1;
+      if (d.phase === 'salle') x.textContent = `${n > 1 ? `${n} joueurs : la bouée est partagée en ${n} parts.` : 'Seul sur la bouée ? Toute la bouée est à vous !'} Lancez quand tout le monde est là.`;
       else if (d.phase === 'fin') x.textContent = 'Bien joué, l\'équipage !';
-      else if (d.etape === 'depart') x.textContent = 'Choisissez votre place : votre prout pousse le radeau dans le sens de la flèche.';
-      else if (d.etape === 'course') x.textContent = 'Regardez la télé ! Évitez les ronces, sinon le radeau crève.';
-      else if (d.etape === 'plouf') x.textContent = d.bouee ? `Retour à la bouée ${d.bouee}…` : 'Retour au départ…';
+      else if (d.etape === 'depart') x.textContent = 'Glissez le bouton pour vous placer : votre prout pousse la bouée dans le sens de la flèche.';
+      else if (d.etape === 'course') x.textContent = 'Regardez la télé ! Évitez les ronces, sinon la bouée crève.';
+      else if (d.etape === 'plouf') x.textContent = d.bouee ? `Retour au drapeau ${d.bouee}…` : 'Retour au départ…';
       else if (d.etape === 'arrivee') x.textContent = 'Vous avez réussi !';
     }
+    placerBouton(); dessineRadeau();
+  }
+  function rfMaj(d) {
+    rfPl = d.pl; if (d.pa) rfPa = d.pa; rfGaz = d.gaz; if (rfD) rfD.prouts = d.prouts;
+    $('#rf-score').textContent = rfD && rfD.phase === 'jeu' ? `${d.prouts} 💨` : '';
     dessineRadeau();
   }
-  function rfMaj(d) { rfPl = d.pl; rfGaz = d.gaz; if (rfD) rfD.prouts = d.prouts; $('#rf-score').textContent = rfD && rfD.phase === 'jeu' ? `${d.prouts} 💨` : ''; dessineRadeau(); }
   function retourRaft(ev) {
     const x = $('#rf-texte'); const msg = (t, d = 1400) => { x.textContent = t; rfMsgT = performance.now() + d; };
     if (ev === 'prout') vibre([25, 15, 25, 15, 40]);
     else if (ev === 'sec') { vibre(10); msg('Plus de gaz… attendez une seconde !', 1000); }
-    else if (ev === 'creve') { vibre([300, 80, 300]); msg('Les ronces ont crevé le radeau !', 2000); }
+    else if (ev === 'creve') { vibre([300, 80, 300]); msg('Les ronces ont crevé la bouée !', 2000); }
     else if (ev === 'coince') { vibre([20, 20, 20]); msg('Coincés ? Reculez un peu, puis poussez sur le côté !', 2500); }
     else if (ev === 'arrivee') vibre([40, 40, 160]);
   }
+  // l'angle visé dans votre part (le même calcul que la télé)
+  const maPart = () => rfPa.find((p) => p[0] === monSlot);
+  function monAngle() { const p = maPart(); return p ? p[1] + p[3] * rfS * p[2] : null; }
+  function placerBouton() {
+    const rail = $('#rf-rail'), b = $('#rf-prout'), w = rail.clientWidth, k = b.offsetWidth;
+    if (w) b.style.left = Math.round((rfS + 1) / 2 * (w - k)) + 'px';
+    b.style.setProperty('--g', Math.max(0, Math.min(1, rfGaz)).toFixed(2));
+    b.classList.toggle('vide', rfGaz < .25);
+  }
   function dessineRadeau() {
     const c = $('#rf-radeau'); if (!rfD) return;
+    placerBouton();
     const r = c.getBoundingClientRect(); if (!r.width) return;
     const k = Math.min(devicePixelRatio || 1, 2);
     if (c.width !== Math.round(r.width * k) || c.height !== Math.round(r.height * k)) { c.width = Math.round(r.width * k); c.height = Math.round(r.height * k); }
     const g = c.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0);
-    const w = r.width, h = r.height, R = Math.min(w, h) * .34, cx = w / 2, cy = h / 2;
+    const w = r.width, h = r.height, R = Math.min(w * .36, h * .4), cx = w / 2, cy = h / 2 + 6, ry = .78;
+    const TAU = Math.PI * 2, X = (a, rr = R) => cx + Math.cos(a) * rr, Y = (a, rr = R) => cy - Math.sin(a) * rr * ry;
+    const COUL = ['#e8433a', '#2f7de1', '#f2a900', '#8b4fd8'];
     g.clearRect(0, 0, w, h);
-    // l'eau et le sens du courant
-    g.fillStyle = '#ffffff55'; g.font = '800 12px Nunito,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('▲ AVAL (vers l\'arrivée) ▲', cx, Math.max(10, cy - R * 1.42));
-    // le boudin du radeau
-    g.lineWidth = R * .26; g.strokeStyle = '#ffc83a'; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.stroke();
-    g.lineWidth = 3; g.strokeStyle = '#e8433a'; g.beginPath(); g.arc(cx, cy, R + R * .13, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(cx, cy, R - R * .13, 0, Math.PI * 2); g.stroke();
-    g.fillStyle = '#e9d7b0'; g.beginPath(); g.arc(cx, cy, R - R * .14, 0, Math.PI * 2); g.fill();
-    const moi = rfPl.find((p) => p[0] === monSlot);
-    const aff = rfCible ?? (moi ? moi[1] : null);
-    // la flèche : le radeau part à l'opposé de votre place
+    g.fillStyle = '#ffffff66'; g.font = '800 12px Nunito,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('▲ AVAL (vers l\'arrivée) ▲', cx, Math.max(9, cy - R * ry - 30));
+    // la bouée : le fond, puis le boudin
+    g.fillStyle = '#2a3d52'; g.beginPath(); g.ellipse(cx, cy, R * .82, R * .82 * ry, 0, 0, TAU); g.fill();
+    g.lineWidth = R * .3; g.strokeStyle = '#eef1f4'; g.beginPath(); g.ellipse(cx, cy, R, R * ry, 0, 0, TAU); g.stroke();
+    g.lineWidth = 3; g.strokeStyle = '#ff7a1a'; g.beginPath(); g.ellipse(cx, cy, R * 1.15, R * 1.15 * ry, 0, 0, TAU); g.stroke();
+    // les parts aux couleurs des joueurs ; la vôtre bien visible
+    const n = rfPa.length;
+    if (n > 1) for (const [slot, c0] of rfPa) {
+      const moiP = slot === monSlot, a1 = c0 - Math.PI / n + .04, a2 = c0 + Math.PI / n - .04;
+      g.globalAlpha = moiP ? .95 : .4; g.strokeStyle = COUL[slot] || '#888'; g.lineWidth = R * (moiP ? .3 : .22);
+      g.beginPath(); g.ellipse(cx, cy, R, R * ry, 0, -a1, -a2, true); g.stroke();
+      g.globalAlpha = 1;
+    }
+    else if (n === 1) { g.globalAlpha = .7; g.strokeStyle = COUL[monSlot] || '#888'; g.lineWidth = R * .3; g.beginPath(); g.ellipse(cx, cy, R, R * ry, 0, 0, TAU); g.stroke(); g.globalAlpha = 1; }
+    const p = maPart();
+    // les deux bouts de votre part : où vous mène le bouton tout à gauche, tout à droite
+    if (p && n > 1) {
+      for (const [sg, txt] of [[-1, '◀'], [1, '▶']]) {
+        const a = p[1] + p[3] * sg * p[2];
+        g.fillStyle = '#fff'; g.font = '900 14px Nunito,sans-serif'; g.fillText(txt, X(a, R * 1.36), Y(a, R * 1.36));
+      }
+    }
+    const moiPl = rfPl.find((q) => q[0] === monSlot), aff = rfTient || !moiPl ? monAngle() : moiPl[1];
+    // la flèche : la bouée part à l'opposé de votre place
     if (aff !== null) {
-      const ux = -Math.cos(aff), uy = Math.sin(aff);
-      const col = getComputedStyle(document.documentElement).getPropertyValue('--c').trim() || '#fff';
+      const ux = -Math.cos(aff), uy = Math.sin(aff) * ry;
+      const l = Math.hypot(ux, uy), vx = ux / l, vy = uy / l;
       g.strokeStyle = '#fff'; g.fillStyle = '#fff'; g.lineWidth = 7; g.lineCap = 'round';
-      const x1 = cx + ux * R * .55, y1 = cy + uy * R * .55;
-      g.beginPath(); g.moveTo(cx - ux * R * .2, cy - uy * R * .2); g.lineTo(x1, y1); g.stroke();
-      g.beginPath(); g.moveTo(x1 + ux * 16, y1 + uy * 16); g.lineTo(x1 - uy * 13, y1 + ux * 13); g.lineTo(x1 + uy * 13, y1 - ux * 13); g.closePath(); g.fill();
-      // le nuage, derrière vous
-      g.fillStyle = '#c6f05acc';
-      for (const [d, rr] of [[1.32, 13], [1.5, 10], [1.4, 9]]) { const a = aff + (rr - 10) * .05; g.beginPath(); g.arc(cx + Math.cos(a) * R * d, cy - Math.sin(a) * R * d, rr, 0, Math.PI * 2); g.fill(); }
-      void col;
+      const x1 = cx + vx * R * .5, y1 = cy + vy * R * .5;
+      g.beginPath(); g.moveTo(cx - vx * R * .25, cy - vy * R * .25); g.lineTo(x1, y1); g.stroke();
+      g.beginPath(); g.moveTo(x1 + vx * 16, y1 + vy * 16); g.lineTo(x1 - vy * 13, y1 + vx * 13); g.lineTo(x1 + vy * 13, y1 - vx * 13); g.closePath(); g.fill();
+      // la fumée, derrière vous
+      for (const [d, rr, da] of [[1.3, 12, 0], [1.48, 9, .13], [1.44, 8, -.15], [1.6, 7, .02]]) {
+        g.fillStyle = `rgba(214,236,130,${.8 - (d - 1.3) * 1.2})`; g.beginPath(); g.arc(X(aff + da, R * d), Y(aff + da, R * d), rr, 0, TAU); g.fill();
+      }
     }
     for (const [slot, th] of rfPl) {
-      const a = slot === monSlot && rfCible !== null ? rfCible : th;
-      const x = cx + Math.cos(a) * R, y = cy - Math.sin(a) * R, moiP = slot === monSlot;
-      g.fillStyle = ['#e8433a', '#2f7de1', '#f2a900', '#8b4fd8'][slot] || '#888';
-      g.strokeStyle = '#fff'; g.lineWidth = moiP ? 4 : 2;
-      g.beginPath(); g.arc(x, y, moiP ? 17 : 12, 0, Math.PI * 2); g.fill(); g.stroke();
-      if (moiP) { g.fillStyle = '#fff'; g.font = '800 12px Nunito,sans-serif'; g.fillText('VOUS', x, y + (y > cy ? 30 : -30)); }
+      const moiP = slot === monSlot, a = moiP && aff !== null && rfTient ? aff : th;
+      g.fillStyle = COUL[slot] || '#888'; g.strokeStyle = '#fff'; g.lineWidth = moiP ? 4 : 2;
+      g.beginPath(); g.arc(X(a), Y(a), moiP ? 15 : 11, 0, TAU); g.fill(); g.stroke();
+      if (moiP) { g.fillStyle = '#fff'; g.font = '800 12px Nunito,sans-serif'; g.fillText('VOUS', X(a, R * .62), Y(a, R * .62)); }
     }
-    // la jauge de gaz sur le bouton
-    $('#rf-gaz').style.width = Math.round(rfGaz * 100) + '%';
-    $('#rf-prout').classList.toggle('vide', rfGaz < .25);
   }
   {
-    const c = $('#rf-radeau'); let pid = null;
-    const viser = (e, fin) => {
-      const r = c.getBoundingClientRect();
-      const a = Math.atan2(-(e.clientY - (r.top + r.height / 2)), e.clientX - (r.left + r.width / 2));
-      rfCible = fin ? null : a;
-      const t = performance.now();
-      if (fin || t - rfEnvoi > 60) { rfEnvoi = t; envoyer({ t: 'place', a: +a.toFixed(3) }); }
-      if (fin) { const moi = rfPl.find((p) => p[0] === monSlot); if (moi) moi[1] = a; }
+    // le bouton : on le fait glisser (on bouge), ou on le touche (on pète)
+    const rail = $('#rf-rail'), b = $('#rf-prout');
+    let pid = null, x0 = 0, s0 = 0, glisse = false;
+    const versS = (dx) => { const w = rail.clientWidth - b.offsetWidth; return Math.max(-1, Math.min(1, s0 + dx / Math.max(1, w) * 2)); };
+    const envoyerPos = (fin) => { const t = performance.now(); if (fin || t - rfEnvoi > 50) { rfEnvoi = t; envoyer({ t: 'pos', s: +rfS.toFixed(3) }); } };
+    b.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); pid = e.pointerId; x0 = e.clientX; s0 = rfS; glisse = false; rfTient = true;
+      try { b.setPointerCapture(pid); } catch {}
+      b.classList.add('tire');
+    });
+    b.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== pid) return;
+      if (!glisse && Math.abs(e.clientX - x0) > 10) { glisse = true; vibre(6); }
+      if (glisse) { rfS = versS(e.clientX - x0); envoyerPos(false); dessineRadeau(); }
+    });
+    const lacher = (e, annule) => {
+      if (e.pointerId !== pid) return;
+      pid = null; rfTient = false; b.classList.remove('tire');
+      if (glisse) envoyerPos(true);
+      else if (!annule) {
+        envoyer({ t: 'prout' });
+        b.classList.add('flash'); clearTimeout(rfFlash); rfFlash = setTimeout(() => b.classList.remove('flash'), 140);
+      }
       dessineRadeau();
     };
-    c.addEventListener('pointerdown', (e) => { e.preventDefault(); pid = e.pointerId; try { c.setPointerCapture(pid); } catch {} vibre(8); viser(e); });
-    c.addEventListener('pointermove', (e) => { if (e.pointerId === pid) viser(e); });
-    const lacher = (e) => { if (e.pointerId !== pid) return; pid = null; viser(e, true); };
-    c.addEventListener('pointerup', lacher); c.addEventListener('pointercancel', lacher);
+    b.addEventListener('pointerup', (e) => lacher(e, false));
+    b.addEventListener('pointercancel', (e) => lacher(e, true));
+    // toucher la piste à côté du bouton : le bouton y va directement
+    rail.addEventListener('pointerdown', (e) => {
+      if (e.target === b || b.contains(e.target)) return;
+      const r = rail.getBoundingClientRect(), k = b.offsetWidth;
+      rfS = Math.max(-1, Math.min(1, ((e.clientX - r.left - k / 2) / Math.max(1, r.width - k)) * 2 - 1));
+      vibre(6); envoyerPos(true); dessineRadeau();
+    });
   }
-  $('#rf-prout').addEventListener('pointerdown', (e) => {
-    e.preventDefault(); envoyer({ t: 'prout' });
-    const b = $('#rf-prout'); b.classList.add('flash'); clearTimeout(rfFlash); rfFlash = setTimeout(() => b.classList.remove('flash'), 140);
-  });
   $('#rf-go').onclick = () => envoyer({ t: 'lancer' });
   $('#rf-menu').onclick = () => envoyer({ t: 'menu' });
   addEventListener('resize', dessineRadeau);

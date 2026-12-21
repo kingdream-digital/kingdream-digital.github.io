@@ -9,12 +9,12 @@ export function chargerMascotte() {
   if (lance) return; lance = true;
   const img = (src, ok) => { const i = new Image(); i.onload = () => ok(i); i.src = src; };
   for (let s = 0; s < 4; s++) {
-    for (const e of EXPRS) img(`persos/buste_${s}_${e}.webp?v=8`, (i) => { M.bustes[s + e] = i; });
-    img(`persos/dos_${s}.webp?v=8`, (i) => { M.dos[s] = i; });
+    for (const e of EXPRS) img(`persos/buste_${s}_${e}.webp?v=9`, (i) => { M.bustes[s + e] = i; });
+    img(`persos/dos_${s}.webp?v=9`, (i) => { M.dos[s] = i; });
   }
-  fetch('persos/persos.json?v=8').then((r) => r.json()).then((d) => { Object.assign(M.mainDos, d.main); }).catch(() => {});
+  fetch('persos/persos.json?v=9').then((r) => r.json()).then((d) => { Object.assign(M.mainDos, d.main); }).catch(() => {});
 }
-export const urlBuste = (slot, e = 'normal') => `persos/buste_${slot}_${e}.webp?v=8`;
+export const urlBuste = (slot, e = 'normal') => `persos/buste_${slot}_${e}.webp?v=9`;
 
 // portrait de face : (x, yBas) = milieu du bas de l'image, h = hauteur ; renvoie false si pas encore chargé
 export function buste(g, slot, e, x, yBas, h) {

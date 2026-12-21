@@ -1,14 +1,14 @@
 // Soirée jeux : la télé est l'hôte. Elle gère la connexion des téléphones, la liste
 // des joueurs, le menu et le passage d'un jeu à l'autre (les téléphones restent connectés).
-import { $, COULEURS, pick, audio, majSon } from './commun.js?v=8';
-import { creerPull } from './pull.js?v=8';
-import { creerBarillet } from './barillet.js?v=8';
-import { creerPeche } from './peche.js?v=8';
-import { creerBowling } from './bowling.js?v=8';
-import { creerTennis } from './tennis.js?v=8';
-import { creerLaser } from './laser.js?v=8';
-import { creerRaft } from './raft.js?v=8';
-import { chargerMascotte, urlBuste } from './mascotte.js?v=8';
+import { $, COULEURS, pick, audio, majSon } from './commun.js?v=9';
+import { creerPull } from './pull.js?v=9';
+import { creerBarillet } from './barillet.js?v=9';
+import { creerPeche } from './peche.js?v=9';
+import { creerBowling } from './bowling.js?v=9';
+import { creerTennis } from './tennis.js?v=9';
+import { creerLaser } from './laser.js?v=9';
+import { creerRaft } from './raft.js?v=9';
+import { chargerMascotte, urlBuste } from './mascotte.js?v=9';
 chargerMascotte();
 
 const joueurs = []; // {slot, nom, conn, actif, souris}

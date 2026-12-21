@@ -1,10 +1,12 @@
-// PROUT-RAFTING : toute l'équipe sur un radeau rond qui descend une rivière.
-// Chaque joueur choisit sa place sur le bord du radeau (sur son téléphone) et pète pour le pousser :
-// le prout part vers l'extérieur, le radeau part de l'autre côté. Le courant est lent : à vous
-// d'éviter les ronces (le radeau crève, on repart de la dernière bouée), les rochers et les berges.
-// Décor, radeau et mascottes pré-rendus dans Blender (caméra orthographique) : Canvas 2D, sans 3D.
-import { $, COULEURS, rnd, pick, SON } from './commun.js?v=8';
-import { medaillon } from './mascotte.js?v=8';
+// PROUT-RAFTING : toute l'équipe assise sur le bord d'une grosse bouée qui descend une rivière,
+// les fesses dans le vide, les mains sur le boudin. La bouée est partagée en autant de parts que de
+// joueurs : chacun glisse dans sa part (le bouton PROUT se déplace de gauche à droite sur le téléphone)
+// et pète pour pousser la bouée de l'autre côté. Le courant est lent : à vous d'éviter les ronces
+// (la bouée crève, on repart de la dernière bouée), les rochers et les berges.
+// Décor, bouée, mascottes et fumée pré-rendus dans Blender (caméra orthographique basse, 32°) :
+// Canvas 2D, sans 3D.
+import { $, COULEURS, rnd, pick, SON } from './commun.js?v=9';
+import { medaillon } from './mascotte.js?v=9';
 
 const TAU = Math.PI * 2;
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -12,19 +14,30 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const ecartAngle = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
 if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
 
-const TAILLE = .84;          // le radeau et l'équipage rendus sont dessinés un peu plus petits (1,35 m de rayon)
-const R_SIEGE = .76;         // rayon où se tiennent les joueurs sur le radeau
-const R_BORD = 1.3;           // rayon du radeau pour les berges et les rochers (il mord un peu sur l'écume)
-const R_RONCE = 1.2;          // rayon du radeau pour les ronces : on pardonne les frôlements
-const PAS_ANGLE = 2.8;        // vitesse de déplacement sur le bord (rad/s)
-const ECART = .92;            // écart minimal entre deux joueurs (rad)
+let R_SIEGE = 1.15;           // rayon où l'on est assis (sur le sommet du boudin)
+const R_TUBE = 1.1;           // rayon du sommet du boudin (pour colorier les parts)
+// la bouée mesure 1,42 m de rayon ; ses chocs sont un peu indulgents (le boudin s'écrase)
+const R_BORD = 1.25;          // contre les berges (la rive est en pente douce)
+const R_ROCHER = 1.3;         // contre les rochers
+const R_RONCE = 1.22;         // contre les ronces : on pardonne les frôlements
+const VIT_GLISSE = 1.7;       // vitesse quand on glisse sur le bord (rad/s) : on bouge délicatement
+const MARGE = .24;            // de chaque côté de sa part, pour ne pas se marcher dessus (rad)
 const COURANT = 1.0;          // le courant (m/s), volontairement lent
 const POUSSEE = 1.75;         // un prout (m/s)
 const VMAX = 4.6;
 const GAZ_COUT = .25, GAZ_REGEN = .34;
 const DEPART = 3, T_PLOUF = 2.3, INV = 2.4, FOCUS = .6;
 const MOTS = ['PROUT !', 'POUÊT !', 'FRRRT !', 'PFFFT !', 'BRRRT !', 'PROUT !'];
-const PLACES = [-Math.PI / 2, Math.PI, 0, Math.PI / 2];   // arrière, gauche, droite, avant
+// les parts de la bouée : la première est côté caméra (amont), les autres suivent dans le sens trigo
+function parts(n) {
+  n = Math.max(1, n);
+  return [...Array(n).keys()].map((i) => {
+    const c = -Math.PI / 2 + i * TAU / n, sc = Math.sin(c);
+    // bouton vers la droite = vers la droite de l'écran (ou vers le haut pour les parts de côté)
+    const sens = Math.abs(sc) > .3 ? (sc < 0 ? 1 : -1) : (Math.cos(c) > 0 ? 1 : -1);
+    return { c, demi: n === 1 ? Math.PI : Math.PI / n - MARGE, sens };
+  });
+}
 const fmtTemps = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}.${Math.floor((t % 1) * 10)}`;
 
 export function creerRaft(hote) {
@@ -43,19 +56,22 @@ export function creerRaft(hote) {
   addEventListener('resize', taille); taille();
 
   // ----- images et parcours -----
-  const IMG = { pret: false, erreur: '', d: null, C: null, tuiles: [], sp: {}, radeau: {} };
+  const IMG = { pret: false, erreur: '', d: null, C: null, tuiles: [], sp: {}, bouee: {}, fumee: null, calques: null };
   let chargement = null, SE = Math.sin(.96), CE = Math.cos(.96), PPM = 120;
   function charger() {
     if (chargement) return chargement;
     const img = (src) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error(src)); i.src = src; });
-    const imgW = (nom) => img(`raft/${nom}.webp?v=8`).catch(() => img(`raft/${nom}.png?v=8`));
-    chargement = fetch('raft/donnees.json?v=8').then((r) => r.json()).then((d) => {
+    const imgW = (nom) => img(`raft/${nom}.webp?v=9`).catch(() => img(`raft/${nom}.png?v=9`));
+    chargement = fetch('raft/donnees.json?v=9').then((r) => r.json()).then((d) => {
       IMG.d = d; IMG.C = d.parcours; SE = Math.sin(IMG.C.elev); CE = Math.cos(IMG.C.elev); PPM = IMG.C.ppm;
       const n = IMG.C.ntuiles;
-      const tuile = (k) => img(`raft/t${String(k).padStart(2, '0')}.jpg?v=8`).then((i) => { IMG.tuiles[k] = i; });
+      const tuile = (k) => img(`raft/t${String(k).padStart(2, '0')}.jpg?v=9`).then((i) => { IMG.tuiles[k] = i; });
       const t = [tuile(0), tuile(1), tuile(2)];
+      R_SIEGE = d.sp.r_siege || R_SIEGE;
       for (let s = 0; s < 4; s++) t.push(imgW(`sp_${s}`).then((i) => { IMG.sp[s] = i; }));
-      for (const nom of ['arriere', 'avant', 'creve']) t.push(imgW(`radeau_${nom}`).then((i) => { IMG.radeau[nom] = i; }));
+      for (const nom of ['bouee', 'creve']) t.push(imgW(`bouee_${nom}`).then((i) => { IMG.bouee[nom] = i; }));
+      t.push(imgW('fumee').then((i) => { IMG.fumee = i; }));
+      t.push(imgW('calques').then((i) => { IMG.calques = i; }));
       // le reste de la rivière se charge ensuite, dans l'ordre de la descente
       Promise.all(t).then(async () => { for (let k = 3; k < n; k++) await tuile(k).catch(() => {}); });
       return Promise.all(t);
@@ -80,7 +96,7 @@ export function creerRaft(hote) {
   const S = {
     phase: 'salle', etape: '', tE: 0, t: 0, chrono: 0, camV: 0, check: 2, bouee: 0, crevaisons: 0,
     R: { x: 0, y: 2, vx: 0, vy: 0, inv: 0, creve: false, sec: 0, onde: 0 },
-    nuages: [], ecume: [], stries: [], bulles: [], eclats: [], texte: null, sous: '', journal: [], tEnvoi: 0, record: 0,
+    fumees: [], ecume: [], stries: [], bulles: [], eclats: [], texte: null, sous: '', journal: [], tEnvoi: 0, record: 0,
   };
   try { S.record = +localStorage.getItem('raft-record') || 0; } catch {}
   const joueurs = [];
@@ -90,9 +106,16 @@ export function creerRaft(hote) {
   const salle = $('#rf-salle'), aideClavier = $('#rf-souris');
   const touches = new Set();
 
-  function nouveauP(j, slot, th) {
-    return { j, slot, nom: j ? j.nom : '', th, cible: null, sens: 1, bouge: 0, gaz: 1, prouts: 0, proutT: 0, fr: 0, anim: 'attente', plouf: null };
+  function nouveauP(j, slot) {
+    return { j, slot, nom: j ? j.nom : '', th: -Math.PI / 2, s: 0, part: 0, bouge: 0, gaz: 1, prouts: 0, proutT: 0, fr: 0, anim: 'assis', plouf: null };
   }
+  // chacun reçoit sa part de la bouée ; on reste au même endroit de sa part (s, de -1 à 1)
+  let PARTS = parts(1);
+  function repartirParts(placer) {
+    PARTS = parts(P_.length);
+    P_.forEach((P, i) => { P.part = i; if (placer) P.th = cibleDe(P); });
+  }
+  const cibleDe = (P) => { const q = PARTS[P.part] || PARTS[0]; return q.c + q.sens * P.s * q.demi; };
   const pDe = (j) => P_.find((P) => P.j === j);
 
   function ajout(j) {
@@ -100,7 +123,7 @@ export function creerRaft(hote) {
     joueurs.push(j);
     if (S.phase === 'jeu') {
       // on monte à bord en cours de route, à la place libre la plus large
-      const P = nouveauP(j, j.slot, placeLibre()); P_.push(P);
+      const P = nouveauP(j, j.slot); P_.push(P); repartirParts(false); P.th = cibleDe(P);
     } else vitrine();
     majSalle(); majManettes();
   }
@@ -108,35 +131,28 @@ export function creerRaft(hote) {
     const i = joueurs.indexOf(j); if (i < 0) return;
     joueurs.splice(i, 1);
     P_ = P_.filter((P) => P.j !== j);
+    if (S.phase === 'jeu') repartirParts(false);
     if (S.phase === 'jeu' && !P_.length) { S.phase = 'salle'; S.etape = ''; vitrine(); }
     else if (S.phase !== 'jeu') vitrine();
     majSalle(); majManettes();
-  }
-  function placeLibre() {
-    let mieux = PLACES[0], dm = -1;
-    for (let k = 0; k < 24; k++) {
-      const a = k * TAU / 24 - Math.PI / 2;
-      const d = Math.min(9, ...P_.map((P) => Math.abs(ecartAngle(a, P.th))));
-      if (d > dm) { dm = d; mieux = a; }
-    }
-    return mieux;
   }
   function majSalle() {
     salle.style.display = S.phase === 'salle' ? 'flex' : 'none';
     $('#rf-go').disabled = !joueurs.length;
     const n = joueurs.length;
-    $('#rf-format').textContent = !n ? 'En attente des joueurs…' : `${n} joueur${n > 1 ? 's' : ''} sur le radeau${S.record ? ` · record : ${fmtTemps(S.record)}` : ''}`;
+    $('#rf-format').textContent = !n ? 'En attente des joueurs…' : `${n} joueur${n > 1 ? 's' : ''} sur la bouée${n > 1 ? ` · ${n} parts` : ''}${S.record ? ` · record : ${fmtTemps(S.record)}` : ''}`;
     aideClavier.style.display = S.phase === 'jeu' && joueurs.some((j) => j.souris) ? 'flex' : 'none';
   }
   function ecran(j) {
     const P = pDe(j);
     return {
       t: 'ecran', jeu: 'raft', phase: S.phase, etape: S.etape, nb: joueurs.length,
-      places: P_.map((Q) => [Q.slot, +Q.th.toFixed(2)]), gaz: P ? +P.gaz.toFixed(2) : 1, prouts: P ? P.prouts : 0,
+      places: P_.map((Q) => [Q.slot, +Q.th.toFixed(2)]), parts: partsTel(), s: P ? +P.s.toFixed(2) : 0, gaz: P ? +P.gaz.toFixed(2) : 1, prouts: P ? P.prouts : 0,
       reste: S.etape === 'depart' ? Math.max(0, Math.ceil(DEPART - S.tE)) : 0,
       chrono: S.chrono, crevaisons: S.crevaisons, bouee: S.bouee,
     };
   }
+  const partsTel = () => P_.map((Q) => { const q = PARTS[Q.part] || PARTS[0]; return [Q.slot, +q.c.toFixed(3), +q.demi.toFixed(3), q.sens]; });
   function majManettes() { joueurs.forEach((j) => hote.envoyer(j, ecran(j))); majSalle(); }
   function signal(P, ev) { if (P.j && P.j.actif) hote.envoyer(P.j, { t: 'rfe', ev }); }
 
@@ -144,16 +160,16 @@ export function creerRaft(hote) {
   function demarrer() {
     if (!joueurs.length || !IMG.pret) return;
     hote.cacherFin(); confettis.length = 0;
-    P_ = joueurs.map((j, i) => nouveauP(j, j.slot, PLACES[i % 4]));
-    Object.assign(S, { phase: 'jeu', etape: 'depart', tE: 0, chrono: 0, yMax: 0, tBloque: 0, coince: false, check: 2, bouee: 0, crevaisons: 0, journal: [], nuages: [], bulles: [], eclats: [], ecume: [] });
+    P_ = joueurs.map((j) => nouveauP(j, j.slot)); repartirParts(true);
+    Object.assign(S, { phase: 'jeu', etape: 'depart', tE: 0, chrono: 0, yMax: 0, tBloque: 0, coince: false, check: 2, bouee: 0, crevaisons: 0, journal: [], fumees: [], bulles: [], eclats: [], ecume: [] });
     const R = S.R; Object.assign(R, { x: centre(2), y: 2, vx: 0, vy: 0, inv: 0, creve: false, sec: 0 });
-    S.texte = null; S.sous = 'Placez-vous sur le bord du radeau : votre prout le pousse de l\'autre côté !';
+    S.texte = null; S.sous = P_.length > 1 ? 'Chacun sa part de la bouée : glissez-vous où il faut, votre prout pousse de l\'autre côté !' : 'Glissez-vous sur le bord : votre prout pousse la bouée de l\'autre côté !';
     SON.bip(440);
     majManettes();
   }
   function etape(e) {
     S.etape = e; S.tE = 0;
-    if (e === 'course') { S.texte = { txt: 'PROUTEZ !', c: '#b8e04a', t: 0 }; S.sous = 'Évitez les ronces : un seul contact et le radeau crève !'; SON.bip(880); }
+    if (e === 'course') { S.texte = { txt: 'PROUTEZ !', c: '#b8e04a', t: 0 }; S.sous = 'Évitez les ronces : un seul contact et la bouée crève !'; SON.bip(880); }
     majManettes();
   }
   function crever() {
@@ -162,11 +178,11 @@ export function creerRaft(hote) {
     S.journal.push(`crevé à y ${R.y.toFixed(1)} x ${R.x.toFixed(1)}`);
     etape('plouf');
     S.texte = { txt: 'CREVÉ !', c: '#ff5e5e', t: 0 };
-    S.sous = S.bouee ? `Retour à la bouée ${S.bouee}…` : 'Retour au départ…';
+    S.sous = S.bouee ? `Retour au drapeau ${S.bouee}…` : 'Retour au départ…';
     SON.pschit(); setTimeout(() => actif && SON.plouf(), 350);
     for (let i = 0; i < 40; i++) { const a = rnd(0, TAU); S.eclats.push({ x: R.x + Math.cos(a) * 1.2, y: R.y + Math.sin(a) * 1.2, z: .3, vx: Math.cos(a) * rnd(1, 4), vy: Math.sin(a) * rnd(1, 4), vz: rnd(1, 4), t: rnd(.5, 1), c: i % 3 ? '#ffffff' : '#ffc83a' }); }
     for (const P of P_) {
-      const a = P.th + rnd(-.3, .3), d = rnd(1.6, 2);
+      const a = P.th + rnd(-.25, .25), d = rnd(1.85, 2.2);
       P.plouf = { x: R.x + Math.cos(a) * d, y: R.y + Math.sin(a) * d, t: rnd(0, 1) };
       signal(P, 'creve');
     }
@@ -220,18 +236,23 @@ export function creerRaft(hote) {
     if (S.phase === 'salle' && P.j) return;
     if (P.plouf || (S.phase === 'jeu' && !['depart', 'course', 'arrivee'].includes(S.etape))) return;
     if (P.gaz < GAZ_COUT) { bulle(P, 'À SEC…', '#9fb3c8'); signal(P, 'sec'); return; }
-    P.gaz -= GAZ_COUT; P.prouts++; P.proutT = .5;
+    P.gaz -= GAZ_COUT; P.prouts++; P.proutT = .6;
     const R = S.R, ox = Math.cos(P.th), oy = Math.sin(P.th);
     if (S.phase === 'jeu' && S.etape === 'course') {
       R.vx -= ox * POUSSEE; R.vy -= oy * POUSSEE;
       const v = Math.hypot(R.vx, R.vy); if (v > VMAX) { R.vx *= VMAX / v; R.vy *= VMAX / v; }
     }
     R.sec = .18;
-    // le nuage part vers l'extérieur du radeau
-    const bx = R.x + ox * (R_SIEGE + .2), by = R.y + oy * (R_SIEGE + .2);
-    for (let i = 0; i < 12; i++) {
-      const a = P.th + rnd(-.6, .6), v = rnd(1.6, 4.2);
-      S.nuages.push({ x: bx, y: by, z: rnd(.3, .55), vx: Math.cos(a) * v + R.vx * .3, vy: Math.sin(a) * v + R.vy * .3, vz: rnd(0, .5), r: rnd(.07, .12), rm: rnd(.28, .5), t: -i * .018, vie: rnd(.9, 1.4), c: pick([0, 0, 1, 2]) });
+    // la fumée sort des fesses, vers l'extérieur de la bouée, et s'étale en traînant derrière
+    const bx = R.x + ox * (R_SIEGE + .22), by = R.y + oy * (R_SIEGE + .22);
+    const nf = IMG.d ? IMG.d.fumee.n : 8;
+    // un jet serré d'abord, puis un gros nuage qui gonfle et traîne
+    for (let i = 0; i < 18; i++) {
+      const jet = i < 5, a = P.th + rnd(-1, 1) * (jet ? .22 : .5), v = jet ? rnd(2.2, 3.4) : rnd(.5, 2);
+      S.fumees.push({
+        x: bx + rnd(-.08, .08), y: by + rnd(-.08, .08), z: rnd(.3, .5), vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: rnd(.05, .4),
+        s: rnd(.3, .45), sm: jet ? rnd(.9, 1.3) : rnd(1.3, 2.1), rot: rnd(0, TAU), vr: rnd(-.9, .9), t: -i * .022, vie: rnd(1.5, 2.4), i: Math.floor(rnd(0, nf)), a: rnd(.5, .7),
+      });
     }
     bulle(P, pick(MOTS), '#c6f05a');
     SON.prout(rnd(.85, 1.2));
@@ -271,7 +292,7 @@ export function creerRaft(hote) {
       if (R.x + m > xr) { R.x = xr - m; if (R.vx > 0) { choc = Math.max(choc, R.vx); R.vx = -R.vx * .45 - .2; } }
     }
     for (const r of C.rochers) {
-      const dx = R.x - r.x, dy = R.y - r.y, d = Math.hypot(dx, dy), m = R_BORD + r.r;
+      const dx = R.x - r.x, dy = R.y - r.y, d = Math.hypot(dx, dy), m = R_ROCHER + r.r;
       if (d < m && d > 1e-3) {
         const nx = dx / d, ny = dy / d; R.x = r.x + nx * m; R.y = r.y + ny * m;
         const vn = R.vx * nx + R.vy * ny;
@@ -283,28 +304,31 @@ export function creerRaft(hote) {
     // bouées : points de reprise
     while (S.bouee < C.bouees.length && R.y > C.bouees[S.bouee]) {
       S.check = C.bouees[S.bouee]; S.bouee++;
-      S.texte = { txt: `BOUÉE ${S.bouee} !`, c: '#ff9f1c', t: 0, petit: true };
+      S.texte = { txt: `DRAPEAU ${S.bouee} !`, c: '#ff9f1c', t: 0, petit: true };
       SON.ouf(); majManettes();
     }
     if (R.y >= C.arrivee) arriver();
   }
+  // on glisse doucement vers l'endroit choisi de sa part (le bouton PROUT du téléphone, ou les flèches)
   function marcher(P, dt) {
-    let v = 0;
-    if (P.j && P.j.souris) v = (touches.has('ArrowLeft') || touches.has('KeyA') || touches.has('KeyQ') ? 1 : 0) - (touches.has('ArrowRight') || touches.has('KeyD') ? 1 : 0);
-    if (v) P.cible = null;
-    else if (P.cible !== null) { const d = ecartAngle(P.th, P.cible); v = Math.abs(d) < .03 ? 0 : Math.sign(d) * Math.min(1, Math.abs(d) * 4); if (!v) P.cible = null; }
-    P.bouge = 0;
-    if (!v) return;
-    const pas = v * PAS_ANGLE * dt, nouv = P.th + pas;
-    for (const Q of P_) if (Q !== P && !Q.plouf && Math.abs(ecartAngle(nouv, Q.th)) < ECART && Math.abs(ecartAngle(nouv, Q.th)) < Math.abs(ecartAngle(P.th, Q.th))) return;
-    P.th = ((nouv + Math.PI) % TAU + TAU) % TAU - Math.PI; P.sens = Math.sign(v); P.bouge = 1;
+    if (P.j && P.j.souris) {
+      const v = (touches.has('ArrowRight') || touches.has('KeyD') ? 1 : 0) - (touches.has('ArrowLeft') || touches.has('KeyA') || touches.has('KeyQ') ? 1 : 0);
+      if (v) P.s = borne(P.s + v * 1.1 * dt, -1, 1);
+    }
+    const q = PARTS[P.part] || PARTS[0];
+    // l'écart à la cible, mesuré dans la part (pas de raccourci par l'autre côté de la bouée)
+    const d = cibleDe(P) - (q.c + ecartAngle(q.c, P.th));
+    P.bouge = Math.abs(d) > .02 ? 1 : 0;
+    if (!P.bouge) return;
+    P.th += Math.sign(d) * Math.min(Math.abs(d), VIT_GLISSE * dt);
+    P.th = ((P.th + Math.PI) % TAU + TAU) % TAU - Math.PI;
   }
   function animer(P, dt) {
     P.gaz = Math.min(1, P.gaz + GAZ_REGEN * dt);
-    if (P.proutT > 0) { P.proutT -= dt; P.anim = 'prout'; P.fr = (1 - P.proutT / .5) * 4.4; return; }
-    if (S.etape === 'arrivee' || S.phase === 'fin') { P.anim = 'joie'; P.fr = (P.fr + dt * 10) % 8; return; }
-    if (P.bouge) { P.anim = 'course'; P.fr = (P.fr + dt * 11) % 6; return; }
-    P.anim = 'attente'; P.fr = (S.t * 4 + P.slot) % 4;
+    if (P.proutT > 0) { P.proutT -= dt; P.anim = 'prout'; P.fr = (1 - P.proutT / .6) * 6; return; }
+    if (S.etape === 'arrivee' || S.phase === 'fin') { P.anim = 'joie'; P.fr = (P.fr + dt * 7) % 4; return; }
+    if (P.bouge) { P.anim = 'glisse'; P.fr = (P.fr + dt * 9) % 4; return; }
+    P.anim = 'assis'; P.fr = (S.t * 2.2 + P.slot * 1.3) % 4;
   }
   function maj(dt) {
     S.t += dt; S.tE += dt;
@@ -318,7 +342,7 @@ export function creerRaft(hote) {
       S.chrono += dt;
       physique(dt);
       // coincés contre un rocher ou une berge : un conseil au bout de 4 secondes
-      if (R.y > (S.yMax || 0) + .4) { S.yMax = R.y; S.tBloque = 0; if (S.coince) { S.coince = false; S.sous = 'Évitez les ronces : un seul contact et le radeau crève !'; } }
+      if (R.y > (S.yMax || 0) + .4) { S.yMax = R.y; S.tBloque = 0; if (S.coince) { S.coince = false; S.sous = 'Évitez les ronces : un seul contact et la bouée crève !'; } }
       else if ((S.tBloque = (S.tBloque || 0) + dt) > 4 && !S.coince) {
         S.coince = true; S.sous = 'Coincés ? Reculez un peu, puis poussez sur le côté pour vous dégager !';
         for (const P of P_) signal(P, 'coince');
@@ -337,27 +361,27 @@ export function creerRaft(hote) {
     S.tEnvoi += dt;
     if (S.tEnvoi > .12) {
       S.tEnvoi = 0;
-      const pl = P_.map((Q) => [Q.slot, +Q.th.toFixed(2)]);
-      for (const P of P_) if (P.j && P.j.actif) hote.envoyer(P.j, { t: 'rf', pl, gaz: +P.gaz.toFixed(2), prouts: P.prouts, chrono: +S.chrono.toFixed(1) });
+      const pl = P_.map((Q) => [Q.slot, +Q.th.toFixed(2)]), pa = partsTel();
+      for (const P of P_) if (P.j && P.j.actif) hote.envoyer(P.j, { t: 'rf', pl, pa, gaz: +P.gaz.toFixed(2), prouts: P.prouts, chrono: +S.chrono.toFixed(1) });
     }
   }
   function effetsEau(dt) {
     const R = S.R;
-    // nuages de prout
-    for (const n of S.nuages) {
+    // la fumée : freinée par l'air, elle monte un peu, gonfle, tourne et s'efface
+    for (const n of S.fumees) {
       n.t += dt; if (n.t < 0) continue;
       n.x += n.vx * dt; n.y += n.vy * dt; n.z += n.vz * dt;
-      n.vx *= Math.exp(-1.8 * dt); n.vy = n.vy * Math.exp(-1.8 * dt) + .5 * dt; n.vz *= Math.exp(-1.5 * dt);
-      n.r = lerp(n.r, n.rm, 1 - Math.exp(-2.5 * dt));
+      const fr = Math.exp(-2.2 * dt); n.vx *= fr; n.vy *= fr; n.vz = n.vz * Math.exp(-1 * dt) + .12 * dt;
+      n.s = lerp(n.s, n.sm, 1 - Math.exp(-1.6 * dt)); n.rot += n.vr * dt;
     }
-    S.nuages = S.nuages.filter((n) => n.t < n.vie);
+    S.fumees = S.fumees.filter((n) => n.t < n.vie);
     for (const e of S.eclats) { e.t -= dt; e.x += e.vx * dt; e.y += e.vy * dt; e.z = Math.max(0, e.z + e.vz * dt); e.vz -= 9 * dt; }
     S.eclats = S.eclats.filter((e) => e.t > 0);
     // sillage derrière le radeau
     const v = Math.hypot(R.vx, R.vy);
     if (IMG.pret && !R.creve && S.phase !== 'salle' && v > .2 && Math.random() < dt * 14) {
       const a = Math.atan2(-R.vy, -R.vx) + rnd(-.8, .8);
-      S.ecume.push({ x: R.x + Math.cos(a) * 1.3, y: R.y + Math.sin(a) * 1.3, t: 0, vie: rnd(.7, 1.2), r: rnd(.05, .1) });
+      S.ecume.push({ x: R.x + Math.cos(a) * 1.45, y: R.y + Math.sin(a) * 1.45, t: 0, vie: rnd(.7, 1.2), r: rnd(.05, .1) });
     }
     for (const e of S.ecume) { e.t += dt; e.r += dt * .22; }
     S.ecume = S.ecume.filter((e) => e.t < e.vie);
@@ -374,7 +398,7 @@ export function creerRaft(hote) {
   }
 
   // ----- dessin -----
-  const k0 = () => ech * PPM / IMG.d.sp.ppm * TAILLE;      // pixels du rendu (180 px/m) -> écran
+  const k0 = () => ech * PPM / IMG.d.sp.ppm;      // pixels du rendu (180 px/m) -> écran
   function dessinerTuiles() {
     const C = IMG.C, hm = C.htuile / PPM, hEcr = C.htuile * ech;
     for (let k = 0; k < C.ntuiles; k++) {
@@ -382,7 +406,7 @@ export function creerRaft(hote) {
       if (yTop > H || yTop + hEcr < 0) continue;
       const t = IMG.tuiles[k];
       if (t) g.drawImage(t, 0, Math.floor(yTop), W, Math.ceil(hEcr) + 1);
-      else { g.fillStyle = '#2f9bd0'; g.fillRect(0, yTop, W, hEcr + 1); }
+      else { g.fillStyle = '#2f7f9c'; g.fillRect(0, yTop, W, hEcr + 1); }
     }
   }
   function dessinerEau() {
@@ -390,7 +414,7 @@ export function creerRaft(hote) {
     for (const s of S.stries) {
       const [xl, xr] = berges(s.y), x = lerp(xl, xr, s.u), [cx, cy] = courant(s.y);
       const a = proj(x, s.y), b = proj(x + cx * s.l, s.y + cy * s.l);
-      g.strokeStyle = `rgba(255,255,255,${s.a})`; g.lineWidth = 4 * ech;
+      g.strokeStyle = `rgba(255,255,255,${s.a * .55})`; g.lineWidth = 3.5 * ech;
       g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
     }
     for (const e of S.ecume) {
@@ -398,24 +422,20 @@ export function creerRaft(hote) {
       g.fillStyle = `rgba(255,255,255,${a})`; g.beginPath(); g.ellipse(p.x, p.y, e.r * PPM * ech, e.r * PPM * ech * SE, 0, 0, TAU); g.fill();
     }
     const R = S.R;
-    if (!R.creve && S.phase !== 'salle' || S.phase === 'salle') {
-      // onde autour du radeau et ombre portée
-      const p = proj(R.x, R.y), u = R.onde / 1.1, rr = (1.4 + u * .8) * PPM * ech;
-      g.strokeStyle = `rgba(255,255,255,${.35 * (1 - u)})`; g.lineWidth = 3 * ech;
+    if (!R.creve) {
+      // l'onde autour de la bouée
+      const p = proj(R.x, R.y), u = R.onde / 1.1, rr = (1.5 + u * .8) * PPM * ech;
+      g.strokeStyle = `rgba(255,255,255,${.3 * (1 - u)})`; g.lineWidth = 3 * ech;
       g.beginPath(); g.ellipse(p.x, p.y, rr, rr * SE, 0, 0, TAU); g.stroke();
-      const o = proj(R.x - .25, R.y - .3);
-      g.fillStyle = 'rgba(0,40,80,.25)'; g.beginPath(); g.ellipse(o.x, o.y, 1.38 * PPM * ech, 1.38 * PPM * ech * SE, 0, 0, TAU); g.fill();
     }
     g.restore();
   }
+  // position (au sol de la bouée) de la mascotte
+  const placeP = (P) => P.plouf ? [P.plouf.x, P.plouf.y] : [S.R.x + Math.cos(P.th) * R_SIEGE, S.R.y + Math.sin(P.th) * R_SIEGE];
   function dessinerSprite(P, x, y, z, alpha = 1) {
     const d = IMG.d.sp, img = IMG.sp[P.slot]; if (!img) return;
     const anim = P.plouf ? 'plouf' : P.anim, nd = d.dirs[anim], n = d.nb[anim];
-    let dir = 0;
-    if (nd > 1) {
-      const yaw = anim === 'course' ? (P.sens > 0 ? P.th : P.th + Math.PI) : P.th + Math.PI / 2;
-      dir = ((Math.round(yaw / (Math.PI / 4)) % 8) + 8) % 8;
-    }
+    const dir = nd > 1 ? ((Math.round(P.th / (TAU / nd)) % nd) + nd) % nd : 0;
     const i = Math.min(n - 1, Math.max(0, Math.floor(P.plouf ? (P.plouf.t * 7) % n : P.fr) % n));
     const c = d.cadres[anim][dir * n + i]; if (!c) return;
     const [sx, sy, sw, sh, dx, dy] = c, k = k0(), p = proj(x, y, z);
@@ -423,34 +443,69 @@ export function creerRaft(hote) {
     g.drawImage(img, sx, sy, sw, sh, p.x + (dx - d.ax) * k, p.y + (dy - d.ay) * k, sw / d.f * k, sh / d.f * k);
     g.globalAlpha = 1;
   }
+  // les parts de la bouée, peintes sur le sommet du boudin aux couleurs des joueurs
+  function dessinerParts(p, clign) {
+    if (P_.length < 2) return;
+    const rx = R_TUBE * PPM * ech, ry = rx * SE, n = P_.length;
+    g.save(); g.lineCap = 'butt';
+    for (const P of P_) {
+      const q = PARTS[P.part]; if (!q) continue;
+      const a1 = q.c - Math.PI / n + .05, a2 = q.c + Math.PI / n - .05;
+      g.globalAlpha = .5 * clign; g.strokeStyle = COULEURS[P.slot]; g.lineWidth = .17 * PPM * ech;
+      g.beginPath(); g.ellipse(p.x, p.y, rx, ry, 0, -a1, -a2, true); g.stroke();
+    }
+    // les séparations
+    g.globalAlpha = .85 * clign; g.strokeStyle = '#1d2b3a'; g.lineWidth = 4 * ech;
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + (i + .5) * TAU / n, c = Math.cos(a), s2 = Math.sin(a);
+      g.beginPath(); g.moveTo(p.x + c * rx * .9, p.y - s2 * ry * .9); g.lineTo(p.x + c * rx * 1.1, p.y - s2 * ry * 1.1); g.stroke();
+    }
+    g.restore();
+  }
   function dessinerRadeau() {
-    const R = S.R, d = IMG.d, k = k0(), ra = d.radeau;
+    const R = S.R, d = IMG.d, k = k0(), b = d.bouee;
     const bob = Math.sin(S.t * 2.3) * .025 + (R.sec > 0 ? Math.sin(R.sec * 60) * R.sec * .25 : 0);
     const p = proj(R.x, R.y, bob);
     const clign = R.inv > 0 && Math.floor(R.inv * 8) % 2 ? .45 : 1;
-    const img = (nom) => { const i = IMG.radeau[nom]; if (i) { g.globalAlpha = clign; g.drawImage(i, p.x - ra.ax * k, p.y - ra.ay * k, i.width * k, i.height * k); g.globalAlpha = 1; } };
+    const img = (nom) => { const i = IMG.bouee[nom]; if (i) { g.globalAlpha = clign; g.drawImage(i, p.x - b.ax * k, p.y - b.ay * k, b.w * k, b.h * k); g.globalAlpha = 1; } };
     if (R.creve) {
       img('creve');
-      for (const P of [...P_].sort((a, b) => b.plouf.y - a.plouf.y)) dessinerSprite(P, P.plouf.x, P.plouf.y, Math.sin(P.plouf.t * 3) * .04);
+      for (const P of [...P_].sort((a, b2) => b2.plouf.y - a.plouf.y)) dessinerSprite(P, P.plouf.x, P.plouf.y, Math.sin(P.plouf.t * 3) * .04);
       return;
     }
-    img('arriere');
-    const ordre = [...P_].sort((a, b) => Math.sin(b.th) - Math.sin(a.th));
-    for (const P of ordre) dessinerSprite(P, R.x + Math.cos(P.th) * R_SIEGE, R.y + Math.sin(P.th) * R_SIEGE, d.sp.pont * TAILLE + bob, clign);
-    img('avant');
+    img('bouee');
+    dessinerParts(proj(R.x, R.y, .45 + bob), clign);
+    // du plus loin au plus près de la caméra
+    for (const P of [...P_].sort((a, b2) => Math.sin(b2.th) - Math.sin(a.th))) {
+      const [x, y] = placeP(P); dessinerSprite(P, x, y, bob, clign);
+    }
+  }
+  // les rochers et les ronces devant la bouée repassent par-dessus
+  function dessinerDevant() {
+    const R = S.R, C = IMG.C, cq = IMG.d.calques, im = IMG.calques; if (!cq || !im) return;
+    const devant = [];
+    C.rochers.forEach((r, i) => { if (r.y < R.y && R.y - r.y < 3.5 && Math.abs(r.x - R.x) < 3.5) devant.push('rocher' + i); });
+    C.ronces.forEach((r, i) => {
+      let m = null;
+      for (const q of r.pts) { const dd = Math.hypot(q[0] - R.x, q[1] - R.y); if (!m || dd < m.d) m = { d: dd, y: q[1] }; }
+      if (m && m.d < 4 && m.y < R.y) devant.push('ronce' + i);
+    });
+    for (const nom of devant) {
+      const c = cq[nom]; if (!c) continue;
+      const x0 = W / 2 - 960 * ech, y0 = H * FOCUS - (c.vc - S.camV) * PPM * ech - 540 * ech;
+      g.drawImage(im, c.sx, c.sy, c.w, c.h, x0 + c.x * ech, y0 + c.y * ech, c.w / c.f * ech, c.h / c.f * ech);
+    }
   }
   function dessinerNuages() {
-    for (const n of S.nuages) {
+    const im = IMG.fumee, fz = IMG.d.fumee;
+    for (const n of S.fumees) {
       if (n.t < 0) continue;
-      const p = proj(n.x, n.y, n.z), r = n.r * PPM * ech, a = Math.min(1, n.t * 10) * Math.min(1, 2.2 * (1 - n.t / n.vie));
-      const coul = [[168, 208, 58], [196, 226, 88], [140, 182, 60]][n.c];
-      // bouffée de dessin animé : cœur clair, bord vert plus soutenu
-      const gr = g.createRadialGradient(p.x - r * .35, p.y - r * .4, r * .05, p.x, p.y, r);
-      gr.addColorStop(0, `rgba(240,255,190,${a * .95})`);
-      gr.addColorStop(.55, `rgba(${coul[0]},${coul[1]},${coul[2]},${a * .75})`);
-      gr.addColorStop(.9, `rgba(${coul[0] - 40},${coul[1] - 40},${coul[2] - 20},${a * .6})`);
-      gr.addColorStop(1, `rgba(${coul[0] - 40},${coul[1] - 40},${coul[2] - 20},0)`);
-      g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, r, 0, TAU); g.fill();
+      const p = proj(n.x, n.y, n.z), sz = n.s * PPM * ech, u = n.t / n.vie;
+      const a = n.a * Math.min(1, n.t * 12) * Math.min(1, 1.6 * (1 - u));
+      if (a <= 0) continue;
+      g.save(); g.globalAlpha = a; g.translate(p.x, p.y); g.rotate(n.rot);
+      if (im) g.drawImage(im, n.i * fz.t, 0, fz.t, fz.t, -sz / 2, -sz / 2, sz, sz);
+      g.restore();
     }
     for (const e of S.eclats) {
       const p = proj(e.x, e.y, e.z);
@@ -460,8 +515,8 @@ export function creerRaft(hote) {
   function etiquettes() {
     const R = S.R, u = H / 100;
     for (const P of P_) {
-      const x = P.plouf ? P.plouf.x : R.x + Math.cos(P.th) * R_SIEGE, y = P.plouf ? P.plouf.y : R.y + Math.sin(P.th) * R_SIEGE;
-      const t = proj(x, y, P.plouf ? .8 : 1.55);
+      const [x, y] = placeP(P);
+      const t = proj(x, y, P.plouf ? .75 : 1.5);
       const fs = Math.max(11, u * 1.9);
       g.font = `800 ${fs}px Nunito, sans-serif`;
       const tw = g.measureText(P.nom).width + fs * 1.1;
@@ -472,8 +527,8 @@ export function creerRaft(hote) {
       g.globalAlpha = 1;
     }
     for (const b of S.bulles) {
-      const P = b.P, x = P.plouf ? P.plouf.x : R.x + Math.cos(P.th) * R_SIEGE, y = P.plouf ? P.plouf.y : R.y + Math.sin(P.th) * R_SIEGE;
-      const p = proj(x, y, 2.05 + b.t * .9), a = Math.min(1, (1.1 - b.t) * 3), e = 1 + .3 * Math.max(0, 1 - b.t / .15);
+      const P = b.P, [x, y] = placeP(P);
+      const p = proj(x, y, 1.95 + b.t * .9), a = Math.min(1, (1.1 - b.t) * 3), e = 1 + .3 * Math.max(0, 1 - b.t / .15);
       g.globalAlpha = Math.max(0, a); g.font = `${u * 4 * e}px 'Lilita One', sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.lineWidth = u * .8; g.strokeStyle = '#2b3a12'; g.lineJoin = 'round'; g.strokeText(b.txt, p.x, p.y);
       g.fillStyle = b.c; g.fillText(b.txt, p.x, p.y); g.globalAlpha = 1;
@@ -497,6 +552,7 @@ export function creerRaft(hote) {
     dessinerTuiles();
     dessinerEau();
     dessinerRadeau();
+    dessinerDevant();
     dessinerNuages();
     etiquettes();
   }
@@ -584,7 +640,8 @@ export function creerRaft(hote) {
   // en salle d'attente : le radeau attend au départ, l'équipe s'échauffe
   function vitrine() {
     const n = Math.max(2, joueurs.length);
-    P_ = [...Array(n).keys()].map((i) => { const j = joueurs[i]; const P = nouveauP(j || null, j ? j.slot : i, PLACES[i % 4]); P.nom = j ? j.nom : ''; return P; });
+    P_ = [...Array(n).keys()].map((i) => { const j = joueurs[i]; const P = nouveauP(j || null, j ? j.slot : i); P.nom = j ? j.nom : ''; return P; });
+    repartirParts(true);
     if (IMG.pret) Object.assign(S.R, { x: centre(2), y: 2, vx: 0, vy: 0, creve: false, inv: 0 });
     S.tVit = 1;
   }
@@ -605,10 +662,10 @@ export function creerRaft(hote) {
 
   return {
     id: 'raft',
-    debug: { S, IMG, proj, get P() { return P_; }, prout, distRonce, berges },
+    debug: { S, IMG, proj, get P() { return P_; }, get PARTS() { return PARTS; }, prout, distRonce, berges, cibleDe },
     entrer() {
       actif = true; cv.style.display = 'block'; taille();
-      S.phase = 'salle'; S.etape = ''; S.texte = null; S.sous = ''; S.nuages = []; S.bulles = []; S.camV = 0;
+      S.phase = 'salle'; S.etape = ''; S.texte = null; S.sous = ''; S.fumees = []; S.bulles = []; S.camV = 0;
       hote.joueurs.forEach((j) => { if (!joueurs.includes(j)) joueurs.push(j); });
       charger().then(() => { if (actif && S.phase === 'salle') vitrine(); });
       vitrine();
@@ -624,7 +681,7 @@ export function creerRaft(hote) {
     ajout, retrait, ecran,
     reception(j, d) {
       const P = pDe(j);
-      if (d.t === 'place' && P && Number.isFinite(+d.a)) P.cible = +d.a;
+      if (d.t === 'pos' && P && Number.isFinite(+d.s)) P.s = borne(+d.s, -1, 1);
       else if (d.t === 'prout' && P) prout(P);
       else if (d.t === 'lancer' && S.phase !== 'jeu') demarrer();
     },

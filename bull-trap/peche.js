@@ -3,8 +3,8 @@
 // mouline en faisant tourner le doigt. Quand le poisson tire, on arrête de mouliner, sinon la
 // ligne casse. Le plus lourd panier gagne.
 // Dessiné en Canvas 2D : marche sur tous les navigateurs, même sans 3D.
-import { $, COULEURS, CHEVEUX, PEAUX, STYLES, rnd, pick, SON, audio, majSon, grand } from './commun.js?v=8';
-import { deDos } from './mascotte.js?v=8';
+import { $, COULEURS, CHEVEUX, PEAUX, STYLES, rnd, pick, SON, audio, majSon, grand } from './commun.js?v=9';
+import { deDos } from './mascotte.js?v=9';
 
 const TAU = Math.PI * 2;
 if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };

@@ -2,8 +2,8 @@
 // appuie sur la détente. « Clic » : sauvé. « PAN ! » : confettis, peinture, éliminé.
 // Après chaque tour de table complet, une balle de plus. Le dernier en lice gagne.
 // Dessiné en Canvas 2D : marche sur tous les navigateurs, même sans 3D.
-import { $, COULEURS, CHEVEUX, PEAUX, STYLES, rnd, pick, SON, audio, majSon, grand } from './commun.js?v=8';
-import { buste } from './mascotte.js?v=8';
+import { $, COULEURS, CHEVEUX, PEAUX, STYLES, rnd, pick, SON, audio, majSon, grand } from './commun.js?v=9';
+import { buste } from './mascotte.js?v=9';
 
 const TAU = Math.PI * 2, CRAN = TAU / 6;
 const TETE_Y = .43; // hauteur du centre de la tête dans le portrait (fraction)

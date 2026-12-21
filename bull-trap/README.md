@@ -23,15 +23,19 @@ le salon, sur le podium, sur le téléphone et dans chaque jeu.
 
 ## PROUT-RAFTING (1 à 4 joueurs, en équipe)
 
-- Toute l'équipe sur un seul radeau rond qui descend lentement une rivière (rendue dans Blender :
-  berges, arbres, rochers, ronces, bouées et arrivée). La caméra suit le radeau.
-- Sur son téléphone, chacun **touche le bord du radeau** pour choisir sa place, puis appuie sur
-  **PROUT** : le prout part vers l'extérieur et pousse le radeau **de l'autre côté**. Derrière, on
-  avance ; sur le côté, on tourne ; devant, on freine. Chaque prout coûte du gaz, qui revient vite.
-- Les **ronces** crèvent le radeau au moindre contact : tout le monde tombe à l'eau et l'on repart de
-  la dernière **bouée** passée (3 bouées, puis l'arrivée). Les rochers et les berges font rebondir.
+- Toute l'équipe est **assise sur le bord d'une grosse bouée**, les fesses dans le vide et les mains
+  sur le boudin, et descend lentement une rivière (rendue dans Blender avec une caméra basse, 32° :
+  berges, sapins, roseaux, nénuphars, cabanes, canoës, rochers moussus, ronces, drapeaux et arrivée).
+- La bouée est **partagée en autant de parts que de joueurs** (moitié-moitié à deux, en quatre à
+  quatre), peintes à vos couleurs sur le boudin. Chacun ne bouge que **dans sa part**.
+- Sur le téléphone, un gros bouton **PROUT** : on le **fait glisser à gauche ou à droite** pour se
+  déplacer doucement dans sa part, on le **touche** pour péter. La fumée part vers l'extérieur et
+  pousse la bouée **de l'autre côté** ; chaque prout coûte du gaz, qui revient vite.
+- Les **ronces** crèvent la bouée au moindre contact : tout le monde tombe à l'eau et l'on repart du
+  dernier **drapeau** passé (3 drapeaux, puis l'arrivée). Les rochers et les berges font rebondir ;
+  ceux qui sont devant la bouée repassent par-dessus (calques), pour garder l'effet de profondeur.
 - On joue contre le chrono ; le meilleur temps reste en mémoire sur la télé. À la fin, le classement
-  des prouts désigne le « pétomane en chef ». Au clavier : flèches pour changer de place, espace.
+  des prouts désigne le « pétomane en chef ». Au clavier : flèches pour glisser, espace pour péter.
 
 ## ZONE LASER (1 à 4 joueurs, l'ordinateur complète)
 
@@ -112,7 +116,7 @@ Sur la télé, le bouton **Jouer à la souris** permet de tester sans téléphon
     `commun.js` (sons et outils) ;
   - les images rendues dans Blender : `tennis/` (stade, filet, planches d'animation des joueurs),
     `laser/` (arène, murs avant, mascottes armées en 8 directions),
-    `raft/` (17 bandes de rivière, radeau, mascottes en 8 directions, tracé du parcours)
+    `raft/` (11 bandes de rivière, bouée, mascottes assises en 12 directions, fumée, calques des obstacles, tracé du parcours)
     et `persos/` (portraits de la mascotte) ;
   - pour le téléphone : `manette.html` et `manette.js` ;
   - les réglages partagés sont dans `reseau.js`, et les bibliothèques (Three.js, PeerJS, QR code,
