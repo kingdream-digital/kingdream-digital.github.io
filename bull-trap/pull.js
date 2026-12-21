@@ -1,7 +1,7 @@
 // PULL ! : ball-trap. Décor 3D (ou 2D de secours), plateaux, tirs, scores.
-import * as THREE from './lib/three.module.min.js?v=9';
-import { creerRendu2D } from './rendu2d.js?v=9';
-import { $, COULEURS, CHEVEUX, PEAUX, STYLES, rnd, pick, SON, audio, majSon, popup, grand } from './commun.js?v=9';
+import * as THREE from './lib/three.module.min.js?v=10';
+import { creerRendu2D } from './rendu2d.js?v=10';
+import { $, COULEURS, CHEVEUX, PEAUX, STYLES, rnd, pick, SON, audio, majSon, popup, grand } from './commun.js?v=10';
 
 // ---------- Rendu ----------
 const scene = new THREE.Scene();

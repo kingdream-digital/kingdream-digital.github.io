@@ -3,7 +3,7 @@
 // direction (tôt = croisé, tard = le long de la ligne), la force du geste donne la vitesse.
 // Les joueurs se placent seuls. Simple, double, et l'ordinateur complète les équipes.
 // Les images (stade, filet, joueurs animés) sont pré-rendues : le jeu tourne en Canvas 2D partout.
-import { $, COULEURS, rnd, pick, SON, audio, majSon } from './commun.js?v=9';
+import { $, COULEURS, rnd, pick, SON, audio, majSon } from './commun.js?v=10';
 
 const TAU = Math.PI * 2;
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -60,11 +60,11 @@ export function creerTennis(hote) {
     if (chargement) return chargement;
     const img = (src) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error(src)); i.src = src; });
     // WebP d'abord ; si le navigateur ne le lit pas, on prend les PNG
-    const imgSp = (nom) => img(`tennis/${nom}.webp?v=9`).catch(() => img(`tennis/${nom}.png?v=9`));
-    chargement = fetch('tennis/donnees.json?v=9').then((r) => r.json()).then((d) => {
+    const imgSp = (nom) => img(`tennis/${nom}.webp?v=10`).catch(() => img(`tennis/${nom}.png?v=10`));
+    chargement = fetch('tennis/donnees.json?v=10').then((r) => r.json()).then((d) => {
       IMG.donnees = d;
-      fond.style.backgroundImage = 'url(tennis/fond.jpg?v=9)';
-      const t = [img('tennis/fond.jpg?v=9'), img('tennis/filet.png?v=9').then((i) => { IMG.filet = i; })];
+      fond.style.backgroundImage = 'url(tennis/fond.jpg?v=10)';
+      const t = [img('tennis/fond.jpg?v=10'), img('tennis/filet.png?v=10').then((i) => { IMG.filet = i; })];
       for (const vue of ['pres', 'loin']) for (let s = 0; s < 4; s++) t.push(imgSp(`${vue}_${s}`).then((i) => { IMG.sp[vue + s] = i; }));
       return Promise.all(t);
     }).then(() => { IMG.pret = true; }).catch((e) => { IMG.erreur = 'Images du court introuvables (' + e.message + ')'; chargement = null; });

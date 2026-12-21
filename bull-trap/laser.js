@@ -4,8 +4,8 @@
 //    une fois sur les murs. 3 vies, la zone se réduit, le dernier debout gagne la manche.
 // Joystick + bouton FEU sur le téléphone ; l'ordinateur complète la partie.
 // Images pré-rendues (arène, mascottes en 8 directions) : Canvas 2D, marche sans 3D.
-import { $, COULEURS, rnd, pick, SON, audio, majSon } from './commun.js?v=9';
-import { medaillon } from './mascotte.js?v=9';
+import { $, COULEURS, rnd, pick, SON, audio, majSon } from './commun.js?v=10';
+import { medaillon } from './mascotte.js?v=10';
 
 const TAU = Math.PI * 2;
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -92,11 +92,11 @@ export function creerLaser(hote) {
   function charger() {
     if (chargement) return chargement;
     const img = (src) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error(src)); i.src = src; });
-    const imgSp = (nom) => img(`laser/${nom}.webp?v=9`).catch(() => img(`laser/${nom}.png?v=9`));
-    chargement = fetch('laser/donnees.json?v=9').then((r) => r.json()).then((d) => {
+    const imgSp = (nom) => img(`laser/${nom}.webp?v=10`).catch(() => img(`laser/${nom}.png?v=10`));
+    chargement = fetch('laser/donnees.json?v=10').then((r) => r.json()).then((d) => {
       IMG.d = d;
-      fond.style.backgroundImage = 'url(laser/fond.jpg?v=9)';
-      const t = [img('laser/fond.jpg?v=9'), img('laser/avant.png?v=9').then((i) => { IMG.avant = i; })];
+      fond.style.backgroundImage = 'url(laser/fond.jpg?v=10)';
+      const t = [img('laser/fond.jpg?v=10'), img('laser/avant.png?v=10').then((i) => { IMG.avant = i; })];
       for (let s = 0; s < 4; s++) t.push(imgSp(`sp_${s}`).then((i) => { IMG.sp[s] = i; }));
       return Promise.all(t);
     }).then(() => { IMG.pret = true; }).catch((e) => { IMG.erreur = 'Images de l\'arène introuvables (' + e.message + ')'; chargement = null; });

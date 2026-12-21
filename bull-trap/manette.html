@@ -30,6 +30,7 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
 #msg{font-weight:800;font-size:14px;min-height:20px;color:#a52a23}
 .haut{display:flex;align-items:center;gap:10px}
 .pastille.portrait{background:var(--c) center 12%/150% no-repeat;color:transparent;box-shadow:0 0 0 3px #fff3}
+.pastille.portrait.perso{background-position:center;background-size:112%}
 #vAv{width:min(52vw,240px);height:auto}
 .pastille{width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:20px 'Lilita One',sans-serif;flex:none}
 .nom{font-weight:800;font-size:18px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -37,6 +38,36 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
 .modes{display:flex;gap:8px}
 .modes button{flex:1}
 .modes button.on{background:var(--ink);color:#fff;box-shadow:0 5px 0 #000}
+
+/* personnage */
+#perso-m{background:radial-gradient(circle at 50% 0,#3b2a5e,#14202b 70%);color:#fff;gap:10px}
+#perso-m h2{margin:2px 0 0;font-size:32px;line-height:1;color:var(--gold)}
+#perso-m .pm-aide{margin:0;font-weight:800;font-size:14px;color:#f5ecd9}
+#pm-onglets{display:flex;gap:6px}
+#pm-onglets button{flex:1;min-width:0;font-size:15px;padding:9px 2px;min-height:44px;border-radius:13px;background:#ffffff1a;color:#fff;box-shadow:0 4px 0 #0005}
+#pm-onglets button.on{background:var(--c);box-shadow:0 4px 0 #0007}
+#pm-choix{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:10px;padding:2px 2px 8px}
+#pm-choix *{touch-action:pan-y}
+#pm-choix h3{margin:4px 0 -2px;font:800 14px Nunito,sans-serif;color:#f5ecd9;text-transform:uppercase;letter-spacing:.06em}
+#pm-choix .note{margin:0;font-weight:800;font-size:13px;color:#f5ecd9aa}
+.pm-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.pm-grille.ronds{grid-template-columns:repeat(auto-fill,minmax(50px,1fr))}
+.pm-opt{position:relative;border:0;padding:0;margin:0;min-height:0;font:800 11px Nunito,sans-serif;color:#fff;background:#ffffff14;border-radius:14px;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;aspect-ratio:1/1.1;overflow:hidden}
+.pm-opt:active{transform:scale(.95);box-shadow:none}
+.pm-opt .ic{position:absolute;top:3px;bottom:17px;left:50%;transform:translateX(-50%);aspect-ratio:1;background:url(perso/icones.webp?v=10) no-repeat}
+.pm-opt span{position:relative;padding-bottom:3px;white-space:nowrap}
+.pm-opt.on{background:#ffffff38;box-shadow:inset 0 0 0 3px var(--gold)}
+.pm-opt .vide{position:absolute;inset:10px 10px 22px;border:3px dashed #ffffff55;border-radius:50%}
+.pm-rond{border:0;padding:0;min-height:0;aspect-ratio:1;border-radius:50%;background:var(--v);box-shadow:inset 0 -4px 0 #0003,0 0 0 2px #ffffff22}
+.pm-rond:active{transform:scale(.92);box-shadow:inset 0 -4px 0 #0003}
+.pm-rond.on{box-shadow:inset 0 -4px 0 #0003,0 0 0 3px #14202b,0 0 0 6px var(--gold)}
+.pm-motif{height:44px;aspect-ratio:auto;border-radius:12px;justify-content:center;font-size:13px}
+.pm-motif i{position:absolute;inset:0;opacity:.55}
+.pm-motif span{text-shadow:0 1px 2px #000,0 0 6px #000a}
+.pm-bas{display:flex;gap:10px}
+.pm-bas .sec{flex:0 0 auto}
+#pm-valider{flex:1;font-size:26px}
+#m-perso{align-self:flex-start}
 
 /* menu */
 #menu-m{background:linear-gradient(160deg,#1d2f4a,#14202b 60%,#2a1530);color:#fff}
@@ -207,10 +238,22 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
   </form>
 </section>
 
+<section id="perso-m" class="ecran">
+  <div class="haut"><div class="pastille num">1</div><div class="nom"></div></div>
+  <h2>Votre personnage</h2>
+  <p class="pm-aide">Regardez la télé : il change en direct.</p>
+  <div id="pm-onglets" role="tablist">
+    <button data-onglet="peau" class="on">Peau</button><button data-onglet="tenue">Tenue</button><button data-onglet="couleurs">Couleurs</button><button data-onglet="tete">Tête</button><button data-onglet="acc">Access.</button>
+  </div>
+  <div id="pm-choix"></div>
+  <div class="pm-bas"><button class="sec" id="pm-hasard">Au hasard</button><button id="pm-valider">Valider</button></div>
+</section>
+
 <section id="menu-m" class="ecran">
   <div class="haut"><div class="pastille num">1</div><div class="nom"></div></div>
   <h2>Choisissez un jeu</h2>
   <p>Il s'ouvre sur la télé pour tout le monde.</p>
+  <button class="sec" id="m-perso">Changer mon personnage</button>
   <div class="choix">
     <button class="raft" data-choix="raft"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M0 60q15-8 30 0t30 0 30 0 30 0" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/><ellipse cx="54" cy="52" rx="34" ry="13" fill="#ffc83a" stroke="#e8433a" stroke-width="5"/><circle cx="40" cy="38" r="8" fill="#e8433a"/><circle cx="66" cy="36" r="8" fill="#2f7de1"/><g fill="#c6f05a" opacity=".9"><circle cx="96" cy="34" r="9"/><circle cx="108" cy="26" r="7"/><circle cx="104" cy="44" r="6"/></g></svg>PROUT-RAFTING<span>Tous sur le radeau · c'est vous le moteur</span></button>
     <button class="laser" data-choix="laser"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M60 6l40 23v22L60 74 20 51V29z" fill="none" stroke="#ff3d9a" stroke-width="3"/><path d="M8 62L70 30l40 40" fill="none" stroke="#36e3ff" stroke-width="3"/><circle cx="70" cy="30" r="5" fill="#fff"/></svg>ZONE LASER<span>Cachez-vous, puis tirez · joystick + FEU</span></button>
@@ -330,8 +373,9 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
 
 <div class="voile" id="voile"><img id="vAv" alt="" style="display:none"><div class="big" id="vGrand"></div><p id="vTexte"></p><button id="vRejouer">Rejouer</button><button class="sec" id="vMenu">Menu</button></div>
 
-<script src="lib/peerjs.min.js?v=9"></script>
-<script src="reseau.js?v=9"></script>
-<script src="manette.js?v=9"></script>
+<script src="lib/peerjs.min.js?v=10"></script>
+<script src="reseau.js?v=10"></script>
+<script src="perso-options.js?v=10"></script>
+<script src="manette.js?v=10"></script>
 </body>
 </html>

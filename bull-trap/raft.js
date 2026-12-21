@@ -5,8 +5,8 @@
 // (la bouée crève, on repart de la dernière bouée), les rochers et les berges.
 // Décor, bouée, mascottes et fumée pré-rendus dans Blender (caméra orthographique basse, 32°) :
 // Canvas 2D, sans 3D.
-import { $, COULEURS, rnd, pick, SON } from './commun.js?v=9';
-import { medaillon } from './mascotte.js?v=9';
+import { $, COULEURS, rnd, pick, SON } from './commun.js?v=10';
+import { medaillon } from './mascotte.js?v=10';
 
 const TAU = Math.PI * 2;
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -61,11 +61,11 @@ export function creerRaft(hote) {
   function charger() {
     if (chargement) return chargement;
     const img = (src) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error(src)); i.src = src; });
-    const imgW = (nom) => img(`raft/${nom}.webp?v=9`).catch(() => img(`raft/${nom}.png?v=9`));
-    chargement = fetch('raft/donnees.json?v=9').then((r) => r.json()).then((d) => {
+    const imgW = (nom) => img(`raft/${nom}.webp?v=10`).catch(() => img(`raft/${nom}.png?v=10`));
+    chargement = fetch('raft/donnees.json?v=10').then((r) => r.json()).then((d) => {
       IMG.d = d; IMG.C = d.parcours; SE = Math.sin(IMG.C.elev); CE = Math.cos(IMG.C.elev); PPM = IMG.C.ppm;
       const n = IMG.C.ntuiles;
-      const tuile = (k) => img(`raft/t${String(k).padStart(2, '0')}.jpg?v=9`).then((i) => { IMG.tuiles[k] = i; });
+      const tuile = (k) => img(`raft/t${String(k).padStart(2, '0')}.jpg?v=10`).then((i) => { IMG.tuiles[k] = i; });
       const t = [tuile(0), tuile(1), tuile(2)];
       R_SIEGE = d.sp.r_siege || R_SIEGE;
       for (let s = 0; s < 4; s++) t.push(imgW(`sp_${s}`).then((i) => { IMG.sp[s] = i; }));

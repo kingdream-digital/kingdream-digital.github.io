@@ -1,17 +1,20 @@
 // Soirée jeux : la télé est l'hôte. Elle gère la connexion des téléphones, la liste
 // des joueurs, le menu et le passage d'un jeu à l'autre (les téléphones restent connectés).
-import { $, COULEURS, pick, audio, majSon } from './commun.js?v=9';
-import { creerPull } from './pull.js?v=9';
-import { creerBarillet } from './barillet.js?v=9';
-import { creerPeche } from './peche.js?v=9';
-import { creerBowling } from './bowling.js?v=9';
-import { creerTennis } from './tennis.js?v=9';
-import { creerLaser } from './laser.js?v=9';
-import { creerRaft } from './raft.js?v=9';
-import { chargerMascotte, urlBuste } from './mascotte.js?v=9';
+import { $, COULEURS, pick, audio, majSon } from './commun.js?v=10';
+import { creerPull } from './pull.js?v=10';
+import { creerBarillet } from './barillet.js?v=10';
+import { creerPeche } from './peche.js?v=10';
+import { creerBowling } from './bowling.js?v=10';
+import { creerTennis } from './tennis.js?v=10';
+import { creerLaser } from './laser.js?v=10';
+import { creerRaft } from './raft.js?v=10';
+import { chargerMascotte, urlBuste } from './mascotte.js?v=10';
+import { vitrine, chargerMeta, infos } from './perso.js?v=10';
 chargerMascotte();
+chargerMeta().then((m) => { $('#vestiaire').style.setProperty('--pied', ((m.h - m.sol) / m.h).toFixed(4)); }).catch(() => {});
+const PERSO = window.PERSO;
 
-const joueurs = []; // {slot, nom, conn, actif, souris}
+const joueurs = []; // {slot, nom, conn, actif, souris, perso, persoOk, toile, vit}
 const hote = {
   joueurs,
   envoyer(j, msg) { if (j.conn && j.conn.open) try { j.conn.send(msg); } catch {} },
@@ -26,6 +29,7 @@ function montrer(id) {
   $('#menu').style.display = id ? 'none' : 'grid';
   $('#coin').style.display = id ? 'flex' : 'none';
   document.body.dataset.jeu = id || 'menu';
+  majVestiaire();
 }
 function choisir(id) {
   if (!JEUX[id]) return;
@@ -56,7 +60,7 @@ function afficherFin(titre, lignes, fnRejouer, sansBarre) {
   const max = Math.max(1, ...lignes.map((l) => l.valeur));
   $('#podium').innerHTML = lignes.map((l, i) => {
     const rang = i && l.valeur === lignes[i - 1].valeur ? '=' : (i + 1) + (i ? 'e' : 'er');
-    return `<div class="rang" style="--c:${COULEURS[l.j.slot]}"><span class="num">${rang}</span><img class="av" alt="" src="${urlBuste(l.j.slot, i === 0 ? 'joie' : 'normal')}"><div><span class="n"></span><small></small>${sansBarre ? '' : `<div class="bar" style="width:${(l.valeur / max) * 100}%"></div>`}</div><span class="num">${sansBarre ? '' : (l.affiche ?? l.valeur)}</span></div>`;
+    return `<div class="rang" style="--c:${COULEURS[l.j.slot]}"><span class="num">${rang}</span><img class="av" alt="" src="${l.j.portrait || urlBuste(l.j.slot, i === 0 ? 'joie' : 'normal')}"><div><span class="n"></span><small></small>${sansBarre ? '' : `<div class="bar" style="width:${(l.valeur / max) * 100}%"></div>`}</div><span class="num">${sansBarre ? '' : (l.affiche ?? l.valeur)}</span></div>`;
   }).join('');
   [...$('#podium').children].forEach((d, i) => { d.querySelector('.n').textContent = lignes[i].j.nom; d.querySelector('small').textContent = lignes[i].detail || ''; });
   $('#fin').style.display = 'flex';
@@ -65,10 +69,13 @@ function cacherFin() { $('#fin').style.display = 'none'; }
 $('#rejouer').onclick = () => { cacherFin(); rejouer && rejouer(); };
 
 // ---------- Joueurs ----------
-function nouveauJoueur(nom, conn, souris) {
+function nouveauJoueur(nom, conn, souris, perso) {
   const libres = [0, 1, 2, 3].filter((s) => !joueurs.some((j) => j.slot === s));
   if (!libres.length) return null;
-  const j = { slot: libres[0], nom, conn, souris, actif: true };
+  const j = { slot: libres[0], nom, conn, souris, actif: true, perso: PERSO.nettoyer(perso), persoOk: !!souris };
+  j.toile = document.createElement('canvas'); j.toile.className = 'toile';
+  j.vit = vitrine(j.toile, () => miniature(j));
+  j.vit.montrer(j.perso);
   joueurs.push(j);
   if (jeu) jeu.ajout(j);
   majJoueurs();
@@ -79,14 +86,61 @@ function retirer(j) {
   joueurs.splice(joueurs.indexOf(j), 1);
   majJoueurs();
 }
+// la miniature du joueur (tête et épaules) dans sa case du menu
+function miniature(j) {
+  const c = $('#joueurs').children[j.slot]?.querySelector('canvas'); const m = infos();
+  if (!c || !m || !j.toile.width) return;
+  const x = c.getContext('2d'), cx = m.w / 2, haut = Math.max(0, m.tete - 150), cote = 470;
+  x.clearRect(0, 0, c.width, c.height);
+  x.drawImage(j.toile, cx - cote / 2, haut, cote, cote, 0, 0, c.width, c.height);
+  // le même portrait pour le téléphone du joueur et pour les podiums de fin
+  clearTimeout(j.tPortrait);
+  j.tPortrait = setTimeout(() => {
+    const p = document.createElement('canvas'); p.width = p.height = 128;
+    p.getContext('2d').drawImage(j.toile, cx - cote / 2, haut, cote, cote, 0, 0, 128, 128);
+    const url = p.toDataURL('image/webp', .85);
+    if (url !== j.portrait) { j.portrait = url; hote.envoyer(j, { t: 'portrait', url }); }
+  }, 250);
+}
+// ---------- Le vestiaire : chacun s'habille sur son téléphone, la télé le montre en direct ----------
+let finVestiaire = 0;
+function majVestiaire() {
+  const v = $('#vestiaire'); if (!v) return;
+  const actifs = [...joueurs].sort((a, b) => a.slot - b.slot);
+  const habille = !jeu && actifs.some((j) => !j.persoOk && !j.souris);
+  const cab = $('#cabines');
+  [...cab.children].forEach((d) => { if (!actifs.some((j) => 'c' + j.slot === d.dataset.id)) d.remove(); });
+  actifs.forEach((j, i) => {
+    let d = cab.querySelector(`[data-id="c${j.slot}"]`);
+    if (!d) {
+      d = document.createElement('div'); d.className = 'cabine'; d.dataset.id = 'c' + j.slot;
+      d.innerHTML = '<div class="spot"></div><div class="podium"></div><div class="etiquette"><b></b><span></span></div>';
+      d.insertBefore(j.toile, d.querySelector('.podium'));
+    } else if (j.toile.parentNode !== d) d.insertBefore(j.toile, d.querySelector('.podium'));
+    if (cab.children[i] !== d) cab.insertBefore(d, cab.children[i] || null);
+    d.style.setProperty('--c', COULEURS[j.slot]);
+    d.querySelector('b').textContent = j.nom;
+    d.querySelector('span').textContent = !j.actif ? 'Reconnexion…' : j.persoOk ? 'Prêt !' : 'S\'habille…';
+    d.classList.toggle('pret', !!j.persoOk);
+  });
+  clearTimeout(finVestiaire);
+  if (habille) v.classList.add('on');
+  else if (v.classList.contains('on')) {
+    // tout le monde est prêt : on laisse admirer une seconde avant de rendre la main au menu
+    $('#vestiaire p').textContent = actifs.length > 1 ? 'Tout le monde est prêt !' : 'Prêt !';
+    finVestiaire = setTimeout(() => { v.classList.remove('on'); $('#vestiaire p').textContent = 'Habillez votre personnage sur votre téléphone : il change ici en direct.'; }, jeu ? 0 : 1800);
+  }
+  if (habille) $('#vestiaire p').textContent = 'Habillez votre personnage sur votre téléphone : il change ici en direct.';
+}
 function majJoueurs() {
   $('#joueurs').innerHTML = [0, 1, 2, 3].map((s) => `<div class="slot" style="--c:${COULEURS[s]}"><span class="num">J${s + 1}</span><span class="n"></span></div>`).join('');
   [...$('#joueurs').children].forEach((d, s) => {
     const j = joueurs.find((x) => x.slot === s);
     d.classList.toggle('on', !!j);
     d.querySelector('.n').textContent = j ? j.nom + (j.actif ? '' : ' (reconnexion…)') : 'Libre';
-    if (j) { const im = document.createElement('img'); im.className = 'av'; im.alt = ''; im.src = urlBuste(s, 'joie'); d.prepend(im); }
+    if (j) { const c = document.createElement('canvas'); c.className = 'av'; c.width = c.height = 160; d.prepend(c); miniature(j); }
   });
+  majVestiaire();
   $('#souris').classList.toggle('on', joueurs.some((j) => j.souris));
   $('#coin .n').textContent = joueurs.length ? `${joueurs.length} joueur${joueurs.length > 1 ? 's' : ''}` : '';
   if (jeu && jeu.majScores) jeu.majScores();
@@ -140,13 +194,19 @@ function reception(conn, d) {
     const nom = String(d.nom || 'Joueur').slice(0, 14).trim() || 'Joueur';
     j = joueurs.find((x) => !x.souris && !x.actif && x.nom === nom);
     if (j) { j.conn = conn; j.actif = true; majJoueurs(); }
-    else j = nouveauJoueur(nom, conn, false);
+    else j = nouveauJoueur(nom, conn, false, d.perso);
     if (!j) { conn.send({ t: 'complet' }); setTimeout(() => conn.close(), 500); return; }
-    conn.send({ t: 'bienvenue', slot: j.slot, couleur: COULEURS[j.slot], nom: j.nom });
+    conn.send({ t: 'bienvenue', slot: j.slot, couleur: COULEURS[j.slot], nom: j.nom, perso: j.perso, persoOk: j.persoOk });
+    if (j.portrait) conn.send({ t: 'portrait', url: j.portrait });
     conn.send(jeu ? jeu.ecran(j) : { t: 'ecran', jeu: 'menu' });
     return;
   }
   if (!j) return;
+  if (d.t === 'perso') {
+    j.perso = PERSO.nettoyer(d.cfg); j.persoOk = !!d.ok;
+    j.vit.montrer(j.perso); majVestiaire();
+    return;
+  }
   if (d.t === 'choisir' && !jeu) choisir(d.jeu);
   else if (d.t === 'menu') { if (jeu && jeu.peutQuitter()) menu(); }
   else if (jeu) jeu.reception(j, d);

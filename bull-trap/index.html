@@ -53,7 +53,26 @@ button.sec.on{background:var(--sky);box-shadow:0 .7vh 0 #1c5aa0}
 .slot{border-radius:1.6vh;padding:1.2vh .6vw;background:#eee9dc;min-height:9vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-weight:800;font-size:1.9vh;color:#8a8475;overflow:hidden}
 .slot.on{background:var(--c);color:#fff}
 .slot .num{font-size:3.2vh;line-height:1}
-.slot .av{height:8vh;margin:-.6vh 0 -.4vh;display:block}
+.slot .av{height:9vh;width:9vh;margin:-.6vh 0 -.2vh;display:block}
+
+/* ----- le vestiaire : chacun s'habille sur son téléphone ----- */
+#vestiaire{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;padding:5vh 3vw 3vh;background:radial-gradient(ellipse 80% 60% at 50% 105%,#4a2f6e,#1a2236 62%,#10151f);opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s;overflow:hidden}
+#vestiaire.on{opacity:1;visibility:visible}
+#vestiaire h2{margin:0;font-size:8.5vh;line-height:1;color:var(--gold);text-shadow:0 .8vh 0 #00000066}
+#vestiaire p{margin:1.4vh 0 0;font-weight:800;font-size:2.7vh;color:#f5ecd9}
+#cabines{flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:flex-end;gap:2vw;padding-top:2vh}
+.cabine{position:relative;flex:0 1 23vw;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.cabine .spot{position:absolute;left:50%;bottom:9vh;width:30vw;height:80vh;transform:translateX(-50%);background:radial-gradient(ellipse 38% 100% at 50% 100%,#ffffff2e,#ffffff0c 55%,transparent 72%);pointer-events:none}
+.cabine .toile{position:relative;z-index:2;height:60vh;width:auto;max-width:100%;object-fit:contain;margin-bottom:calc(-60vh * var(--pied,.06) - 2.6vh);filter:drop-shadow(0 1.2vh 1.2vh #0006);animation:respire 3.2s ease-in-out infinite;transform-origin:50% 92%}
+.cabine.pret .toile{animation:hop .5s ease-out,respire 3.2s ease-in-out .5s infinite}
+@keyframes respire{50%{transform:scale(1.012,.988)}}
+@keyframes hop{30%{transform:translateY(-4vh) scale(.97,1.04)}60%{transform:translateY(0) scale(1.05,.95)}}
+.cabine .podium{position:relative;z-index:1;width:15vw;height:5.5vh;border-radius:50%;background:radial-gradient(ellipse at 50% 35%,#ffffff55,transparent 60%),var(--c);box-shadow:0 1.2vh 0 #00000055,inset 0 -.8vh 0 #00000033}
+.cabine .etiquette{margin-top:2.2vh;display:flex;flex-direction:column;align-items:center;gap:.4vh}
+.cabine .etiquette b{font:4vh 'Lilita One',sans-serif;color:#fff;background:var(--c);padding:.3vh 1.6vw;border-radius:1.4vh;box-shadow:0 .6vh 0 #00000055;max-width:22vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cabine .etiquette span{font-weight:800;font-size:2.3vh;color:#f5ecd9cc}
+.cabine.pret .etiquette span{color:#c6f05a}
+.cabine.pret .etiquette span::before{content:'✓ '}
 .slot.on .num{font-size:1.8vh}
 #etat{font-size:1.7vh;opacity:.7}
 .jeux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:1.7vh 1.6vw;min-height:0}
@@ -162,15 +181,15 @@ body:not([data-jeu=pull]) .cross{display:none}
     </section>
     <section class="jeux" aria-label="Choisir un jeu">
       <button class="jeu raft" data-jeu="raft">
-        <img src="raft/vignette.jpg?v=9" alt="" loading="lazy">
+        <img src="raft/vignette.jpg?v=10" alt="" loading="lazy">
         <div class="txt"><h2>PROUT-RAFTING<span class="neuf">NOUVEAU</span></h2><span class="meta">Descente en équipe · 1 à 4 joueurs</span><span class="desc">Tous sur la même bouée : vos prouts la poussent. Gare aux ronces !</span><span class="jouer">Jouer</span></div>
       </button>
       <button class="jeu laser" data-jeu="laser">
-        <img src="laser/vignette.jpg?v=9" alt="" loading="lazy">
+        <img src="laser/vignette.jpg?v=10" alt="" loading="lazy">
         <div class="txt"><h2>ZONE LASER</h2><span class="meta">Arène de nuit · 1 à 4 joueurs</span><span class="desc">Cachez-vous 5 secondes, puis tout le monde apparaît, laser en main. Le dernier debout gagne.</span><span class="jouer">Jouer</span></div>
       </button>
       <button class="jeu tennis" data-jeu="tennis">
-        <img src="tennis/vignette.jpg?v=9" alt="" loading="lazy">
+        <img src="tennis/vignette.jpg?v=10" alt="" loading="lazy">
         <div class="txt"><h2>TENNIS</h2><span class="meta">Court central · 1 à 4 joueurs</span><span class="desc">Simple ou double : balancez le téléphone comme une raquette.</span><span class="jouer">Jouer</span></div>
       </button>
       <button class="jeu pull" data-jeu="pull">
@@ -340,6 +359,11 @@ body:not([data-jeu=pull]) .cross{display:none}
     <div id="podium"></div>
     <div class="row"><button id="rejouer">Rejouer</button><button class="sec vers-menu">Menu</button></div>
   </section>
+  <section id="vestiaire" aria-label="Le vestiaire">
+    <h2>LE VESTIAIRE</h2>
+    <p>Habillez votre personnage sur votre téléphone : il change ici en direct.</p>
+    <div id="cabines"></div>
+  </section>
   <div id="coin"><span class="qr"></span><div><span>Rejoindre</span><b class="c"></b><span class="n"></span></div></div>
   <button id="son" class="sec">Activer le son</button>
 </div>
@@ -348,9 +372,10 @@ body:not([data-jeu=pull]) .cross{display:none}
 window.onerror = (m, f, l) => { const e = document.getElementById('etat'); if (e) e.textContent = 'Erreur : ' + m + ' (' + String(f).split('/').pop() + ':' + l + ')'; };
 window.addEventListener('unhandledrejection', (ev) => window.onerror(String(ev.reason), 'promesse', 0));
 </script>
-<script src="lib/peerjs.min.js?v=9"></script>
-<script src="lib/qrcode.js?v=9"></script>
-<script src="reseau.js?v=9"></script>
-<script type="module" src="hote.js?v=9"></script>
+<script src="lib/peerjs.min.js?v=10"></script>
+<script src="lib/qrcode.js?v=10"></script>
+<script src="reseau.js?v=10"></script>
+<script src="perso-options.js?v=10"></script>
+<script type="module" src="hote.js?v=10"></script>
 </body>
 </html>

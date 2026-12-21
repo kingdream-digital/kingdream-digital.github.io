@@ -47,7 +47,7 @@
     const delai = setTimeout(() => { if (!connecte) msg('La télé ne répond pas. Vérifiez le code.'); }, 12000);
     peer.on('open', () => {
       conn = peer.connect(P.prefixe + code, { serialization: 'json', reliable: true });
-      conn.on('open', () => { clearTimeout(delai); connecte = true; conn.send({ t: 'bonjour', nom }); });
+      conn.on('open', () => { clearTimeout(delai); connecte = true; conn.send({ t: 'bonjour', nom, perso: persoMemo() }); });
       conn.on('data', reception);
       conn.on('close', perdu);
       conn.on('error', perdu);
@@ -69,7 +69,7 @@
     info('Connexion perdue, reconnexion…');
     setTimeout(() => voulu && !connecte && connecter(), 1500);
   }
-  let monSlot = -1;
+  let monSlot = -1, monPortrait = '';
   const envoyer = (m) => { if (conn && conn.open) try { conn.send(m); } catch {} };
 
   function reception(d) {
@@ -80,29 +80,23 @@
       $$('.num').forEach((e) => { e.textContent = d.slot + 1; });
       $$('.nom').forEach((e) => { e.textContent = d.nom; });
       monSlot = d.slot;
+      if (d.perso) { cfg = PERSO.nettoyer(d.perso); memoriser(); }
+      if (!d.persoOk) ouvrirPerso();
       // le portrait de sa mascotte à la place du numéro
-      $$('.pastille').forEach((e) => { e.style.backgroundImage = `url(persos/buste_${d.slot}_normal.webp?v=9)`; e.classList.add('portrait'); });
+      if (!monPortrait) $$('.pastille').forEach((e) => { e.style.backgroundImage = `url(persos/buste_${d.slot}_normal.webp?v=10)`; e.classList.add('portrait'); });
       return;
     }
     if (d.t === 'ecran') {
-      if (d.jeu !== jeu || d.phase !== 'fin') voile('');
-      jeu = d.jeu;
-      if (jeu === 'menu') ecran('menu-m');
-      if (jeu === 'pull') {
-        ecran('pull');
-        if (typeof d.score === 'number') $('#score').textContent = d.score;
-        choisirMode(mode); majArme(); envoyer({ t: 'munitions', n: charge() });
-        setPhase(d.phase);
-      }
-      if (jeu === 'barillet') { ecran('bar-m'); majBarillet(d); }
-      if (jeu === 'peche') { ecran('pe-m'); majPeche(d); }
-      if (jeu === 'bowling') { ecran('bo-m'); majBowling(d); }
-      if (jeu === 'tennis') { ecran('te-m'); majTennis(d); }
-      if (jeu === 'laser') { ecran('lz-m'); majLaser(d); }
-      if (jeu === 'raft') { ecran('rf-m'); majRaft(d); }
+      if (habillage) { attente = d; return; }
+      appliquerEcran(d);
       return;
     }
     if (d.t === 'pn') { grignote(); return; }
+    if (d.t === 'portrait' && typeof d.url === 'string' && d.url.startsWith('data:image/')) {
+      monPortrait = d.url;
+      $$('.pastille').forEach((e) => { e.style.backgroundImage = `url("${d.url}")`; e.classList.add('portrait', 'perso'); });
+      return;
+    }
     if (d.t === 'te') { retourTennis(d.ev); return; }
     if (d.t === 'la') { retourLaser(d.ev); return; }
     if (d.t === 'rf') { rfMaj(d); return; }
@@ -116,8 +110,26 @@
     }
     if (d.t === 'resultat') {
       voile(d.rang === 1 ? '1er' : d.rang + 'e', d.texte || '', true);
-      const av = $('#vAv'); if (av && monSlot >= 0) { av.src = `persos/buste_${monSlot}_${d.rang === 1 ? 'joie' : 'normal'}.webp?v=9`; av.style.display = ''; }
+      const av = $('#vAv'); if (av && monSlot >= 0) { av.src = monPortrait || `persos/buste_${monSlot}_${d.rang === 1 ? 'joie' : 'normal'}.webp?v=10`; av.style.display = ''; }
     }
+  }
+
+  function appliquerEcran(d) {
+    if (d.jeu !== jeu || d.phase !== 'fin') voile('');
+    jeu = d.jeu;
+    if (jeu === 'menu') ecran('menu-m');
+    if (jeu === 'pull') {
+      ecran('pull');
+      if (typeof d.score === 'number') $('#score').textContent = d.score;
+      choisirMode(mode); majArme(); envoyer({ t: 'munitions', n: charge() });
+      setPhase(d.phase);
+    }
+    if (jeu === 'barillet') { ecran('bar-m'); majBarillet(d); }
+    if (jeu === 'peche') { ecran('pe-m'); majPeche(d); }
+    if (jeu === 'bowling') { ecran('bo-m'); majBowling(d); }
+    if (jeu === 'tennis') { ecran('te-m'); majTennis(d); }
+    if (jeu === 'laser') { ecran('lz-m'); majLaser(d); }
+    if (jeu === 'raft') { ecran('rf-m'); majRaft(d); }
   }
 
   // ----- Menu -----
@@ -132,6 +144,96 @@
   }
   $('#vRejouer').onclick = () => { envoyer({ t: 'lancer' }); voile(''); };
   $('#vMenu').onclick = () => { envoyer({ t: 'menu' }); voile(''); };
+
+
+  // ================= LE PERSONNAGE =================
+  // Après le prénom, on habille son personnage ; la télé le montre en direct dans son vestiaire.
+  const PERSO = window.PERSO;
+  let cfg = null, habillage = false, attente = null, onglet = 'peau', icones = null, envoiT = 0, envoiPlanifie = null;
+  function persoMemo() { try { return JSON.parse(localStorage.getItem('perso-cfg') || 'null'); } catch { return null; } }
+  function memoriser() { try { localStorage.setItem('perso-cfg', JSON.stringify(cfg)); } catch {} }
+  cfg = PERSO.nettoyer(persoMemo() || PERSO.auHasard());
+  fetch('perso/calques.json?v=10').then((r) => r.json()).then((m) => { icones = m.icones; if (habillage) dessinerOnglet(); }).catch(() => {});
+
+  function envoyerPerso(ok) {
+    clearTimeout(envoiPlanifie);
+    const go = () => { envoiT = performance.now(); envoyer({ t: 'perso', cfg, ok: !!ok }); };
+    const reste = 70 - (performance.now() - envoiT);
+    if (ok || reste <= 0) go(); else envoiPlanifie = setTimeout(go, reste);
+  }
+  function ouvrirPerso() {
+    habillage = true; attente = null;
+    voile('');
+    ecran('perso-m');
+    dessinerOnglet();
+    envoyerPerso(false);
+  }
+  function choisirPerso(cle, val) {
+    cfg[cle] = val; memoriser(); vibre(12);
+    dessinerOnglet(); envoyerPerso(false);
+  }
+  const echap = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function ronds(cle, liste) {
+    return '<div class="pm-grille ronds">' + liste.map(([v, nom]) =>
+      `<button class="pm-rond${cfg[cle] === v ? ' on' : ''}" style="--v:${v}" data-cle="${cle}" data-val="${v}" aria-label="${echap(nom)}"></button>`).join('') + '</div>';
+  }
+  function tuiles(cle, liste, prefixe) {
+    return '<div class="pm-grille">' + liste.map(([v, nom]) => {
+      const k = icones && icones.ordre[prefixe + v];
+      let ic = '<i class="vide"></i>';
+      if (k !== undefined) {
+        const n = Object.keys(icones.ordre).length;
+        ic = `<i class="ic" style="background-size:${n * 100}% 100%;background-position:${(k / (n - 1)) * 100}% 0"></i>`;
+      }
+      return `<button class="pm-opt${cfg[cle] === v ? ' on' : ''}" data-cle="${cle}" data-val="${v}">${ic}<span>${echap(nom)}</span></button>`;
+    }).join('') + '</div>';
+  }
+  const FOND_MOTIF = {
+    uni: 'none',
+    pois: 'radial-gradient(circle,#fff 0 3px,transparent 4px) 0 0/12px 12px',
+    rayures: 'repeating-linear-gradient(0deg,#fff 0 4px,transparent 4px 9px)',
+    carreaux: 'conic-gradient(#fff 25%,transparent 0 50%,#fff 0 75%,transparent 0) 0 0/14px 14px',
+  };
+  function dessinerOnglet() {
+    $$('#pm-onglets button').forEach((b) => b.classList.toggle('on', b.dataset.onglet === onglet));
+    let h = '';
+    if (onglet === 'peau') h = '<h3>Couleur de peau</h3>' + ronds('peau', PERSO.PEAUX);
+    if (onglet === 'tenue') {
+      h = '<h3>Tenue</h3>' + tuiles('tenue', PERSO.TENUES, 'base_');
+      h += '<h3>Motif</h3><div class="pm-grille">' + PERSO.MOTIFS.map(([v, nom]) =>
+        `<button class="pm-opt pm-motif${cfg.motif === v ? ' on' : ''}" style="background-color:${cfg.c1}" data-cle="motif" data-val="${v}"><i style="background:${FOND_MOTIF[v]};${v === 'uni' ? '' : 'background-color:transparent'}"></i><span>${nom}</span></button>`).join('') + '</div>';
+      if (cfg.tenue === 'imper') h += '<p class="note">L\'imper est toujours uni.</p>';
+    }
+    if (onglet === 'couleurs') {
+      h = '<h3>Couleur principale</h3>' + ronds('c1', PERSO.COULEURS);
+      h += '<h3>Couleur 2 · motif et finitions</h3>' + ronds('c2', PERSO.COULEURS);
+    }
+    if (onglet === 'tete') {
+      h = '<h3>Capuche ou chapeau</h3>' + tuiles('tete', PERSO.TETES, 'tete_');
+      if (cfg.tete.startsWith('capuche')) h += '<p class="note">La capuche prend les couleurs de la tenue.</p>';
+      else if (!PERSO.TETE_FIXE.includes(cfg.tete)) h += '<h3>Couleur du chapeau</h3>' + ronds('cc', PERSO.COULEURS);
+    }
+    if (onglet === 'acc') {
+      h = '<h3>Accessoire</h3>' + tuiles('acc', PERSO.ACCS, 'acc_');
+      if (cfg.acc !== 'aucun') h += '<h3>Sa couleur</h3>' + ronds('ca', PERSO.COULEURS);
+    }
+    const zone = $('#pm-choix'), haut = zone.scrollTop;
+    zone.innerHTML = h;
+    zone.scrollTop = haut;
+  }
+  $('#pm-choix').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-cle]'); if (!b) return;
+    choisirPerso(b.dataset.cle, b.dataset.val);
+  });
+  $$('#pm-onglets button').forEach((b) => b.onclick = () => { onglet = b.dataset.onglet; vibre(8); $('#pm-choix').scrollTop = 0; dessinerOnglet(); });
+  $('#pm-hasard').onclick = () => { cfg = PERSO.nettoyer(PERSO.auHasard()); memoriser(); vibre([10, 30, 10]); dessinerOnglet(); envoyerPerso(false); };
+  $('#pm-valider').onclick = () => {
+    habillage = false; vibre([20, 40, 60]);
+    envoyerPerso(true);
+    const d = attente; attente = null;
+    if (d) appliquerEcran(d); else { jeu = 'menu'; ecran('menu-m'); }
+  };
+  $('#m-perso').onclick = () => { vibre(15); ouvrirPerso(); };
 
   // ================= PULL ! =================
   function setPhase(p) {

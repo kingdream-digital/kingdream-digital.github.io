@@ -3,8 +3,8 @@
 // chaque manche peut être « folle » : boule géante, quilles qui dansent, piste savonneuse,
 // canard sur la piste, mini boule, bumpers…
 // Dessiné en Canvas 2D avec une vraie perspective : marche partout, même sans 3D.
-import { $, COULEURS, CHEVEUX, PEAUX, STYLES, rnd, pick, SON, audio, majSon, grand } from './commun.js?v=9';
-import { medaillon } from './mascotte.js?v=9';
+import { $, COULEURS, CHEVEUX, PEAUX, STYLES, rnd, pick, SON, audio, majSon, grand } from './commun.js?v=10';
+import { medaillon } from './mascotte.js?v=10';
 
 const TAU = Math.PI * 2;
 if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
