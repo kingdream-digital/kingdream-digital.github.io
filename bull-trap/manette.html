@@ -68,6 +68,10 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
 .pm-bas .sec{flex:0 0 auto}
 #pm-valider{flex:1;font-size:26px}
 #m-perso{align-self:flex-start}
+.choix button .nbv{position:absolute;left:14px;top:10px;font:400 18px 'Lilita One',sans-serif;background:var(--gold);color:var(--ink);border-radius:10px;padding:2px 9px;box-shadow:0 3px 0 #0005;display:none}
+.choix button.mien{outline:4px solid var(--gold);outline-offset:-4px}
+.choix button.mien::after{content:'VOTRE VOTE';position:absolute;right:12px;bottom:10px;font:800 12px Nunito,sans-serif;background:var(--gold);color:var(--ink);border-radius:8px;padding:3px 8px}
+#vote-info{color:var(--gold)}
 
 /* menu */
 #menu-m{background:linear-gradient(160deg,#1d2f4a,#14202b 60%,#2a1530);color:#fff}
@@ -251,8 +255,8 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
 
 <section id="menu-m" class="ecran">
   <div class="haut"><div class="pastille num">1</div><div class="nom"></div></div>
-  <h2>Choisissez un jeu</h2>
-  <p>Il s'ouvre sur la télé pour tout le monde.</p>
+  <h2>Votez pour un jeu</h2>
+  <p>Le jeu qui a le plus de voix se lance sur la télé. <span id="vote-info"></span></p>
   <button class="sec" id="m-perso">Changer mon personnage</button>
   <div class="choix">
     <button class="raft" data-choix="raft"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M0 60q15-8 30 0t30 0 30 0 30 0" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/><ellipse cx="54" cy="52" rx="34" ry="13" fill="#ffc83a" stroke="#e8433a" stroke-width="5"/><circle cx="40" cy="38" r="8" fill="#e8433a"/><circle cx="66" cy="36" r="8" fill="#2f7de1"/><g fill="#c6f05a" opacity=".9"><circle cx="96" cy="34" r="9"/><circle cx="108" cy="26" r="7"/><circle cx="104" cy="44" r="6"/></g></svg>PROUT-RAFTING<span>Tous sur le radeau · c'est vous le moteur</span></button>

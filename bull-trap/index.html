@@ -55,6 +55,33 @@ button.sec.on{background:var(--sky);box-shadow:0 .7vh 0 #1c5aa0}
 .slot .num{font-size:3.2vh;line-height:1}
 .slot .av{height:9vh;width:9vh;margin:-.6vh 0 -.2vh;display:block}
 
+/* ----- le vote ----- */
+#bandeau-vote{margin-left:auto;align-self:center;display:none;align-items:center;gap:.8vw;background:var(--card);color:var(--ink);font-weight:800;font-size:2.4vh;padding:1vh 1.6vw;border-radius:2vh;box-shadow:0 .8vh 0 #00000055}
+#bandeau-vote.on{display:flex}
+#bandeau-vote b{font:3vh 'Lilita One',sans-serif;color:var(--red);font-weight:400}
+#bandeau-vote .chrono{display:inline-block;min-width:4.5vh;text-align:center;background:var(--ink);color:var(--gold);border-radius:1vh;padding:.2vh .6vw}
+.jeu .votes{position:absolute;left:2.2vh;bottom:1vh;display:flex;align-items:center;z-index:3;pointer-events:none}
+.jeu .votes img{width:7vh;height:7vh;border-radius:50%;background:var(--c);border:.45vh solid #fff;margin-left:-1.6vh;box-shadow:0 .5vh 1vh #0006;animation:pop-vote .35s cubic-bezier(.3,1.6,.6,1)}
+.jeu .votes b{margin-left:.6vw;min-width:4.6vh;height:4.6vh;border-radius:2.3vh;display:grid;place-items:center;background:var(--gold);color:var(--ink);font:3vh 'Lilita One',sans-serif;box-shadow:0 .5vh 0 #0005}
+.jeu.vote{box-shadow:0 0 0 .6vh var(--gold),0 1.2vh 0 #00000066,0 2vh 6vh #0005}
+.jeu.roulette{transform:scale(1.05);box-shadow:0 0 0 .8vh #fff,0 0 6vh 2vh var(--gold);z-index:5;transition:transform .08s}
+@keyframes pop-vote{from{transform:scale(0)}}
+#annonce{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;background:repeating-conic-gradient(from 0deg at 50% 45%,#ffffff0d 0 8deg,transparent 8deg 16deg),radial-gradient(circle at 50% 45%,#3d2a66,#14202b 70%);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+#annonce.on{opacity:1;visibility:visible}
+#annonce .petit{font-weight:800;font-size:3vh;color:#f5ecd9;letter-spacing:.2em;text-transform:uppercase}
+#annonce .vis{width:68vh;height:36vh;border-radius:3vh;overflow:hidden;box-shadow:0 0 0 .8vh #fff,0 2.5vh 8vh #000a;transform:rotate(-2deg);background:var(--card)}
+#annonce.on .vis{animation:entree .6s cubic-bezier(.3,1.5,.6,1)}
+#annonce .vis img,#annonce .vis svg{width:100%;height:100%;object-fit:cover;display:block}
+#annonce h2{margin:0;font-size:11vh;line-height:.9;color:var(--gold);text-shadow:0 1vh 0 #00000077;text-align:center}
+#annonce h2.laser{color:#36e3ff;text-shadow:0 0 3vh #36e3ffaa,0 1vh 0 #0008}
+#annonce .score{font-weight:800;font-size:2.6vh;color:#f5ecd9cc}
+#annonce .fans{display:flex;gap:2vw}
+#annonce .fans span{display:flex;flex-direction:column;align-items:center;gap:.6vh}
+#annonce .fans img{width:11vh;height:11vh;border-radius:50%;background:var(--c);border:.6vh solid #fff;box-shadow:0 .8vh 2vh #0007}
+#annonce .fans b{font:2.6vh 'Lilita One',sans-serif;font-weight:400;color:#fff;background:var(--c);padding:.2vh 1vw;border-radius:1vh}
+#annonce .compte{position:absolute;right:6vw;bottom:6vh;font:16vh 'Lilita One',sans-serif;color:#fff;-webkit-text-stroke:1vh var(--red);paint-order:stroke;animation:pulse .8s ease-out}
+@keyframes entree{from{transform:scale(.4) rotate(-12deg);opacity:0}}
+
 /* ----- le vestiaire : chacun s'habille sur son téléphone ----- */
 #vestiaire{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;padding:5vh 3vw 3vh;background:radial-gradient(ellipse 80% 60% at 50% 105%,#4a2f6e,#1a2236 62%,#10151f);opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s;overflow:hidden}
 #vestiaire.on{opacity:1;visibility:visible}
@@ -166,7 +193,7 @@ body:not([data-jeu=pull]) .cross{display:none}
 <body data-jeu="menu">
 <div id="ui">
   <section id="menu" aria-label="Menu">
-    <div class="marque"><h1>SOIRÉE JEUX</h1><p>La télé pour regarder, les téléphones pour jouer</p></div>
+    <div class="marque"><h1>SOIRÉE JEUX</h1><p>La télé pour regarder, les téléphones pour jouer</p><div id="bandeau-vote"></div></div>
     <section class="rejoindre" aria-label="Rejoindre">
       <h2>Rejoindre la partie</h2>
       <div class="join">
@@ -358,6 +385,14 @@ body:not([data-jeu=pull]) .cross{display:none}
     <h2>Résultats</h2>
     <div id="podium"></div>
     <div class="row"><button id="rejouer">Rejouer</button><button class="sec vers-menu">Menu</button></div>
+  </section>
+  <section id="annonce" aria-label="Le jeu choisi">
+    <div class="petit">Le vote a parlé</div>
+    <div class="vis"></div>
+    <h2></h2>
+    <div class="score"></div>
+    <div class="fans"></div>
+    <div class="compte">3</div>
   </section>
   <section id="vestiaire" aria-label="Le vestiaire">
     <h2>LE VESTIAIRE</h2>

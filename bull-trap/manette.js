@@ -92,6 +92,11 @@
       return;
     }
     if (d.t === 'pn') { grignote(); return; }
+    if (d.t === 'votes') { majVotesTel(d); return; }
+    if (d.t === 'tirage') {
+      if (!habillage) { voile(d.nom, d.egalite ? 'Égalité : la roulette a choisi. Regardez la télé !' : 'C\'est le plus voté. Regardez la télé !'); vibre([30, 60, 30, 60, 120]); }
+      return;
+    }
     if (d.t === 'portrait' && typeof d.url === 'string' && d.url.startsWith('data:image/')) {
       monPortrait = d.url;
       $$('.pastille').forEach((e) => { e.style.backgroundImage = `url("${d.url}")`; e.classList.add('portrait', 'perso'); });
@@ -133,7 +138,22 @@
   }
 
   // ----- Menu -----
-  $$('[data-choix]').forEach((b) => b.onclick = () => { vibre(20); envoyer({ t: 'choisir', jeu: b.dataset.choix }); });
+  // le vote : on touche le jeu qu'on veut (on peut changer d'avis) ; le plus voté se lance sur la télé
+  $$('[data-choix]').forEach((b) => {
+    const n = document.createElement('i'); n.className = 'nbv'; b.appendChild(n);
+    b.onclick = () => {
+      vibre(20); envoyer({ t: 'vote', jeu: b.dataset.choix });
+      $$('[data-choix]').forEach((x) => x.classList.toggle('mien', x === b));
+    };
+  });
+  function majVotesTel(d) {
+    $$('[data-choix]').forEach((b) => {
+      const n = (d.compte && d.compte[b.dataset.choix]) || 0;
+      b.classList.toggle('mien', d.mien === b.dataset.choix);
+      const i = b.querySelector('.nbv'); i.textContent = n ? n + (n > 1 ? ' voix' : ' voix') : ''; i.style.display = n ? '' : 'none';
+    });
+    $('#vote-info').textContent = d.total ? `${d.n}/${d.total} vote${d.total > 1 ? 's' : ''}` + (d.reste ? ` · ${d.reste} s` : '') : '';
+  }
   function voile(grand, texte, boutons) {
     $('#vAv').style.display = 'none';
     $('#voile').classList.toggle('on', !!grand);
@@ -202,7 +222,7 @@
       h = '<h3>Tenue</h3>' + tuiles('tenue', PERSO.TENUES, 'base_');
       h += '<h3>Motif</h3><div class="pm-grille">' + PERSO.MOTIFS.map(([v, nom]) =>
         `<button class="pm-opt pm-motif${cfg.motif === v ? ' on' : ''}" style="background-color:${cfg.c1}" data-cle="motif" data-val="${v}"><i style="background:${FOND_MOTIF[v]};${v === 'uni' ? '' : 'background-color:transparent'}"></i><span>${nom}</span></button>`).join('') + '</div>';
-      if (cfg.tenue === 'imper') h += '<p class="note">L\'imper est toujours uni.</p>';
+      if (cfg.tenue === 'imper' || cfg.tenue === 'doudoune') h += `<p class="note">${cfg.tenue === 'imper' ? 'L\'imper' : 'La doudoune'} est toujours unie.</p>`;
     }
     if (onglet === 'couleurs') {
       h = '<h3>Couleur principale</h3>' + ronds('c1', PERSO.COULEURS);
@@ -214,7 +234,9 @@
       else if (!PERSO.TETE_FIXE.includes(cfg.tete)) h += '<h3>Couleur du chapeau</h3>' + ronds('cc', PERSO.COULEURS);
     }
     if (onglet === 'acc') {
-      h = '<h3>Accessoire</h3>' + tuiles('acc', PERSO.ACCS, 'acc_');
+      h = '<h3>Sur le visage</h3>' + tuiles('vis', PERSO.VISAGES, 'acc_');
+      if (cfg.vis !== 'aucun') h += '<h3>Sa couleur</h3>' + ronds('cv', PERSO.COULEURS);
+      h += '<h3>En plus</h3>' + tuiles('acc', PERSO.ACCS, 'acc_');
       if (cfg.acc !== 'aucun') h += '<h3>Sa couleur</h3>' + ronds('ca', PERSO.COULEURS);
     }
     const zone = $('#pm-choix'), haut = zone.scrollTop;

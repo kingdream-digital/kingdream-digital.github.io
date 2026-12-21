@@ -41,9 +41,11 @@ const MOTIF = { pois: 0, rayures: 1, carreaux: 2 };
 // les pièces à empiler, dans l'ordre, avec la couleur du canal R
 export function pieces_de(cfg) {
   const L = [{ id: 'base_' + cfg.tenue, r: cfg.peau }];
-  if (cfg.acc === 'sac') L.push({ id: 'acc_sac_' + cfg.tenue, r: cfg.ca });
+  const dos = cfg.acc === 'sac' || cfg.acc === 'cape';
+  if (dos) L.push({ id: 'acc_' + cfg.acc + '_' + cfg.tenue, r: cfg.ca });
   if (cfg.tete !== 'rien') L.push({ id: 'tete_' + cfg.tete, r: cfg.cc });
-  if (cfg.acc !== 'aucun' && cfg.acc !== 'sac') L.push({ id: 'acc_' + cfg.acc, r: cfg.ca });
+  if (cfg.vis && cfg.vis !== 'aucun') L.push({ id: 'acc_' + cfg.vis, r: cfg.cv });
+  if (cfg.acc !== 'aucun' && !dos) L.push({ id: 'acc_' + cfg.acc, r: cfg.ca });
   return L;
 }
 

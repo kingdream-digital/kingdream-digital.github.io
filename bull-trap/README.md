@@ -12,14 +12,15 @@ En ligne : https://kingdream-digital.github.io/bull-trap/
    en HDMI, un Chromecast, ou en AirPlay depuis un Mac.
 2. Chaque joueur scanne le QR code (ou ouvre `manette.html` et tape le code à 4 lettres), puis
    entre son prénom.
-3. On choisit le jeu sur la télé ou sur n'importe quel téléphone.
+3. Chacun habille son personnage (le vestiaire), puis on **vote** pour le jeu (voir plus bas).
 
 ## Le vestiaire : son propre personnage
 
 Après le prénom, chaque joueur habille son personnage sur son téléphone : peau (10), tenue (sweat,
-t-shirt, imper, poncho, combi), motif (uni, pois, rayures, carreaux), deux couleurs, capuche ou
-chapeau (16, avec sa couleur), accessoire (lunettes, lunettes de soleil, écharpe, nœud papillon,
-casque, sac à dos, avec sa couleur). La télé affiche le vestiaire et montre chaque personnage en
+t-shirt, imper, poncho, combi, salopette, robe, doudoune), motif (uni, pois, rayures, carreaux),
+deux couleurs, capuche ou chapeau (24, avec sa couleur), un accessoire sur le visage (lunettes,
+lunettes de soleil, moustache, masque) et un accessoire en plus (écharpe, nœud papillon, cravate,
+collier de fleurs, casque, sac à dos, cape), chacun avec sa couleur. La télé affiche le vestiaire et montre chaque personnage en
 direct ; quand tout le monde a validé, on revient au menu. Le personnage est retenu sur le
 téléphone (« Changer mon personnage » dans le menu du téléphone pour le modifier). Son portrait
 remplace la mascotte dans la liste des joueurs, sur le téléphone et sur le podium de fin.
@@ -27,6 +28,16 @@ remplace la mascotte dans la liste des joueurs, sur le téléphone et sur le pod
 La télé assemble et colorie elle-même des calques pré-rendus dans Blender (dossier `perso/`, moins
 d'1 Mo) : voir `Jeux/personnage/README.md`. Fichiers : `perso-options.js` (la garde-robe, commune
 à la télé et aux téléphones), `perso.js` (l'assemblage côté télé).
+
+## Le vote : le jeu le plus demandé se lance
+
+Au menu, chaque joueur touche sur son téléphone le jeu qu'il veut (il peut changer d'avis). La
+télé affiche le portrait des votants sur la carte de chaque jeu et un bandeau « VOTEZ sur votre
+téléphone · 1/3 votes · 17 s ». Le jeu se lance quand tout le monde a voté, ou 20 s après le
+premier vote (le chrono attend que plus personne ne soit au vestiaire). En cas d'égalité, une
+roulette tourne entre les jeux à égalité. Puis l'écran « Le vote a parlé » montre le jeu, le
+nombre de voix, les portraits de ses partisans et un compte à rebours 3, 2, 1. Un clic sur une
+carte à la télé choisit encore le jeu directement.
 
 ## La mascotte
 
