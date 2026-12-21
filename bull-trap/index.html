@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Soirée jeux : ZONE LASER, TENNIS, PULL !, BARILLET, LA PÊCHE et BOWLING FOU</title>
-<meta name="description" content="Soirée jeux entre amis : la télé affiche le jeu, votre téléphone sert de manette. ZONE LASER, TENNIS, PULL !, BARILLET, LA PÊCHE et BOWLING FOU.">
-<meta property="og:title" content="Soirée jeux : ZONE LASER, TENNIS, PULL !, BARILLET, LA PÊCHE et BOWLING FOU">
+<title>Soirée jeux : PROUT-RAFTING, ZONE LASER, TENNIS, PULL !, BARILLET, LA PÊCHE et BOWLING FOU</title>
+<meta name="description" content="Soirée jeux entre amis : la télé affiche le jeu, votre téléphone sert de manette. PROUT-RAFTING, ZONE LASER, TENNIS, PULL !, BARILLET, LA PÊCHE et BOWLING FOU.">
+<meta property="og:title" content="Soirée jeux : PROUT-RAFTING, ZONE LASER, TENNIS, PULL !, BARILLET, LA PÊCHE et BOWLING FOU">
 <meta property="og:description" content="La télé affiche le jeu, votre téléphone sert de manette. Jusqu'à 4 joueurs.">
 <meta property="og:image" content="https://kingdream-digital.github.io/bull-trap/apercu.png">
 <meta property="og:type" content="website">
@@ -23,6 +23,7 @@ body[data-jeu=peche]{background:#3ba3cf}
 body[data-jeu=bowling]{background:#120a2a}
 body[data-jeu=tennis]{background:#0b1a2a}
 body[data-jeu=laser]{background:#05070d}
+body[data-jeu=raft]{background:#1f6f9c}
 canvas.scene{position:fixed;inset:0;display:block}
 h1,h2,.big,.num,button{font-family:'Lilita One',Impact,system-ui,sans-serif;font-weight:400}
 #ui{position:fixed;inset:0;pointer-events:none}
@@ -55,9 +56,13 @@ button.sec.on{background:var(--sky);box-shadow:0 .7vh 0 #1c5aa0}
 .slot .av{height:8vh;margin:-.6vh 0 -.4vh;display:block}
 .slot.on .num{font-size:1.8vh}
 #etat{font-size:1.7vh;opacity:.7}
-.jeux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:2vh 1.6vw;min-height:0}
+.jeux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:1.7vh 1.6vw;min-height:0}
 .jeu.tennis{background:#0a1830;color:#fff}
-.jeu.tennis img,.jeu.laser img{width:42%;height:100%;object-fit:cover;flex:none;display:block}
+.jeu.tennis img,.jeu.laser img,.jeu.raft img{width:42%;height:100%;object-fit:cover;flex:none;display:block}
+.jeu.raft{background:linear-gradient(160deg,#e9f8ff,#bfe8f7);color:#0d3550}
+.jeu.raft h2{color:#1a7fb0}
+.jeu.raft .meta{color:#4f8a1c}
+.jeu.raft .jouer{background:#6fae22;color:#fff}
 .jeu.laser{background:#0b0e1c;color:#fff}
 .jeu.laser h2{color:#36e3ff;text-shadow:0 0 1.4vh #36e3ff88}
 .jeu.laser .meta{color:#ff7ab8}
@@ -70,15 +75,15 @@ button.sec.on{background:var(--sky);box-shadow:0 .7vh 0 #1c5aa0}
 .jeu:hover,.jeu:focus-visible{transform:translateY(-.8vh) rotate(-.6deg)}
 .jeu:active{transform:translateY(.4vh);box-shadow:0 .4vh 0 #00000066}
 .jeu svg{width:46%;height:100%;flex:none;min-height:0;display:block}
-.jeu .txt{padding:1.6vh 1.2vw;display:flex;flex-direction:column;justify-content:center;gap:.5vh;min-width:0}
-.jeu h2{margin:0;font-size:3.8vh;line-height:1}
+.jeu .txt{padding:1.2vh 1.1vw;display:flex;flex-direction:column;justify-content:center;gap:.45vh;min-width:0}
+.jeu h2{margin:0;font-size:3.3vh;line-height:1}
 .jeu.pull h2{color:var(--red)}
 .jeu.barillet h2{color:#1f7a4a}
 .jeu.peche h2{color:#1673b8}
 .jeu.bowling h2{color:#b03fc0}
-.jeu .meta{font-family:Nunito,sans-serif;font-weight:800;font-size:1.8vh;color:#8a8475}
-.jeu .desc{font-family:Nunito,sans-serif;font-weight:600;font-size:1.85vh;line-height:1.3}
-.jeu .jouer{align-self:flex-start;margin-top:.6vh;background:var(--ink);color:#fff;border-radius:1.4vh;padding:.8vh 1.4vw;font-size:2.4vh}
+.jeu .meta{font-family:Nunito,sans-serif;font-weight:800;font-size:1.65vh;color:#8a8475}
+.jeu .desc{font-family:Nunito,sans-serif;font-weight:600;font-size:1.7vh;line-height:1.25}
+.jeu .jouer{display:none;align-self:flex-start;margin-top:.6vh;background:var(--ink);color:#fff;border-radius:1.4vh;padding:.8vh 1.4vw;font-size:2.4vh}
 .outils{grid-column:1/-1;justify-content:flex-start}
 
 /* ----- en jeu ----- */
@@ -110,19 +115,19 @@ body:not([data-jeu=pull]) .cross{display:none}
 .chip .ammo i{width:.9vh;height:2.4vh;border-radius:.3vh;background:#fff;opacity:.3}
 .chip .ammo i.p{opacity:1;background:linear-gradient(#ffd77a 0 30%,#fff 30%)}
 .chip.off{filter:grayscale(1);opacity:.6}
-#bar-salle,#pe-salle,#bo-salle,#te-salle,#lz-salle{position:fixed;left:50%;bottom:2.5vh;transform:translateX(-50%);width:min(66vw,1000px);display:none;flex-direction:row;align-items:center;gap:2vw;background:#fffdf5ee;border-radius:2.4vh;padding:1.4vh 1.8vw;box-shadow:0 2vh 6vh #0006}
-#bar-salle h2,#pe-salle h2,#bo-salle h2,#te-salle h2,#lz-salle h2{display:none}
-#bar-salle ol,#pe-salle ol,#bo-salle ol,#te-salle ol,#lz-salle ol{margin:0;padding-left:1.6vw;font-weight:600;font-size:1.8vh;line-height:1.4;flex:1}
-#bar-salle .row,#pe-salle .row,#bo-salle .row,#te-salle .row,#lz-salle .row{flex-direction:column;flex-wrap:nowrap;gap:1vh}
+#bar-salle,#pe-salle,#bo-salle,#te-salle,#lz-salle,#rf-salle{position:fixed;left:50%;bottom:2.5vh;transform:translateX(-50%);width:min(66vw,1000px);display:none;flex-direction:row;align-items:center;gap:2vw;background:#fffdf5ee;border-radius:2.4vh;padding:1.4vh 1.8vw;box-shadow:0 2vh 6vh #0006}
+#bar-salle h2,#pe-salle h2,#bo-salle h2,#te-salle h2,#lz-salle h2,#rf-salle h2{display:none}
+#bar-salle ol,#pe-salle ol,#bo-salle ol,#te-salle ol,#lz-salle ol,#rf-salle ol{margin:0;padding-left:1.6vw;font-weight:600;font-size:1.8vh;line-height:1.4;flex:1}
+#bar-salle .row,#pe-salle .row,#bo-salle .row,#te-salle .row,#lz-salle .row,#rf-salle .row{flex-direction:column;flex-wrap:nowrap;gap:1vh}
 #bar-souris,#pe-souris{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);display:none}
 #pe-salle{bottom:auto;top:11vh}
 #bo-salle .seg{flex-wrap:wrap;justify-content:center}
-#bo-souris,#te-souris,#lz-souris{position:fixed;right:2vw;bottom:24vh;display:none}
+#bo-souris,#te-souris,#lz-souris,#rf-souris{position:fixed;right:2vw;bottom:24vh;display:none}
 #te-salle .seg{flex-wrap:wrap;justify-content:center}
 #te-format{font-weight:800;font-size:1.8vh;color:#1d4f8a}
 #lz-salle .seg{flex-wrap:wrap;justify-content:center}
 #lz-format{font-weight:800;font-size:1.8vh;color:#a3146a}
-#lz-souris span{background:#080c18e6;color:#fff;font-weight:800;font-size:1.8vh;padding:1vh 1.2vw;border-radius:1.4vh}
+#lz-souris span,#rf-souris span{background:#080c18e6;color:#fff;font-weight:800;font-size:1.8vh;padding:1vh 1.2vw;border-radius:1.4vh}
 #pe-souris{left:auto;right:2vw;bottom:24vh;transform:none}
 #centre{position:fixed;inset:0;display:none;place-items:center;pointer-events:none}
 #centre .big{font-size:22vh;color:#fff;-webkit-text-stroke:1.2vh var(--c,var(--red));paint-order:stroke;animation:pulse .8s ease-out}
@@ -156,9 +161,13 @@ body:not([data-jeu=pull]) .cross{display:none}
       <div id="etat">Connexion au serveur…</div>
     </section>
     <section class="jeux" aria-label="Choisir un jeu">
+      <button class="jeu raft" data-jeu="raft">
+        <img src="raft/vignette.jpg?v=8" alt="" loading="lazy">
+        <div class="txt"><h2>PROUT-RAFTING<span class="neuf">NOUVEAU</span></h2><span class="meta">Descente en équipe · 1 à 4 joueurs</span><span class="desc">Tous sur le même radeau : vos prouts le poussent. Gare aux ronces !</span><span class="jouer">Jouer</span></div>
+      </button>
       <button class="jeu laser" data-jeu="laser">
         <img src="laser/vignette.jpg?v=8" alt="" loading="lazy">
-        <div class="txt"><h2>ZONE LASER<span class="neuf">NOUVEAU</span></h2><span class="meta">Arène de nuit · 1 à 4 joueurs</span><span class="desc">Cachez-vous 5 secondes, puis tout le monde apparaît, laser en main. Le dernier debout gagne.</span><span class="jouer">Jouer</span></div>
+        <div class="txt"><h2>ZONE LASER</h2><span class="meta">Arène de nuit · 1 à 4 joueurs</span><span class="desc">Cachez-vous 5 secondes, puis tout le monde apparaît, laser en main. Le dernier debout gagne.</span><span class="jouer">Jouer</span></div>
       </button>
       <button class="jeu tennis" data-jeu="tennis">
         <img src="tennis/vignette.jpg?v=8" alt="" loading="lazy">
@@ -292,6 +301,19 @@ body:not([data-jeu=pull]) .cross{display:none}
       <button id="te-go" disabled>Lancer le match</button><button class="sec vers-menu">Menu</button>
     </div>
   </section>
+  <section id="rf-salle" aria-label="PROUT-RAFTING">
+    <h2>PROUT-RAFTING</h2>
+    <ol>
+      <li>Tout le monde est sur le même radeau. Sur votre téléphone, touchez le bord du radeau pour choisir votre place.</li>
+      <li>Appuyez sur PROUT : votre prout pousse le radeau de l'autre côté. Mettez-vous derrière pour avancer, sur le côté pour tourner.</li>
+      <li>Une ronce touche le radeau ? Il crève et repart de la dernière bouée. Arrivez le plus vite possible !</li>
+    </ol>
+    <div class="row">
+      <span id="rf-format"></span>
+      <button id="rf-go" disabled>Lancer la descente</button><button class="sec vers-menu">Menu</button>
+    </div>
+  </section>
+  <div id="rf-souris" class="row"><span>Clavier : flèches pour changer de place · espace pour péter</span></div>
   <section id="lz-salle" aria-label="ZONE LASER">
     <h2>ZONE LASER</h2>
     <ol>

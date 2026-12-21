@@ -99,11 +99,14 @@
       if (jeu === 'bowling') { ecran('bo-m'); majBowling(d); }
       if (jeu === 'tennis') { ecran('te-m'); majTennis(d); }
       if (jeu === 'laser') { ecran('lz-m'); majLaser(d); }
+      if (jeu === 'raft') { ecran('rf-m'); majRaft(d); }
       return;
     }
     if (d.t === 'pn') { grignote(); return; }
     if (d.t === 'te') { retourTennis(d.ev); return; }
     if (d.t === 'la') { retourLaser(d.ev); return; }
+    if (d.t === 'rf') { rfMaj(d); return; }
+    if (d.t === 'rfe') { retourRaft(d.ev); return; }
     if (d.t === 'lz') { lzPos = d; carteLaser(); return; }
     if (d.t === 'pc') { majCombat(d); return; }
     if (d.t === 'touche') {
@@ -712,6 +715,104 @@
   $('#lz-go').onclick = () => envoyer({ t: 'lancer' });
   $('#lz-menu').onclick = () => envoyer({ t: 'menu' });
   addEventListener('resize', carteLaser);
+
+  // ================= PROUT-RAFTING =================
+  // Le radeau vu de dessus (le haut = l'aval, comme sur la télé). On touche le bord pour choisir sa
+  // place ; la flèche montre où le prout poussera le radeau. Le gros bouton : PROUT !
+  let rfD = null, rfPl = [], rfGaz = 1, rfCible = null, rfMsgT = 0, rfFlash = 0, rfEnvoi = 0;
+  function majRaft(d) {
+    rfD = d; rfPl = d.places || rfPl; rfGaz = d.gaz ?? rfGaz;
+    const enJeu = d.phase === 'jeu';
+    $('#rf-go').style.display = enJeu ? 'none' : '';
+    $('#rf-menu').style.display = enJeu ? 'none' : '';
+    $('#rf-m').classList.toggle('off', enJeu && d.etape === 'plouf');
+    $('#rf-score').textContent = enJeu ? `${d.prouts || 0} 💨` : '';
+    $('#rf-titre').textContent = d.etape === 'depart' ? `PRÊTS ? ${d.reste || ''}` : d.etape === 'course' ? 'PROUTEZ !' : d.etape === 'plouf' ? 'CREVÉ !' : d.etape === 'arrivee' ? 'ARRIVÉE !' : 'PROUT-RAFTING';
+    if (performance.now() > rfMsgT) {
+      const x = $('#rf-texte');
+      if (d.phase === 'salle') x.textContent = `Touchez le bord du radeau pour choisir votre place. ${d.nb > 1 ? `${d.nb} joueurs à bord.` : 'Seul à bord ? Ça marche aussi !'} Lancez quand tout le monde est là.`;
+      else if (d.phase === 'fin') x.textContent = 'Bien joué, l\'équipage !';
+      else if (d.etape === 'depart') x.textContent = 'Choisissez votre place : votre prout pousse le radeau dans le sens de la flèche.';
+      else if (d.etape === 'course') x.textContent = 'Regardez la télé ! Évitez les ronces, sinon le radeau crève.';
+      else if (d.etape === 'plouf') x.textContent = d.bouee ? `Retour à la bouée ${d.bouee}…` : 'Retour au départ…';
+      else if (d.etape === 'arrivee') x.textContent = 'Vous avez réussi !';
+    }
+    dessineRadeau();
+  }
+  function rfMaj(d) { rfPl = d.pl; rfGaz = d.gaz; if (rfD) rfD.prouts = d.prouts; $('#rf-score').textContent = rfD && rfD.phase === 'jeu' ? `${d.prouts} 💨` : ''; dessineRadeau(); }
+  function retourRaft(ev) {
+    const x = $('#rf-texte'); const msg = (t, d = 1400) => { x.textContent = t; rfMsgT = performance.now() + d; };
+    if (ev === 'prout') vibre([25, 15, 25, 15, 40]);
+    else if (ev === 'sec') { vibre(10); msg('Plus de gaz… attendez une seconde !', 1000); }
+    else if (ev === 'creve') { vibre([300, 80, 300]); msg('Les ronces ont crevé le radeau !', 2000); }
+    else if (ev === 'coince') { vibre([20, 20, 20]); msg('Coincés ? Reculez un peu, puis poussez sur le côté !', 2500); }
+    else if (ev === 'arrivee') vibre([40, 40, 160]);
+  }
+  function dessineRadeau() {
+    const c = $('#rf-radeau'); if (!rfD) return;
+    const r = c.getBoundingClientRect(); if (!r.width) return;
+    const k = Math.min(devicePixelRatio || 1, 2);
+    if (c.width !== Math.round(r.width * k) || c.height !== Math.round(r.height * k)) { c.width = Math.round(r.width * k); c.height = Math.round(r.height * k); }
+    const g = c.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0);
+    const w = r.width, h = r.height, R = Math.min(w, h) * .34, cx = w / 2, cy = h / 2;
+    g.clearRect(0, 0, w, h);
+    // l'eau et le sens du courant
+    g.fillStyle = '#ffffff55'; g.font = '800 12px Nunito,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('▲ AVAL (vers l\'arrivée) ▲', cx, Math.max(10, cy - R * 1.42));
+    // le boudin du radeau
+    g.lineWidth = R * .26; g.strokeStyle = '#ffc83a'; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.stroke();
+    g.lineWidth = 3; g.strokeStyle = '#e8433a'; g.beginPath(); g.arc(cx, cy, R + R * .13, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(cx, cy, R - R * .13, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = '#e9d7b0'; g.beginPath(); g.arc(cx, cy, R - R * .14, 0, Math.PI * 2); g.fill();
+    const moi = rfPl.find((p) => p[0] === monSlot);
+    const aff = rfCible ?? (moi ? moi[1] : null);
+    // la flèche : le radeau part à l'opposé de votre place
+    if (aff !== null) {
+      const ux = -Math.cos(aff), uy = Math.sin(aff);
+      const col = getComputedStyle(document.documentElement).getPropertyValue('--c').trim() || '#fff';
+      g.strokeStyle = '#fff'; g.fillStyle = '#fff'; g.lineWidth = 7; g.lineCap = 'round';
+      const x1 = cx + ux * R * .55, y1 = cy + uy * R * .55;
+      g.beginPath(); g.moveTo(cx - ux * R * .2, cy - uy * R * .2); g.lineTo(x1, y1); g.stroke();
+      g.beginPath(); g.moveTo(x1 + ux * 16, y1 + uy * 16); g.lineTo(x1 - uy * 13, y1 + ux * 13); g.lineTo(x1 + uy * 13, y1 - ux * 13); g.closePath(); g.fill();
+      // le nuage, derrière vous
+      g.fillStyle = '#c6f05acc';
+      for (const [d, rr] of [[1.32, 13], [1.5, 10], [1.4, 9]]) { const a = aff + (rr - 10) * .05; g.beginPath(); g.arc(cx + Math.cos(a) * R * d, cy - Math.sin(a) * R * d, rr, 0, Math.PI * 2); g.fill(); }
+      void col;
+    }
+    for (const [slot, th] of rfPl) {
+      const a = slot === monSlot && rfCible !== null ? rfCible : th;
+      const x = cx + Math.cos(a) * R, y = cy - Math.sin(a) * R, moiP = slot === monSlot;
+      g.fillStyle = ['#e8433a', '#2f7de1', '#f2a900', '#8b4fd8'][slot] || '#888';
+      g.strokeStyle = '#fff'; g.lineWidth = moiP ? 4 : 2;
+      g.beginPath(); g.arc(x, y, moiP ? 17 : 12, 0, Math.PI * 2); g.fill(); g.stroke();
+      if (moiP) { g.fillStyle = '#fff'; g.font = '800 12px Nunito,sans-serif'; g.fillText('VOUS', x, y + (y > cy ? 30 : -30)); }
+    }
+    // la jauge de gaz sur le bouton
+    $('#rf-gaz').style.width = Math.round(rfGaz * 100) + '%';
+    $('#rf-prout').classList.toggle('vide', rfGaz < .25);
+  }
+  {
+    const c = $('#rf-radeau'); let pid = null;
+    const viser = (e, fin) => {
+      const r = c.getBoundingClientRect();
+      const a = Math.atan2(-(e.clientY - (r.top + r.height / 2)), e.clientX - (r.left + r.width / 2));
+      rfCible = fin ? null : a;
+      const t = performance.now();
+      if (fin || t - rfEnvoi > 60) { rfEnvoi = t; envoyer({ t: 'place', a: +a.toFixed(3) }); }
+      if (fin) { const moi = rfPl.find((p) => p[0] === monSlot); if (moi) moi[1] = a; }
+      dessineRadeau();
+    };
+    c.addEventListener('pointerdown', (e) => { e.preventDefault(); pid = e.pointerId; try { c.setPointerCapture(pid); } catch {} vibre(8); viser(e); });
+    c.addEventListener('pointermove', (e) => { if (e.pointerId === pid) viser(e); });
+    const lacher = (e) => { if (e.pointerId !== pid) return; pid = null; viser(e, true); };
+    c.addEventListener('pointerup', lacher); c.addEventListener('pointercancel', lacher);
+  }
+  $('#rf-prout').addEventListener('pointerdown', (e) => {
+    e.preventDefault(); envoyer({ t: 'prout' });
+    const b = $('#rf-prout'); b.classList.add('flash'); clearTimeout(rfFlash); rfFlash = setTimeout(() => b.classList.remove('flash'), 140);
+  });
+  $('#rf-go').onclick = () => envoyer({ t: 'lancer' });
+  $('#rf-menu').onclick = () => envoyer({ t: 'menu' });
+  addEventListener('resize', dessineRadeau);
 
   // ================= TENNIS =================
   // On balance le téléphone comme une raquette : la vitesse de rotation donne la force.

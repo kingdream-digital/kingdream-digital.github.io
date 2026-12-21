@@ -85,6 +85,22 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
 #lz-feu.flash{background:radial-gradient(circle,#fff,#ff7ab8)}
 #lz-m.off #lz-cmd{opacity:.35;pointer-events:none}
 
+/* prout-rafting */
+.choix .raft{background:linear-gradient(160deg,#4fc3ea,#1a7fb0 60%,#3f8a2c);box-shadow:0 8px 0 #0d4a66;color:#fff;text-shadow:0 2px 0 #0d4a66}
+#rf-m{background:linear-gradient(#5fc6ea,#1f86b8 55%,#14628c);color:#fff}
+#rf-m .nom{color:#fff}
+#rf-m .score{color:#d4ff6a;font-size:24px}
+#rf-titre{margin:0;text-align:center;font-size:30px;line-height:1.05;color:#d4ff6a;text-shadow:0 3px 0 #0d4a66}
+#rf-texte{margin:0;text-align:center;font-weight:800;font-size:15px;color:#fff;min-height:40px}
+#rf-milieu{flex:1;min-height:0;position:relative}
+#rf-radeau{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#rf-prout{min-height:min(26vh,200px);border-radius:30px;font-size:40px;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 35%,#c6f05a,#6c9c1c);box-shadow:0 8px 0 #3d5a0c;color:#1d2a05;text-shadow:0 2px 0 #ffffff66}
+#rf-prout small{display:block;font:800 14px Nunito,sans-serif;opacity:.85}
+#rf-prout.flash{background:radial-gradient(circle,#f4ffc0,#a6d43a)}
+#rf-prout.vide{filter:grayscale(.75) brightness(.85)}
+#rf-gaz{position:absolute;left:0;bottom:0;height:9px;background:#fff;border-radius:0 6px 6px 0;transition:width .12s}
+#rf-m.off #rf-prout{opacity:.4;pointer-events:none}
+
 /* bowling */
 #bo-m{background:radial-gradient(circle at 50% 0,#3a1a6a,#120a2a 70%);color:#fff}
 #bo-m .nom{color:#fff}
@@ -191,6 +207,7 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
   <h2>Choisissez un jeu</h2>
   <p>Il s'ouvre sur la télé pour tout le monde.</p>
   <div class="choix">
+    <button class="raft" data-choix="raft"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M0 60q15-8 30 0t30 0 30 0 30 0" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/><ellipse cx="54" cy="52" rx="34" ry="13" fill="#ffc83a" stroke="#e8433a" stroke-width="5"/><circle cx="40" cy="38" r="8" fill="#e8433a"/><circle cx="66" cy="36" r="8" fill="#2f7de1"/><g fill="#c6f05a" opacity=".9"><circle cx="96" cy="34" r="9"/><circle cx="108" cy="26" r="7"/><circle cx="104" cy="44" r="6"/></g></svg>PROUT-RAFTING<span>Tous sur le radeau · c'est vous le moteur</span></button>
     <button class="laser" data-choix="laser"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M60 6l40 23v22L60 74 20 51V29z" fill="none" stroke="#ff3d9a" stroke-width="3"/><path d="M8 62L70 30l40 40" fill="none" stroke="#36e3ff" stroke-width="3"/><circle cx="70" cy="30" r="5" fill="#fff"/></svg>ZONE LASER<span>Cachez-vous, puis tirez · joystick + FEU</span></button>
     <button class="pull" data-choix="pull"><svg viewBox="0 0 120 80" aria-hidden="true"><ellipse cx="24" cy="18" rx="16" ry="7" fill="#fff" opacity=".85"/><path d="M8 74 Q50 10 86 34" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 6" opacity=".8"/><circle cx="90" cy="38" r="20" fill="none" stroke="#e8433a" stroke-width="4"/><path d="M90 12v10M90 54v10M64 38h10M106 38h10" stroke="#fff" stroke-width="3"/><ellipse cx="90" cy="38" rx="12" ry="4.5" fill="#ff7a1f"/></svg>PULL !<span>Ball-trap · le téléphone sert de fusil</span></button>
     <button class="peche" data-choix="peche"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M112 80 Q100 10 46 8" stroke="#3b2412" stroke-width="3" fill="none"/><path d="M46 8V52" stroke="#fff" stroke-width="1.2"/><ellipse cx="46" cy="58" rx="16" ry="4" fill="none" stroke="#fff" stroke-width="1.5"/><g transform="translate(46 54)"><rect x="-1" y="-10" width="2" height="6" fill="#1673b8"/><path d="M-5 0a5 5 0 0 1 10 0z" fill="#fff"/><path d="M-5 0a5 6 0 0 0 10 0z" fill="#e8433a"/></g><g transform="translate(86 54) rotate(-15)"><path d="M-20 0l-9-7v14z" fill="#9c6a22"/><ellipse rx="21" ry="8" fill="#c99a3e"/><circle cx="13" cy="-2" r="2.5" fill="#fff"/><circle cx="13.5" cy="-2" r="1.2" fill="#14202b"/></g></svg>LA PÊCHE<span>Au bord de l'étang · le téléphone sert de canne</span></button>
@@ -294,6 +311,15 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
   <div id="lz-milieu"><canvas id="lz-carte"></canvas><div id="lz-vies"></div></div>
   <div id="lz-cmd"><div id="lz-joy"><div id="lz-bouton"></div></div><button id="lz-feu">FEU</button></div>
   <div class="modes"><button class="sec" id="lz-go">Lancer la partie</button><button class="sec" id="lz-menu">Menu</button></div>
+</section>
+
+<section id="rf-m" class="ecran">
+  <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="rf-score"></div></div>
+  <h2 id="rf-titre">PROUT-RAFTING</h2>
+  <p id="rf-texte"></p>
+  <div id="rf-milieu"><canvas id="rf-radeau"></canvas></div>
+  <button id="rf-prout">PROUT !<small>votre prout pousse le radeau</small><span id="rf-gaz"></span></button>
+  <div class="modes"><button class="sec" id="rf-go">Lancer la descente</button><button class="sec" id="rf-menu">Menu</button></div>
 </section>
 
 <div class="voile" id="voile"><img id="vAv" alt="" style="display:none"><div class="big" id="vGrand"></div><p id="vTexte"></p><button id="vRejouer">Rejouer</button><button class="sec" id="vMenu">Menu</button></div>

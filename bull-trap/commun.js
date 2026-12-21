@@ -59,6 +59,10 @@ export const SON = {
   zap: () => { sonBruit(2600, 2, .45, .2, 'bandpass', 600); sonOsc(320, 70, .25, .28, 'square'); },
   boum: () => { sonBruit(900, .7, .8, .6, 'lowpass', 120); sonOsc(140, 40, .5, .5, 'sine'); },
   alarme: () => { sonOsc(880, 640, .1, .14, 'square'); },
+  // un prout de dessin animé : grondement grave, vibrato rapide et souffle
+  prout: (h = 1) => { const d = .32 + Math.random() * .2; for (let i = 0; i < 9; i++) sonOsc((95 + Math.random() * 40) * h, (70 + Math.random() * 30) * h, .2, .05, i % 2 ? 'sawtooth' : 'square', i * d / 9); sonBruit(320 * h, 1.2, .3, d, 'lowpass', 140); },
+  pschit: () => { sonBruit(5200, .8, .5, .7, 'highpass', 1800); sonOsc(600, 90, .15, .3, 'triangle'); },
+  plouf: () => { sonBruit(700, .8, .6, .5, 'lowpass', 160); sonOsc(380, 90, .2, .25, 'sine'); sonBruit(2400, 2, .18, .3, 'bandpass', 900, .08); },
   rigole: () => [392, 370, 349, 262].forEach((f, i) => sonOsc(f, f * .97, .18, i === 3 ? .7 : .25, 'triangle', i * .28)),
 };
 const btnSon = $('#son');

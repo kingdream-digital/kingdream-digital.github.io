@@ -1,4 +1,4 @@
-# Soirée jeux : ZONE LASER, TENNIS, PULL !, BARILLET, LA PÊCHE et BOWLING FOU
+# Soirée jeux : PROUT-RAFTING, ZONE LASER, TENNIS, PULL !, BARILLET, LA PÊCHE et BOWLING FOU
 
 Des jeux entre amis : la **télé** affiche le jeu et chaque **téléphone** sert de manette. On peut
 jouer jusqu'à 4 dans la même pièce. Un menu permet de choisir le jeu, puis d'y revenir pour passer
@@ -20,6 +20,18 @@ Tous les jeux partagent le même personnage : une mascotte ronde, façon jouet e
 dans Blender. Chaque joueur a sa couleur (J1 rouge, J2 bleu, J3 jaune, J4 violet) et sa coiffure.
 Ses portraits (normal, joie, peur, KO) et sa vue de dos sont dans `persos/`. On la retrouve dans
 le salon, sur le podium, sur le téléphone et dans chaque jeu.
+
+## PROUT-RAFTING (1 à 4 joueurs, en équipe)
+
+- Toute l'équipe sur un seul radeau rond qui descend lentement une rivière (rendue dans Blender :
+  berges, arbres, rochers, ronces, bouées et arrivée). La caméra suit le radeau.
+- Sur son téléphone, chacun **touche le bord du radeau** pour choisir sa place, puis appuie sur
+  **PROUT** : le prout part vers l'extérieur et pousse le radeau **de l'autre côté**. Derrière, on
+  avance ; sur le côté, on tourne ; devant, on freine. Chaque prout coûte du gaz, qui revient vite.
+- Les **ronces** crèvent le radeau au moindre contact : tout le monde tombe à l'eau et l'on repart de
+  la dernière **bouée** passée (3 bouées, puis l'arrivée). Les rochers et les berges font rebondir.
+- On joue contre le chrono ; le meilleur temps reste en mémoire sur la télé. À la fin, le classement
+  des prouts désigne le « pétomane en chef ». Au clavier : flèches pour changer de place, espace.
 
 ## ZONE LASER (1 à 4 joueurs, l'ordinateur complète)
 
@@ -96,10 +108,11 @@ Sur la télé, le bouton **Jouer à la souris** permet de tester sans téléphon
 
 - C'est une page statique, sans installation ni étape de build :
   - pour la télé : `index.html` et `hote.js` (menu, joueurs, réseau), `pull.js` (PULL ! en 3D),
-    `rendu2d.js` (rendu 2D de secours), `barillet.js` (BARILLET), `peche.js` (LA PÊCHE), `bowling.js` (BOWLING FOU), `tennis.js` (TENNIS), `laser.js` (ZONE LASER), `mascotte.js` (la mascotte),
+    `rendu2d.js` (rendu 2D de secours), `barillet.js` (BARILLET), `peche.js` (LA PÊCHE), `bowling.js` (BOWLING FOU), `tennis.js` (TENNIS), `laser.js` (ZONE LASER), `raft.js` (PROUT-RAFTING), `mascotte.js` (la mascotte),
     `commun.js` (sons et outils) ;
   - les images rendues dans Blender : `tennis/` (stade, filet, planches d'animation des joueurs),
-    `laser/` (arène, murs avant, mascottes armées en 8 directions)
+    `laser/` (arène, murs avant, mascottes armées en 8 directions),
+    `raft/` (17 bandes de rivière, radeau, mascottes en 8 directions, tracé du parcours)
     et `persos/` (portraits de la mascotte) ;
   - pour le téléphone : `manette.html` et `manette.js` ;
   - les réglages partagés sont dans `reseau.js`, et les bibliothèques (Three.js, PeerJS, QR code,

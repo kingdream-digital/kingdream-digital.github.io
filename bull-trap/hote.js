@@ -7,6 +7,7 @@ import { creerPeche } from './peche.js?v=8';
 import { creerBowling } from './bowling.js?v=8';
 import { creerTennis } from './tennis.js?v=8';
 import { creerLaser } from './laser.js?v=8';
+import { creerRaft } from './raft.js?v=8';
 import { chargerMascotte, urlBuste } from './mascotte.js?v=8';
 chargerMascotte();
 
@@ -17,7 +18,7 @@ const hote = {
   diffuser(msg) { joueurs.forEach((j) => hote.envoyer(j, msg)); },
   afficherFin, cacherFin,
 };
-const JEUX = { pull: creerPull(hote), barillet: creerBarillet(hote), peche: creerPeche(hote), bowling: creerBowling(hote), tennis: creerTennis(hote), laser: creerLaser(hote) };
+const JEUX = { pull: creerPull(hote), barillet: creerBarillet(hote), peche: creerPeche(hote), bowling: creerBowling(hote), tennis: creerTennis(hote), laser: creerLaser(hote), raft: creerRaft(hote) };
 let jeu = null; // null = menu
 
 // ---------- Menu et changement de jeu ----------
