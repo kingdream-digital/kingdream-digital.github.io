@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BOOMIX · Votre téléphone devient une manette !</title>
+<meta name="description" content="Sept jeux délirants sur la télé, et chacun joue avec son téléphone. Pas de console, rien à installer : on scanne le QR code et la soirée commence.">
+<meta name="theme-color" content="#0d0622">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BOOMIX · Votre téléphone devient une manette !">
+<meta property="og:description" content="Sept jeux délirants sur la télé, et chacun joue avec son téléphone. Rien à installer.">
+<meta property="og:image" content="https://kingdream-digital.github.io/boomix/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://kingdream-digital.github.io/boomix/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/icone180.png">
+<link rel="preload" href="polices/LuckiestGuy-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="img/lama/face.webp" as="image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap">
+<link rel="stylesheet" href="site.css?v=1">
+</head>
+<body>
+
+<!-- l'ouverture : les anneaux se chargent, puis BOUM -->
+<div id="ouverture" aria-hidden="true">
+  <div class="anneaux"><i></i><i></i><i></i></div>
+  <img class="o-mot" src="img/mot.webp" alt="">
+</div>
+
+<div class="aurore" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<canvas id="eclats" aria-hidden="true"></canvas>
+
+<header class="barre">
+  <a class="b-logo" href="#haut" aria-label="BOOMIX, retour en haut"><img src="img/mot.webp" alt="BOOMIX"></a>
+  <nav>
+    <a href="#comment">Comment ça marche</a>
+    <a href="#jeux">Les jeux</a>
+    <a href="#perso">Votre perso</a>
+    <a href="#details">Les détails</a>
+  </nav>
+  <a class="btn btn-mini boum" href="https://kingdream-digital.github.io/bull-trap/" target="_blank" rel="noopener">Jouer</a>
+</header>
+
+<main id="haut">
+
+<!-- ================================================================ LE HÉROS -->
+<section class="heros">
+  <div class="h-texte">
+    <p class="surtitre rv">La soirée jeux qui tient dans votre poche</p>
+    <h1 class="h-titre">
+      <img class="h-mot rv" src="img/mot.webp" alt="BOOMIX" width="1094" height="331">
+      <span class="h-slogan rv">Votre téléphone devient une <em>manette&nbsp;!</em></span>
+    </h1>
+    <p class="h-intro rv">Sept jeux délirants sur la télé, et chacun joue avec son téléphone. Pas de console, rien à installer&nbsp;: on scanne, on s'habille, on vote… <b>BOUM, c'est parti.</b></p>
+    <div class="h-actions rv">
+      <a class="btn boum" href="https://kingdream-digital.github.io/bull-trap/" target="_blank" rel="noopener"><span>Lancer une partie</span></a>
+      <a class="btn btn-verre" href="#jeux">Voir les 7 jeux</a>
+    </div>
+    <ul class="h-puces rv">
+      <li><b>1 à 4</b> joueurs</li>
+      <li><b>0</b> appli à installer</li>
+      <li><b>7</b> jeux</li>
+    </ul>
+  </div>
+
+  <div class="h-lama" id="lama">
+    <div class="l-halo"></div>
+    <div class="l-sol"></div>
+    <div class="l-flotte">
+      <canvas id="lamaToile" aria-hidden="true"></canvas>
+      <img id="lamaFace" src="img/lama/face.webp" alt="Le lama BOOMIX en 3D : lunettes de soleil, sweat violet, pouce levé et téléphone-manette à la main" width="1100" height="1203">
+    </div>
+    <p class="l-aide"><span>⟵</span> Faites-le tourner <span>⟶</span></p>
+  </div>
+
+  <a class="h-descendre" href="#comment" aria-label="Descendre"><i></i></a>
+</section>
+
+<!-- les bandeaux qui défilent -->
+<div class="bandeaux" aria-hidden="true">
+  <div class="bandeau b1"><div class="piste">
+    <span>PROUT-RAFTING</span><span>ZONE LASER</span><span>TENNIS</span><span>PULL&nbsp;!</span><span>BARILLET</span><span>LA PÊCHE</span><span>BOWLING FOU</span>
+    <span>PROUT-RAFTING</span><span>ZONE LASER</span><span>TENNIS</span><span>PULL&nbsp;!</span><span>BARILLET</span><span>LA PÊCHE</span><span>BOWLING FOU</span>
+  </div></div>
+  <div class="bandeau b2"><div class="piste">
+    <span>Votre téléphone devient une manette !</span><span>Rien à installer</span><span>Votez, jouez, rejouez</span><span>Votre perso dans tous les jeux</span>
+    <span>Votre téléphone devient une manette !</span><span>Rien à installer</span><span>Votez, jouez, rejouez</span><span>Votre perso dans tous les jeux</span>
+  </div></div>
+</div>
+
+<!-- ================================================================ COMMENT ÇA MARCHE -->
+<section class="comment" id="comment">
+  <header class="tete-section">
+    <p class="surtitre rv">Comment ça marche</p>
+    <h2 class="titre-boom rv">De zéro à <em>BOUM</em>,<br>en cinq gestes.</h2>
+  </header>
+
+  <div class="c-grille">
+    <ol class="c-etapes">
+      <li class="c-etape" data-tv="img/ecrans/tv_accueil.webp" data-tel="">
+        <span class="c-num">1</span>
+        <h3>Ouvrez BOOMIX sur la télé</h3>
+        <p>Le navigateur de la télé suffit. Sinon, un ordinateur branché en HDMI ou une recopie d'écran. La télé affiche un QR code et un code de partie.</p>
+      </li>
+      <li class="c-etape" data-tv="img/ecrans/tv_accueil.webp" data-tel="img/ecrans/tel_bienvenue.webp">
+        <span class="c-num">2</span>
+        <h3>Scannez le QR code</h3>
+        <p>Chaque joueur vise le code avec l'appareil photo de son téléphone. Pas d'appli, pas de compte&nbsp;: un prénom, et vous êtes dans la partie.</p>
+      </li>
+      <li class="c-etape" data-tv="img/ecrans/tv_vestiaire.webp" data-tel="img/ecrans/tel_vestiaire.webp">
+        <span class="c-num">3</span>
+        <h3>Habillez votre personnage</h3>
+        <p>Tenue, couleurs, chapeau, lunettes… Vous l'habillez sur votre téléphone, et la télé le montre en direct.</p>
+      </li>
+      <li class="c-etape" data-tv="img/ecrans/tv_annonce.webp" data-tel="img/ecrans/tel_vote.webp">
+        <span class="c-num">4</span>
+        <h3>Votez pour un jeu</h3>
+        <p>Chacun touche le jeu qu'il veut. Le plus demandé se lance&nbsp;; en cas d'égalité, une roulette tranche. 3, 2, 1…</p>
+      </li>
+      <li class="c-etape" data-tv="video/raft.mp4" data-tel="img/ecrans/tel_raft.webp">
+        <span class="c-num">5</span>
+        <h3>Jouez&nbsp;!</h3>
+        <p>Votre téléphone se transforme&nbsp;: raquette, canne à pêche, fusil de ball-trap… ou gros bouton PROUT. Une partie finie&nbsp;? On revient au menu, sans se reconnecter.</p>
+      </li>
+    </ol>
+
+    <div class="c-scene">
+      <div class="c-scene-in">
+        <div class="tele">
+          <div class="tele-ecran">
+            <img class="ecr actif" src="img/ecrans/tv_accueil.webp" alt="L'écran d'accueil de BOOMIX sur la télé">
+            <img class="ecr" alt="">
+            <video class="ecr" muted loop playsinline preload="none"></video>
+          </div>
+          <div class="tele-pied"></div>
+        </div>
+        <div class="tel">
+          <div class="tel-ecran">
+            <img class="ecr" alt="">
+            <img class="ecr" alt="">
+          </div>
+          <i class="tel-ilot"></i>
+        </div>
+        <div class="c-ondes" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ LES JEUX -->
+<section class="jeux" id="jeux">
+  <div class="j-colle">
+    <header class="tete-section j-tete">
+      <p class="surtitre rv">La collection</p>
+      <h2 class="titre-boom rv"><em>7 jeux.</em> Zéro temps mort.</h2>
+      <p class="j-aide rv">Passez sur une carte pour voir une vraie partie.</p>
+    </header>
+    <div class="j-fenetre">
+      <div class="j-rail" id="rail"></div>
+    </div>
+    <div class="j-progression"><i id="jProg"></i></div>
+  </div>
+</section>
+
+<!-- ================================================================ LE PERSO -->
+<section class="perso" id="perso">
+  <header class="tete-section">
+    <p class="surtitre rv">Votre personnage</p>
+    <h2 class="titre-boom rv">Votre perso.<br><em>Dans tous les jeux.</em></h2>
+  </header>
+  <div class="p-scene rv">
+    <img src="img/equipe.webp" alt="Huit personnages BOOMIX habillés différemment, qui font la fête" loading="lazy" width="2400" height="800">
+  </div>
+  <p class="p-texte rv">Raquette en main au tennis, pistolet laser dans l'arène, assis sur la bouée du raft, canne à la main au bord de l'étang… <b>Le personnage que vous habillez sur votre téléphone, c'est lui qui joue.</b> Il est retenu sur votre téléphone pour la prochaine soirée.</p>
+  <ul class="p-chiffres">
+    <li class="rv"><b data-n="10">10</b><span>couleurs de peau</span></li>
+    <li class="rv"><b data-n="8">8</b><span>tenues</span></li>
+    <li class="rv"><b data-n="4">4</b><span>motifs</span></li>
+    <li class="rv"><b data-n="16">16</b><span>couleurs</span></li>
+    <li class="rv"><b data-n="24">24</b><span>chapeaux et capuches</span></li>
+    <li class="rv"><b data-n="11">11</b><span>accessoires</span></li>
+  </ul>
+</section>
+
+<!-- ================================================================ LES DÉTAILS -->
+<section class="details" id="details">
+  <header class="tete-section">
+    <p class="surtitre rv">Les petits détails</p>
+    <h2 class="titre-boom rv">Ceux qui font <em>BOOM</em>.</h2>
+  </header>
+  <div class="d-grille">
+    <article class="d-carte d-vote rv">
+      <img src="img/ecrans/tv_annonce.webp" alt="L'écran « Le vote a parlé » sur la télé" loading="lazy">
+      <div><h3>Le vote a parlé</h3><p>Chacun vote sur son téléphone, la télé affiche les portraits des votants sur chaque jeu. Égalité&nbsp;? La roulette tourne.</p></div>
+    </article>
+    <article class="d-carte rv">
+      <span class="d-ico" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="15" y="6" width="18" height="34" rx="4"/><path d="M8 14c-3 5-3 12 0 17M40 14c3 5 3 12 0 17M3 10c-5 8-5 19 0 27M45 10c5 8 5 19 0 27"/></svg></span>
+      <h3>De vrais gestes</h3><p>On balance le téléphone comme une raquette, on lance la ligne d'un grand geste, on vise en le bougeant. Pas de gyroscope&nbsp;? Tout se joue aussi au doigt.</p>
+    </article>
+    <article class="d-carte rv">
+      <span class="d-ico" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="13" y="6" width="22" height="36" rx="5"/><path d="M24 34h0M5 18v12M43 18v12M9 14v20M39 14v20"/></svg></span>
+      <h3>Ça vibre</h3><p>Le poisson mord, le BOUM de l'arrivée… votre téléphone vous le fait sentir.</p>
+    </article>
+    <article class="d-carte rv">
+      <span class="d-ico" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 12h32v22H8zM18 40h12M24 34v6"/><path d="M17 23l5 5 9-10"/></svg></span>
+      <h3>Rien à installer</h3><p>BOOMIX est une page web. La télé ouvre un lien, les téléphones scannent un code. C'est tout.</p>
+    </article>
+    <article class="d-carte rv">
+      <span class="d-ico" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 5l17 10v18L24 43 7 33V15z"/><path d="M7 15l17 10 17-10M24 25v18"/></svg></span>
+      <h3>Du vrai 3D, partout</h3><p>Les décors et les personnages sont calculés à l'avance dans un logiciel de 3D. Résultat&nbsp;: le jeu tourne même sur les télés qui ne savent pas afficher de 3D.</p>
+    </article>
+    <article class="d-carte rv">
+      <span class="d-ico" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M14 6l20 18-9 2 6 12-5 2-6-12-6 7z"/></svg></span>
+      <h3>Envie d'essayer seul&nbsp;?</h3><p>Sur la télé, le bouton «&nbsp;Jouer à la souris&nbsp;» vous laisse découvrir les jeux sans téléphone.</p>
+    </article>
+    <article class="d-carte d-larges rv">
+      <span class="d-ico" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 24a16 16 0 0 1 28-10M40 24a16 16 0 0 1-28 10"/><path d="M36 6v8h-8M12 42v-8h8"/></svg></span>
+      <h3>On enchaîne</h3><p>Une partie finie, on revient au menu et on revote. Personne n'a à se reconnecter, et un ami qui arrive en cours de soirée scanne le code dans un coin de l'écran.</p>
+    </article>
+  </div>
+</section>
+
+<!-- ================================================================ LA MASCOTTE -->
+<section class="mascotte" id="mascotte">
+  <div class="m-visuel rv">
+    <div class="m-rayons" aria-hidden="true"></div>
+    <img src="img/lama/trois_quarts.webp" alt="Le lama BOOMIX en 3D, de trois quarts" loading="lazy" width="1100" height="1203">
+  </div>
+  <div class="m-texte">
+    <p class="surtitre rv">La mascotte</p>
+    <h2 class="titre-boom rv">Et lui,<br><em>c'est le lama.</em></h2>
+    <p class="rv">Lunettes de soleil, sweat violet, pouce levé et téléphone-manette à la main&nbsp;: c'est lui qui vous accueille sur la télé. Et à chaque joueur qui arrive, il saute de joie.</p>
+  </div>
+</section>
+
+<!-- ================================================================ L'APPEL FINAL -->
+<section class="final" id="jouer">
+  <div class="f-carte rv">
+    <img class="f-mot" src="img/mot.webp" alt="BOOMIX" loading="lazy">
+    <h2 class="titre-boom">Ce soir, c'est vous<br>qui faites <em>BOOM</em>.</h2>
+    <ul class="f-besoin">
+      <li>Une télé ou un ordinateur avec internet</li>
+      <li>Un téléphone par joueur</li>
+      <li>Des amis, ou la famille</li>
+    </ul>
+    <a class="btn boum btn-geant" href="https://kingdream-digital.github.io/bull-trap/" target="_blank" rel="noopener"><span>Lancer BOOMIX</span></a>
+    <p class="f-aide">Ouvrez ce lien sur l'écran que tout le monde regarde&nbsp;:</p>
+    <div class="f-lien">
+      <code>kingdream-digital.github.io/bull-trap</code>
+      <button type="button" id="copier">Copier</button>
+      <button type="button" id="partager" hidden>Envoyer</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="pied">
+  <img src="img/mot.webp" alt="BOOMIX" loading="lazy">
+  <p>Votre téléphone devient une manette&nbsp;!</p>
+  <p class="p-sign">BOOMIX, un jeu KingDream Digital · 2026</p>
+</footer>
+
+<script src="site.js?v=1" defer></script>
+</body>
+</html>

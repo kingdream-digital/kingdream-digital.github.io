@@ -1,0 +1,257 @@
+// BOOMIX · le site vitrine : ouverture, lama 3D qu'on fait tourner, scène « comment ça marche »,
+// galerie des jeux qui défile à l'horizontale avec de vraies parties, confettis.
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const souris = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const borne = (v, a, b) => Math.max(a, Math.min(b, v));
+  const JEU = 'https://kingdream-digital.github.io/bull-trap/';
+
+  // ------------------------------------------------------------ confettis (une seule toile)
+  const toile = $('#eclats'), cx = toile.getContext('2d');
+  let parts = [], tourne = false;
+  const COUL = ['#ff3fb4', '#8b3dff', '#36e3ff', '#ffc21a', '#ff7a1a', '#ffffff', '#7dff5a'];
+  function taille() { const d = Math.min(devicePixelRatio || 1, 2); toile.width = innerWidth * d; toile.height = innerHeight * d; cx.setTransform(d, 0, 0, d, 0, 0); }
+  taille(); addEventListener('resize', taille);
+  function boum(x, y, n = 90, force = 1) {
+    if (calme) return;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, v = (4 + Math.random() * 9) * force;
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 4 * force, r: Math.random() * Math.PI, vr: (Math.random() - .5) * .4,
+        w: 6 + Math.random() * 8, h: 3 + Math.random() * 5, c: COUL[i % COUL.length], vie: 1, rond: Math.random() < .25 });
+    }
+    if (!tourne) { tourne = true; requestAnimationFrame(anime); }
+  }
+  function anime() {
+    cx.clearRect(0, 0, innerWidth, innerHeight);
+    parts = parts.filter(p => p.vie > 0 && p.y < innerHeight + 40);
+    for (const p of parts) {
+      p.vy += .32; p.vx *= .985; p.vy *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.vie -= .006;
+      cx.save(); cx.globalAlpha = Math.min(1, p.vie * 2); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c;
+      if (p.rond) { cx.beginPath(); cx.arc(0, 0, p.h, 0, 7); cx.fill(); } else cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r * 2)) + 1);
+      cx.restore();
+    }
+    if (parts.length) requestAnimationFrame(anime); else { tourne = false; cx.clearRect(0, 0, innerWidth, innerHeight); }
+  }
+  // les boutons « BOUM » : confettis, puis on ouvre le jeu
+  $$('.boum').forEach(b => b.addEventListener('click', (e) => {
+    const r = b.getBoundingClientRect(); boum(r.left + r.width / 2, r.top + r.height / 2, 120);
+  }));
+
+  // ------------------------------------------------------------ l'ouverture
+  const ouv = $('#ouverture');
+  if (calme || sessionStorage.getItem('boomix-vu')) ouv.remove();
+  else {
+    sessionStorage.setItem('boomix-vu', '1');
+    const go = () => {
+      ouv.classList.add('boum');
+      setTimeout(() => { boum(innerWidth / 2, innerHeight / 2, 160, 1.3); }, 120);
+      setTimeout(() => { ouv.classList.add('parti'); document.body.classList.add('pret'); }, 900);
+      setTimeout(() => ouv.remove(), 2000);
+    };
+    const t0 = performance.now();
+    const lance = () => setTimeout(go, Math.max(0, 900 - (performance.now() - t0)));
+    if (document.readyState === 'complete') lance(); else addEventListener('load', lance, { once: true });
+    setTimeout(() => ouv.isConnected && !ouv.classList.contains('boum') && go(), 3500);
+    ouv.addEventListener('click', go, { once: true });
+  }
+
+  // ------------------------------------------------------------ apparitions
+  const parents = new Map();
+  $$('.rv').forEach(el => {
+    const p = el.parentElement, i = parents.get(p) || 0; parents.set(p, i + 1);
+    el.style.setProperty('--d', Math.min(i * .09, .6) + 's');
+  });
+  const voir = new IntersectionObserver((es) => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('vu'); voir.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -8% 0px', threshold: .12 });
+  $$('.rv').forEach(el => voir.observe(el));
+
+  // chiffres qui comptent
+  const compte = new IntersectionObserver((es) => es.forEach(e => {
+    if (!e.isIntersecting) return; compte.unobserve(e.target);
+    const b = e.target, n = +b.dataset.n, t0 = performance.now(), d = 1100;
+    if (calme) return;
+    const pas = (t) => { const k = Math.min(1, (t - t0) / d), v = 1 - Math.pow(1 - k, 3); b.textContent = Math.round(n * v); if (k < 1) requestAnimationFrame(pas); };
+    requestAnimationFrame(pas);
+  }), { threshold: .6 });
+  $$('.p-chiffres b').forEach(b => compte.observe(b));
+
+  // la barre du haut se cache quand on descend
+  let derY = scrollY; const barre = $('.barre');
+  addEventListener('scroll', () => {
+    const y = scrollY; barre.classList.toggle('cachee', y > derY && y > 300); derY = y;
+  }, { passive: true });
+
+  // ------------------------------------------------------------ le lama 3D (tour complet pré-rendu dans Blender)
+  const N = 36, zone = $('#lama'), toileL = $('#lamaToile'), face = $('#lamaFace'), cl = toileL.getContext('2d');
+  const images = new Array(N).fill(null);
+  let angle = 0, glisse = 0, vitesse = 0, survol = 0, tenu = false, derX = 0, derT = 0, repos = 0, visible = true, dessine = -1;
+  function chargerTour() {
+    const ordre = [0]; for (let k = 1; k <= N / 2; k++) { ordre.push(k % N, (N - k) % N); }
+    let i = 0;
+    const suivant = () => {
+      if (i >= ordre.length) return;
+      const n = ordre[i++]; if (images[n]) return suivant();
+      const im = new Image(); im.decoding = 'async';
+      im.onload = () => { images[n] = im; dessine = -1; suivant(); };
+      im.onerror = suivant;
+      im.src = `img/lama/tour/${String(n).padStart(2, '0')}.webp`;
+    };
+    suivant(); suivant(); suivant();
+  }
+  if (document.readyState === 'complete') chargerTour(); else addEventListener('load', chargerTour, { once: true });
+  function tailleL() { const d = Math.min(devicePixelRatio || 1, 2); toileL.width = zone.clientWidth * d; toileL.height = zone.clientHeight * d; dessine = -1; }
+  tailleL(); addEventListener('resize', tailleL);
+  zone.addEventListener('pointerdown', (e) => { tenu = true; derX = e.clientX; derT = performance.now(); vitesse = 0; zone.setPointerCapture(e.pointerId); zone.classList.add('touche'); });
+  zone.addEventListener('pointermove', (e) => {
+    if (!tenu) return;
+    const t = performance.now(), dx = e.clientX - derX; glisse += dx * .55; vitesse = dx * .55 / Math.max(8, t - derT) * 16; derX = e.clientX; derT = t;
+  });
+  const lacher = () => { if (!tenu) return; tenu = false; repos = performance.now(); };
+  zone.addEventListener('pointerup', lacher); zone.addEventListener('pointercancel', lacher);
+  if (souris) addEventListener('pointermove', (e) => { survol = (e.clientX / innerWidth - .5) * 2; }, { passive: true });
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) requestAnimationFrame(boucle); }, { threshold: 0 }).observe(zone);
+  function proche(n) { for (let k = 0; k <= N / 2; k++) { if (images[(n + k) % N]) return (n + k) % N; if (images[(n - k + N) % N]) return (n - k + N) % N; } return -1; }
+  function boucle(t) {
+    if (!tenu) {
+      glisse += vitesse; vitesse *= .93;
+      if (Math.abs(vitesse) < .05 && t - repos > 2200) {           // il revient tout doucement face à vous
+        const g = ((glisse % 360) + 540) % 360 - 180; glisse = g + (0 - g) * .025;
+      }
+    }
+    const scrollA = Math.min(scrollY, innerHeight) * .12;
+    const cible = glisse + survol * 32 + scrollA;
+    angle += (cible - angle) * .14;
+    const a = ((angle % 360) + 360) % 360;
+    const n = Math.round(a / (360 / N)) % N, m = proche(n);
+    if (m >= 0 && m !== dessine) { cl.clearRect(0, 0, toileL.width, toileL.height); cl.drawImage(images[m], 0, 0, toileL.width, toileL.height); dessine = m; }
+    const deFace = Math.min(a, 360 - a) < 4.5 && !tenu;
+    face.classList.toggle('cache', !deFace && m >= 0);
+    if (visible) requestAnimationFrame(boucle);
+  }
+  requestAnimationFrame(boucle);
+
+  // ------------------------------------------------------------ comment ça marche : la télé et le téléphone suivent les étapes
+  const etapes = $$('.c-etape'), tvs = $$('.tele-ecran .ecr'), tels = $$('.tel-ecran .ecr'), tel = $('.tel'), ondes = $('.c-ondes');
+  let tvI = 0, telI = 0, courante = -1;
+  function montrer(liste, idx, src, video) {
+    const actif = liste.find(x => x.classList.contains('actif'));
+    if (actif && (actif.getAttribute('src') || actif.dataset.src) === src) return idx;
+    let el;
+    if (video) el = liste.find(x => x.tagName === 'VIDEO');
+    else { const imgs = liste.filter(x => x.tagName === 'IMG' && x !== actif); el = imgs[0]; }
+    if (video) { if (el.getAttribute('src') !== src) el.src = src; el.play().catch(() => {}); }
+    else { el.src = src; }
+    const montre = () => { liste.forEach(x => x.classList.toggle('actif', x === el)); liste.forEach(x => { if (x.tagName === 'VIDEO' && x !== el) x.pause(); }); };
+    if (!video && !el.complete) el.onload = montre; else montre();
+    return idx;
+  }
+  function etape(i) {
+    if (i === courante) return; courante = i;
+    etapes.forEach((e, k) => e.classList.toggle('actif', k === i));
+    const e = etapes[i], tv = e.dataset.tv, t = e.dataset.tel;
+    montrer(tvs, i, tv, /\.mp4$/.test(tv));
+    tel.classList.toggle('vu', !!t);
+    if (t) montrer(tels, i, t, false);
+    ondes.classList.toggle('vu', i === 1);
+  }
+  const obsEtapes = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) etape(etapes.indexOf(e.target)); }), { rootMargin: '-45% 0px -45% 0px' });
+  etapes.forEach(e => obsEtapes.observe(e));
+  etape(0);
+
+  // ------------------------------------------------------------ les jeux
+  const JEUX = [
+    { id: 'raft', nom: 'PROUT-<em>RAFTING</em>', c: '#c6f05a', acc: 'Tous sur la même bouée, et c\'est vous le moteur.',
+      desc: 'Faites glisser le gros bouton PROUT pour vous placer, touchez-le pour pousser la bouée. Une ronce, et tout le monde finit à l\'eau.', joueurs: '1 à 4 · en équipe', geste: 'Le téléphone : un bouton PROUT' },
+    { id: 'laser', nom: 'ZONE <em>LASER</em>', c: '#ff3fb4', acc: 'Cachez-vous en secret… puis tout le monde apparaît d\'un coup.',
+      desc: 'Joystick et bouton FEU. Les lasers rebondissent sur les murs, la zone rétrécit. Le dernier debout gagne la manche.', joueurs: '1 à 4 · l\'ordinateur complète', geste: 'Le téléphone : joystick + FEU' },
+    { id: 'tennis', nom: '<em>TENNIS</em>', c: '#7dff5a', acc: 'Balancez le téléphone comme une raquette.',
+      desc: 'Frappez tôt pour le croisé, tard pour la ligne, fort pour une balle qui fuse. En simple ou en double, sur un court central.', joueurs: '1 à 4 · simple ou double', geste: 'Le téléphone : une raquette' },
+    { id: 'pull', nom: 'PULL <em>!</em>', c: '#ff7a1a', acc: 'Le ball-trap où votre téléphone sert de fusil.',
+      desc: 'Visez en bougeant le téléphone, tirez, puis glissez les cartouches pour recharger. Un doublé rapporte un point de plus.', joueurs: '1 à 4', geste: 'Le téléphone : un fusil' },
+    { id: 'barillet', nom: 'BARILLET', c: '#ff5a5a', acc: 'Autour de la table, chacun son tour : « Clic »… ou « PAN » ?',
+      desc: 'Faites tourner le barillet du doigt, maintenez la détente et croisez les doigts. Le perdant finit sous les confettis et la peinture.', joueurs: '2 à 4 · autour de la table', geste: 'Le téléphone : le barillet' },
+    { id: 'peche', nom: 'LA <em>PÊCHE</em>', c: '#36e3ff', acc: 'Lancez, ferrez, moulinez… sans casser la ligne.',
+      desc: 'Un grand geste de canne pour lancer, un coup sec quand ça mord. Gardon, brochet, vieille botte ou poisson d\'or : le panier le plus lourd gagne.', joueurs: '1 à 4 · tous en même temps', geste: 'Le téléphone : une canne' },
+    { id: 'bowling', nom: 'BOWLING <em>FOU</em>', c: '#b27bff', acc: 'Lancez du bout du doigt, sur une piste qui devient folle.',
+      desc: 'Boule géante, quilles qui dansent, piste savonneuse, canard en plastique… Et les quilles ont des yeux : elles paniquent quand la boule arrive.', joueurs: '1 à 4 · à tour de rôle', geste: 'Le téléphone : la boule' },
+  ];
+  const rail = $('#rail');
+  rail.innerHTML = JEUX.map(j => `
+    <article class="jeu" data-jeu="${j.id}" style="--c:${j.c}">
+      <div class="haut"><div class="vis">
+        <img src="img/jeux/${j.id}.webp" alt="Affiche du jeu ${j.nom.replace(/<[^>]+>/g, '')}" loading="lazy">
+        <video muted loop playsinline preload="none" data-src="video/${j.id}.mp4"></video>
+        <span class="direct">VRAIE PARTIE</span>
+      </div>
+      <div class="tel-mini"><img src="img/ecrans/tel_${j.id}.webp" alt="La manette sur le téléphone" loading="lazy"></div></div>
+      <div class="txt">
+        <h3>${j.nom}</h3>
+        <p class="acc">${j.acc}</p>
+        <p class="desc">${j.desc}</p>
+        <div class="tags"><span>${j.joueurs}</span><span class="geste">${j.geste}</span></div>
+      </div>
+    </article>`).join('');
+  const cartes = $$('.jeu', rail);
+  let survolee = null, centree = null;
+  function jouer(carte, oui) {
+    const v = $('video', carte);
+    if (oui) { if (!v.src) v.src = v.dataset.src; v.play().then(() => carte.classList.add('joue')).catch(() => {}); }
+    else { v.pause(); carte.classList.remove('joue'); }
+  }
+  function majLecture() { const qui = survolee || centree; cartes.forEach(c => jouer(c, c === qui)); }
+  cartes.forEach(c => {
+    if (souris) {
+      c.addEventListener('pointerenter', () => { survolee = c; majLecture(); });
+      c.addEventListener('pointerleave', () => { survolee = null; c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); majLecture(); });
+      c.addEventListener('pointermove', (e) => {
+        const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        c.style.setProperty('--ry', (x * 10) + 'deg'); c.style.setProperty('--rx', (-y * 8) + 'deg');
+      });
+    }
+  });
+  // défilement horizontal : la section reste collée, les cartes glissent
+  const sect = $('#jeux'), prog = $('#jProg'), large = matchMedia('(min-width: 901px)');
+  let course = 0;
+  function mesure() {
+    if (!large.matches) { sect.style.removeProperty('--hauteur'); rail.style.transform = ''; return; }
+    course = Math.max(0, rail.scrollWidth - innerWidth);
+    sect.style.setProperty('--hauteur', (innerHeight + course * 1.1) + 'px');
+    defile();
+  }
+  function defile() {
+    if (large.matches) {
+      const r = sect.getBoundingClientRect(), total = sect.offsetHeight - innerHeight;
+      const k = borne(-r.top / Math.max(1, total), 0, 1);
+      rail.style.transform = `translate3d(${-k * course}px,0,0)`; prog.style.transform = `scaleX(${k})`;
+      if (r.top < innerHeight && r.bottom > 0) {
+        let best = null, d = 1e9;
+        cartes.forEach(c => { const b = c.getBoundingClientRect(), m = Math.abs(b.left + b.width / 2 - innerWidth / 2); if (m < d) { d = m; best = c; } });
+        if (best !== centree) { centree = best; majLecture(); }
+      } else if (centree) { centree = null; majLecture(); }
+    }
+  }
+  addEventListener('scroll', defile, { passive: true });
+  addEventListener('resize', mesure); large.addEventListener('change', mesure);
+  addEventListener('load', mesure); mesure();
+  // sur téléphone : la carte à l'écran joue sa partie
+  const obsCartes = new IntersectionObserver((es) => es.forEach(e => {
+    if (large.matches) return;
+    if (e.isIntersecting) { centree = e.target; majLecture(); } else if (centree === e.target) { centree = null; majLecture(); }
+  }), { threshold: .65 });
+  cartes.forEach(c => obsCartes.observe(c));
+
+  // ------------------------------------------------------------ copier / envoyer le lien
+  const copier = $('#copier'), partager = $('#partager');
+  copier.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(JEU); copier.textContent = 'Copié !'; copier.classList.add('ok'); }
+    catch { copier.textContent = JEU; }
+    setTimeout(() => { copier.textContent = 'Copier'; copier.classList.remove('ok'); }, 2200);
+  });
+  if (navigator.share) {
+    partager.hidden = false;
+    partager.addEventListener('click', () => navigator.share({ title: 'BOOMIX', text: 'Ce soir on joue à BOOMIX : votre téléphone devient une manette !', url: JEU }).catch(() => {}));
+  }
+})();
