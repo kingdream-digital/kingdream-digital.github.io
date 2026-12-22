@@ -10,6 +10,7 @@ import { creerLaser } from './laser.js?v=11';
 import { creerRaft } from './raft.js?v=11';
 import { creerSumo } from './sumo.js?v=3';
 import { creerTotem } from './totem.js?v=2';
+import { creerLave } from './lave.js?v=1';
 import { chargerMascotte, urlBuste } from './mascotte.js?v=11';
 import { vitrine, chargerMeta, infos, definirPerso, prechargerJeu, oublierJeu } from './perso.js?v=11';
 chargerMascotte();
@@ -23,9 +24,12 @@ const hote = {
   diffuser(msg) { joueurs.forEach((j) => hote.envoyer(j, msg)); },
   afficherFin, cacherFin,
 };
-const JEUX = { pull: creerPull(hote), barillet: creerBarillet(hote), peche: creerPeche(hote), bowling: creerBowling(hote), tennis: creerTennis(hote), laser: creerLaser(hote), raft: creerRaft(hote), sumo: creerSumo(hote), totem: creerTotem(hote) };
+const JEUX = { pull: creerPull(hote), barillet: creerBarillet(hote), peche: creerPeche(hote), bowling: creerBowling(hote), tennis: creerTennis(hote), laser: creerLaser(hote), raft: creerRaft(hote), sumo: creerSumo(hote), totem: creerTotem(hote), lave: creerLave(hote) };
 let jeu = null; // null = menu
-const ANIMES = ['pull', 'tennis', 'laser', 'raft', 'sumo', 'totem'];   // les jeux où le personnage bouge (anim/<jeu>/)
+const ANIMES = ['pull', 'tennis', 'laser', 'raft', 'sumo', 'totem', 'lave'];   // les jeux où le personnage bouge (anim/<jeu>/)
+// SOL EN LAVE emprunte les personnages du SUMO en attendant son pack tiré de la bibliothèque de gestes
+const ANIM_DE = { lave: 'sumo' };
+const animDe = (id) => ANIM_DE[id] || id;
 
 // ---------- Menu et changement de jeu ----------
 function montrer(id) {
@@ -58,8 +62,8 @@ function choisirMaintenant(id) {
   if (jeu) jeu.sortir();
   cacherFin();
   // les planches animées du personnage : on libère celles du jeu quitté, on prépare celles du nouveau
-  for (const a of ANIMES) if (a !== id) oublierJeu(a);
-  if (ANIMES.includes(id)) prechargerJeu(id);
+  for (const a of ANIMES) if (animDe(a) !== animDe(id)) oublierJeu(animDe(a));
+  if (ANIMES.includes(id)) prechargerJeu(animDe(id));
   jeu = JEUX[id];
   montrer(id);
   jeu.entrer();

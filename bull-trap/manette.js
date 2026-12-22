@@ -114,6 +114,7 @@
     if (d.t === 'rfe') { retourRaft(d.ev); return; }
     if (d.t === 'lz') { lzPos = d; carteLaser(); return; }
     if (d.t === 'sb') { retourSumo(d); return; }
+    if (d.t === 'lv') { retourLave(d); return; }
     if (d.t === 'tt') { retourTotem(d); return; }
     if (d.t === 'pc') { majCombat(d); return; }
     if (d.t === 'touche') {
@@ -144,6 +145,7 @@
     if (jeu === 'laser') { ecran('lz-m'); majLaser(d); }
     if (jeu === 'raft') { ecran('rf-m'); majRaft(d); }
     if (jeu === 'sumo') { ecran('sb-m'); majSumo(d); }
+    if (jeu === 'lave') { ecran('lv-m'); majLave(d); }
     if (jeu === 'totem') { ecran('tt-m'); majTotem(d); }
   }
 
@@ -898,6 +900,80 @@
   for (const [id, c] of [['#tt-g', 'g'], ['#tt-d', 'd']]) { const b = $(id); b.addEventListener('pointerdown', ttFrappe(c, b)); }
   $('#tt-go').onclick = () => envoyer({ t: 'lancer' });
   $('#tt-menu').onclick = () => envoyer({ t: 'menu' });
+
+  // ================= SOL EN LAVE =================
+  // Joystick pour courir, SAUT pour passer un trou, POUSSE pour bousculer (se recharge).
+  let lvJoy = { x: 0, y: 0 }, lvEnvoi = 0, lvDernier = '', lvT = 0, lvMsgT = 0, lvCd = 0, lvCdFin = 0;
+  $('#lv-grille').innerHTML = '<i></i>'.repeat(64);
+  function majLave(d) {
+    const m = $('#lv-m');
+    $('#lv-manches').textContent = d.phase === 'salle' ? '' : `${d.manches || 0}/${d.but} ★`;
+    const enJeu = d.phase === 'jeu';
+    $('#lv-go').style.display = enJeu ? 'none' : '';
+    $('#lv-menu').style.display = enJeu ? 'none' : '';
+    m.classList.toggle('off', !enJeu || ['lave', 'regarde', 'manche'].includes(d.etape));
+    $('#lv-titre').textContent = d.etape === 'pret' ? 'PRÊTS ?' : d.etape === 'jeu' ? 'COUREZ !' : d.etape === 'lave' ? 'OUILLE !' : 'SOL EN LAVE';
+    if (performance.now() > lvMsgT) {
+      const x = $('#lv-texte');
+      if (d.phase === 'salle') x.textContent = 'Le joystick pour courir, SAUT et POUSSE. Lancez la partie quand tout le monde est là.';
+      else if (d.phase === 'fin') x.textContent = 'Fin de la partie !';
+      else if (d.etape === 'pret') x.textContent = 'Regardez la télé : trouvez votre coureur (votre couleur).';
+      else if (d.etape === 'jeu') x.textContent = 'Quittez les dalles qui tremblent ! SAUT pour passer un trou.';
+      else if (d.etape === 'lave') x.textContent = 'Vous êtes tombé dans la lave ! Regardez la fin de la manche.';
+      else if (d.etape === 'manche') x.textContent = d.gagnant ? `${d.gagnant} gagne la manche !` : 'Tout le monde dans la lave !';
+      else if (d.etape === 'regarde') x.textContent = 'Vous regardez cette partie.';
+    }
+  }
+  function retourLave(d) {
+    const x = $('#lv-texte'); const msg = (t) => { x.textContent = t; lvMsgT = performance.now() + 1600; };
+    if (d.ev === 'chute') { vibre([200, 80, 400]); msg('Aïe ! Vous êtes tombé dans la lave.'); }
+    else if (d.ev === 'choc') vibre(60);
+    else if (d.ev === 'pousse') { lvCd = d.cd || 1.6; lvCdFin = performance.now() + lvCd * 1000; rechargeLave(); }
+    else if (d.ev === 'elimine') { vibre([30, 30, 90]); msg(`Bien joué : ${d.nom || 'un adversaire'} est dans la lave !`); }
+    else if (d.ev === 'alerte') {
+      vibre([40, 40, 40, 40, 40]); msg('Votre dalle tremble : bougez !');
+      const m = $('#lv-m'); m.classList.remove('alerte'); void m.offsetWidth; m.classList.add('alerte');
+    }
+    else if (d.ev === 'gagne') { vibre([40, 40, 160]); msg('Manche gagnée !'); }
+    else if (d.ev === 'grille' && typeof d.g === 'string') {
+      // la grille du téléphone : la rangée du fond en haut, comme à la télé
+      const L = $('#lv-grille').children;
+      for (let k = 0; k < 64; k++) { const i = k % 8, j = 7 - Math.floor(k / 8), c = d.g[j * 8 + i]; L[k].classList.toggle('trou', c === '0'); L[k].style.boxShadow = c === '2' ? '0 0 0 2px #ff4a0a, 0 0 8px #ff8a1a' : ''; L[k].classList.toggle('moi', j * 8 + i === d.moi); }
+    }
+  }
+  function rechargeLave() {
+    const i = $('#lv-pousse i'), k = Math.max(0, (lvCdFin - performance.now()) / (lvCd * 1000));
+    i.style.transform = `scaleY(${k})`;
+    if (k > 0) requestAnimationFrame(rechargeLave);
+  }
+  function envoyerLv(force) {
+    const t = performance.now(), cle = lvJoy.x.toFixed(2) + ',' + lvJoy.y.toFixed(2);
+    if (cle === lvDernier) return;
+    if (!force && t - lvEnvoi < 50) { clearTimeout(lvT); lvT = setTimeout(() => envoyerLv(true), 55); return; }
+    lvEnvoi = t; lvDernier = cle;
+    envoyer({ t: 'joy', x: +lvJoy.x.toFixed(2), y: +lvJoy.y.toFixed(2) });
+  }
+  {
+    const joy = $('#lv-joy'), bt = $('#lv-bouton'); let jid = null;
+    const suivre = (e) => {
+      const r = joy.getBoundingClientRect(), R = r.width * .36;
+      let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      const m = Math.hypot(dx, dy); if (m > R) { dx *= R / m; dy *= R / m; }
+      bt.style.transform = `translate(${dx}px,${dy}px)`;
+      lvJoy = { x: dx / R, y: -dy / R }; envoyerLv();
+    };
+    joy.addEventListener('pointerdown', (e) => { e.preventDefault(); jid = e.pointerId; try { joy.setPointerCapture(jid); } catch {} suivre(e); });
+    joy.addEventListener('pointermove', (e) => { if (e.pointerId === jid) suivre(e); });
+    const fin = (e) => { if (e.pointerId !== jid) return; jid = null; bt.style.transform = ''; lvJoy = { x: 0, y: 0 }; envoyerLv(true); };
+    joy.addEventListener('pointerup', fin); joy.addEventListener('pointercancel', fin);
+  }
+  const lvBouton = (id, t, v) => $(id).addEventListener('pointerdown', (e) => {
+    e.preventDefault(); envoyer({ t }); vibre(v);
+    const b = $(id); b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 120);
+  });
+  lvBouton('#lv-saut', 'saut', 20); lvBouton('#lv-pousse', 'pousse', 30);
+  $('#lv-go').onclick = () => envoyer({ t: 'lancer' });
+  $('#lv-menu').onclick = () => envoyer({ t: 'menu' });
 
   // ================= SUMO BANQUISE =================
   // Joystick (ou téléphone penché) pour glisser sur la glace, BOUM pour charger.

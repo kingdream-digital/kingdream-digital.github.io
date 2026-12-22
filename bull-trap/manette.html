@@ -172,6 +172,32 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
 #tt-cmd button.non{background:linear-gradient(#ff7aa8,#e0206e);box-shadow:0 4px 0 #7a0f3a}
 #tt-m.off #tt-cmd{opacity:.35;pointer-events:none}
 #tt-m.etourdi #tt-cmd{opacity:.5}
+/* sol en lave */
+.choix .lave{background:linear-gradient(#2a0a0e 0 45%,#ff6a12 45% 50%,#8a1a0a 50% 62%,#2a0a0e 62%);box-shadow:0 8px 0 #5a0a06;color:#ffd04a}
+#lv-m{background:radial-gradient(circle at 50% 110%,#c22a0a,#3a0a0e 55%,#1a0606 80%);color:#fff}
+#lv-m .nom{color:#fff}
+#lv-m .score{color:#ffc21a;font-size:28px}
+#lv-titre{margin:0;text-align:center;font-size:30px;line-height:1.05;color:#ff8a1a;text-shadow:0 0 14px #ff4a0a88}
+#lv-texte{margin:0;text-align:center;font-weight:800;font-size:16px;color:#ffe6d0;min-height:44px}
+#lv-milieu{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#lv-grille{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);gap:3px;width:min(56vw,30vh);height:min(42vw,22vh);padding:6px;border-radius:12px;background:#ff6a1a33;box-shadow:0 0 24px #ff4a0a55}
+#lv-grille i{min-width:0;min-height:0}
+#lv-grille i{border-radius:3px;background:#a8887a;transition:opacity .3s,background .3s}
+#lv-grille i:nth-child(16n+1),#lv-grille i:nth-child(16n+3),#lv-grille i:nth-child(16n+5),#lv-grille i:nth-child(16n+7),#lv-grille i:nth-child(16n+10),#lv-grille i:nth-child(16n+12),#lv-grille i:nth-child(16n+14),#lv-grille i:nth-child(16n+16){background:#5e4a50}
+#lv-grille i.trou{opacity:.08}
+#lv-grille i.moi{background:radial-gradient(circle,#fff 0 30%,#ffc21a 34% 55%,transparent 60%),#a8887a!important}
+#lv-cmd{display:flex;gap:14px;height:min(40vh,300px);align-items:stretch}
+#lv-joy{flex:1.15;position:relative;border-radius:50%;aspect-ratio:1;align-self:center;max-height:100%;background:radial-gradient(circle,#ffffff14 0 55%,#ffffff26 56% 58%,#ffffff0a 59%);box-shadow:inset 0 0 0 3px #ff8a1a77}
+#lv-bouton{position:absolute;left:31%;top:31%;width:38%;height:38%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff0d8,#ffb27a);box-shadow:0 6px 0 #a04a1a,0 0 18px #ff8a1a88;pointer-events:none}
+#lv-btns{flex:1;display:flex;flex-direction:column;gap:12px;justify-content:center}
+#lv-saut{flex:1.4;border-radius:28px;padding:0;font-size:34px;background:radial-gradient(circle at 45% 35%,#ffe27a,#ff9a1f);color:#2a0f4f;box-shadow:0 8px 0 #b35a00,0 0 24px #ffc21a88}
+#lv-pousse{position:relative;flex:1;border-radius:24px;padding:0;font-size:26px;background:radial-gradient(circle at 45% 35%,#ff7ab8,#e0206e);color:#fff;box-shadow:0 7px 0 #7a0f3a,0 0 20px #ff3d9a88;overflow:hidden}
+#lv-pousse i{position:absolute;inset:0;background:#170a33cc;transform-origin:bottom;transform:scaleY(0);pointer-events:none}
+#lv-saut.flash{background:radial-gradient(circle,#fff,#ffd84a)}
+#lv-pousse.flash{background:radial-gradient(circle,#fff,#ff7ab8)}
+#lv-m.off #lv-cmd{opacity:.35;pointer-events:none}
+#lv-m.alerte{animation:lvAlerte .25s 4}
+@keyframes lvAlerte{50%{box-shadow:inset 0 0 0 10px #ff4a0a}}
 /* sumo banquise */
 .choix .sumo{background:linear-gradient(#170a33 0 52%,#5fd6f7 52% 60%,#1d2f8a 60%);box-shadow:0 8px 0 #0d1a55;color:#bff4ff}
 #sb-m{background:radial-gradient(circle at 50% 0,#2a3f9c,#0d0622 72%);color:#fff}
@@ -397,6 +423,7 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
   <p>Le jeu qui a le plus de voix se lance sur la télé. <span id="vote-info"></span></p>
   <button class="sec" id="m-perso">Changer mon personnage</button>
   <div class="choix">
+    <button class="lave" data-choix="lave"><svg viewBox="0 0 120 80" aria-hidden="true"><g stroke="#2a0a0e" stroke-width="2"><path d="M20 40l16-8 16 8-16 8z" fill="#c4a28e"/><path d="M52 40l16-8 16 8-16 8z" fill="#5e4a50"/><path d="M36 48l16-8 16 8-16 8z" fill="#5e4a50"/><path d="M68 48l16-8 16 8-16 8z" fill="#c4a28e"/><path d="M52 24l16-8 16 8-16 8z" fill="#c4a28e" opacity=".5"/></g><path d="M8 70q14-8 28 0t28 0 28 0 28 0" stroke="#ffc23a" stroke-width="4" fill="none"/><circle cx="60" cy="30" r="8" fill="#2f7de1"/><path d="M50 20q-3-6 2-9M70 20q3-6-2-9" stroke="#ff8a1a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>SOL EN LAVE<span>Les dalles tombent : courez, sautez !</span></button>
     <button class="totem" data-choix="totem"><svg viewBox="0 0 120 80" aria-hidden="true"><g stroke="#2a0f05" stroke-width="2.5"><rect x="42" y="56" width="36" height="12" rx="3" fill="#c98a4a"/><rect x="42" y="44" width="36" height="12" rx="3" fill="#5fd6f7"/><rect x="42" y="32" width="36" height="12" rx="3" fill="#c98a4a"/></g><path d="M50 38h12m-4-4l4 4-4 4" stroke="#2a0f05" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M70 50H58m4-4l-4 4 4 4" stroke="#2a0f05" stroke-width="3" fill="none" stroke-linecap="round"/><g transform="rotate(-35 88 20)"><rect x="85" y="8" width="5" height="30" rx="2" fill="#8a5a2b"/><rect x="76" y="4" width="23" height="12" rx="3" fill="#cfd4e0" stroke="#2a0f05" stroke-width="2"/></g><path d="M22 30l4-8 4 8M14 40l-6-3M16 50H8" stroke="#ffc21a" stroke-width="3" stroke-linecap="round" fill="none"/></svg>TOTEM VIKING<span>Frappez du bon côté · GAUCHE / DROITE</span></button>
     <button class="sumo" data-choix="sumo"><svg viewBox="0 0 120 80" aria-hidden="true"><ellipse cx="60" cy="58" rx="50" ry="14" fill="#f4f9ff" stroke="#5fd6f7" stroke-width="4"/><circle cx="44" cy="40" r="10" fill="#e8433a"/><circle cx="74" cy="36" r="10" fill="#2f7de1"/><path d="M54 38l10-2" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M98 64q6 6 12 2M8 66q6 6 12 0" stroke="#bff4ff" stroke-width="3" fill="none"/><path d="M57 22l3-7 3 7M50 26l-5-5M70 26l5-5" stroke="#ffc21a" stroke-width="3" stroke-linecap="round"/></svg>SUMO BANQUISE<span>Poussez les autres à l'eau · joystick + BOUM</span></button>
     <button class="raft" data-choix="raft"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M0 60q15-8 30 0t30 0 30 0 30 0" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/><ellipse cx="54" cy="52" rx="34" ry="13" fill="#ffc83a" stroke="#e8433a" stroke-width="5"/><circle cx="40" cy="38" r="8" fill="#e8433a"/><circle cx="66" cy="36" r="8" fill="#2f7de1"/><g fill="#c6f05a" opacity=".9"><circle cx="96" cy="34" r="9"/><circle cx="108" cy="26" r="7"/><circle cx="104" cy="44" r="6"/></g></svg>PROUT-RAFTING<span>Tous sur le radeau · c'est vous le moteur</span></button>
@@ -507,6 +534,14 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
   </div>
   <div class="modes"><button class="sec" id="tt-go">Lancer la partie</button><button class="sec" id="tt-menu">Menu</button></div>
 </section>
+<section id="lv-m" class="ecran">
+  <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="lv-manches">0</div></div>
+  <h2 id="lv-titre">SOL EN LAVE</h2>
+  <p id="lv-texte"></p>
+  <div id="lv-milieu"><div id="lv-grille" aria-hidden="true"></div></div>
+  <div id="lv-cmd"><div id="lv-joy"><div id="lv-bouton"></div></div><div id="lv-btns"><button id="lv-saut">SAUT</button><button id="lv-pousse">POUSSE<i></i></button></div></div>
+  <div class="modes"><button class="sec" id="lv-go">Lancer la partie</button><button class="sec" id="lv-menu">Menu</button></div>
+</section>
 <section id="sb-m" class="ecran">
   <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="sb-manches">0</div></div>
   <h2 id="sb-titre">SUMO BANQUISE</h2>
@@ -541,7 +576,7 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
 <script src="perso-options.js?v=11"></script>
 <script src="boomix/lama.js?v=2"></script>
 <script>BoomixLama.creer(document.getElementById('logo-mini'));</script>
-<script src="manette.js?v=13"></script>
+<script src="manette.js?v=14"></script>
 <script>
 // L'intro de la manette : bienvenue, chargement (tac, tac…), BOUM ! puis le prénom.
 (() => {
