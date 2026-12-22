@@ -100,8 +100,7 @@ body::after{content:"";position:fixed;inset:0;z-index:50;pointer-events:none;opa
 .h-puces li{padding:8px 14px;border-radius:12px;background:#ffffff0d;border:1.5px solid #ffffff1a;color:var(--lav);font-size:15px}
 .h-puces b{font-family:'Lilita One',sans-serif;font-weight:400;color:#fff;font-size:18px;margin-right:4px}
 
-.h-lama{position:relative;aspect-ratio:1280/1400;width:100%;max-width:640px;justify-self:center;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.h-lama:active{cursor:grabbing}
+.h-lama{position:relative;aspect-ratio:800/760;width:100%;max-width:680px;justify-self:center;cursor:pointer;user-select:none;-webkit-user-select:none}
 .l-halo{position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,#8b3dff88 0%,#ff3fb433 40%,transparent 68%);filter:blur(10px);animation:halo 5s ease-in-out infinite}
 @keyframes halo{50%{transform:scale(1.08);opacity:.8}}
 .l-halo::after{content:"";position:absolute;inset:-6%;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 8%,#ffffff0e 9% 11%,transparent 12% 20%,#ffffff0a 21% 23%,transparent 24% 33%,#ffffff0e 34% 36%,transparent 37% 46%,#ffffff0a 47% 49%,transparent 50% 58%,#ffffff0e 59% 61%,transparent 62% 70%,#ffffff0a 71% 73%,transparent 74% 83%,#ffffff0e 84% 86%,transparent 87%);animation:charge 40s linear infinite;-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%)}
@@ -109,9 +108,7 @@ body::after{content:"";position:fixed;inset:0;z-index:50;pointer-events:none;opa
 @keyframes ombre{50%{transform:scaleX(.88);opacity:.7}}
 .l-flotte{position:absolute;inset:0;animation:flotte 4.5s ease-in-out infinite;-webkit-mask:linear-gradient(#000 78%,transparent 99%);mask:linear-gradient(#000 78%,transparent 99%)}
 @keyframes flotte{50%{transform:translateY(-2.2%)}}
-#lamaToile,#lamaFace{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-#lamaFace{transition:opacity .25s}
-#lamaFace.cache{opacity:0}
+.l-flotte .lama{position:absolute;left:0;right:0;bottom:8%}
 .l-aide{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);font-weight:800;font-size:14px;color:var(--lav);letter-spacing:.06em;white-space:nowrap;opacity:.8;transition:opacity .5s}
 .l-aide span{display:inline-block;animation:fleche 1.6s ease-in-out infinite}
 .l-aide span:last-child{animation-direction:reverse}
@@ -303,9 +300,9 @@ body::after{content:"";position:fixed;inset:0;z-index:50;pointer-events:none;opa
 }
 
 /* ------------------------------------------------ le lama compagnon */
-.cp{--t:clamp(124px,15vw,220px);position:fixed;left:0;bottom:0;z-index:35;width:var(--t);height:calc(var(--t) * 1.094 * .62);pointer-events:none;transform:translate3d(-200px,100%,0);will-change:transform}
-.cp-corps{position:absolute;left:0;bottom:calc(var(--t) * -1.094 * .38);width:var(--t);height:calc(var(--t) * 1.094);pointer-events:auto;cursor:pointer;transform-origin:50% 100%;filter:drop-shadow(0 0 18px #8b3dff88) drop-shadow(0 8px 14px #000a)}
-.cp-corps canvas{width:100%;height:100%}
+.cp{--t:clamp(130px,15vw,230px);position:fixed;left:0;bottom:0;z-index:35;width:var(--t);height:calc(var(--t) * .8 * .86);pointer-events:none;transform:translate3d(-200px,100%,0);will-change:transform}
+.cp-corps{position:absolute;left:0;bottom:calc(var(--t) * -.8 * .14);width:var(--t);height:calc(var(--t) * .8);pointer-events:auto;cursor:pointer;transform-origin:50% 100%;filter:drop-shadow(0 0 18px #8b3dff88) drop-shadow(0 8px 14px #000a)}
+.cp-corps .lama{position:absolute;inset:0}
 .cp-corps:focus-visible{outline-offset:-10px}
 .cp-bulle{position:absolute;bottom:calc(100% + 6px);left:40%;width:max-content;max-width:min(270px,70vw);padding:12px 16px;border-radius:18px 18px 18px 4px;background:#fff;color:#1a0b3d;
   font:400 clamp(15px,1.15vw,18px)/1.25 'Lilita One',sans-serif;box-shadow:0 10px 30px #0008,0 0 0 3px #8b3dff;opacity:0;transform:translateY(10px) scale(.6);transform-origin:0 100%;
@@ -316,3 +313,35 @@ body::after{content:"";position:fixed;inset:0;z-index:50;pointer-events:none;opa
 .cp:hover .cp-ferme,.cp-ferme:focus-visible{opacity:1}
 @media (hover:none){.cp-ferme{opacity:.75}}
 .cp-rappel{position:fixed;right:14px;bottom:14px;z-index:35;border:0;cursor:pointer;border-radius:14px;padding:10px 14px;font:400 15px 'Lilita One',sans-serif;color:#fff;background:#1a0b3de6;box-shadow:0 0 0 2px #8b3dff,0 8px 20px #0008}
+
+/* ------------------------------------------------ le lama du logo, découpé en calques et animé (comme sur la télé) */
+.lama{position:relative;aspect-ratio:800/640;user-select:none;-webkit-user-select:none;pointer-events:none;transform-origin:50% 100%}
+.lama .l-g{position:absolute;inset:0;will-change:transform}
+.lama .l-img{position:absolute;display:block;max-width:none}
+.lama .l-anim{filter:drop-shadow(0 12px 20px #000a)}
+.lama .l-perso{animation:l-souffle 3.4s ease-in-out infinite}
+@keyframes l-souffle{50%{transform:translateY(-.5%) scale(1.006,1.016)}}
+.lama .l-tete{animation:l-tete 4.6s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes l-tete{0%,100%{transform:rotate(-1.6deg)}22%{transform:rotate(1.4deg) translateY(-.5%)}30%{transform:rotate(.6deg) translateY(.25%)}38%{transform:rotate(1.2deg) translateY(-.2%)}62%{transform:rotate(-.4deg)}80%{transform:rotate(-2.1deg) translateY(-.4%)}}
+.lama .l-oreilleG{animation:l-oreilleG 5.3s ease-in-out infinite}
+.lama .l-oreilleD{animation:l-oreilleD 6.1s ease-in-out 1.8s infinite}
+@keyframes l-oreilleG{0%,84%,100%{transform:none}87%{transform:rotate(-10deg)}90%{transform:rotate(3deg)}93%{transform:rotate(-5deg)}96%{transform:rotate(1deg)}}
+@keyframes l-oreilleD{0%,78%,100%{transform:none}81%{transform:rotate(9deg)}84%{transform:rotate(-3deg)}87%{transform:rotate(5deg)}91%{transform:none}}
+.lama .l-pouce{animation:l-pouce 3.8s cubic-bezier(.3,0,.3,1) infinite}
+@keyframes l-pouce{0%,55%,100%{transform:none}62%{transform:rotate(-8deg) translateY(-1.5%)}68%{transform:rotate(2.5deg) translateY(.4%)}74%{transform:rotate(-1.2deg)}80%{transform:none}}
+.lama .l-tel{animation:l-tel 4.4s ease-in-out infinite}
+@keyframes l-tel{0%,100%{transform:rotate(-1.5deg)}40%{transform:rotate(2deg) translateY(-.5%)}70%{transform:rotate(-.5deg)}72%{transform:rotate(-3deg)}74%{transform:rotate(2deg)}76%{transform:rotate(-2.5deg)}78%{transform:rotate(1.5deg)}80%{transform:rotate(-1deg)}}
+.lama .l-trait{animation:l-trait 4.4s ease-out infinite}
+.lama .l-traitD{animation-delay:.08s}
+@keyframes l-trait{0%,68%,100%{transform:none;opacity:1}73%{transform:scale(1.28)}86%{transform:scale(.94)}}
+.lama .l-reflet{position:absolute;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;background:linear-gradient(115deg,transparent 0 38%,#ffffffcc 44%,#fff 47%,transparent 49%,transparent 53%,#ffffff99 55%,transparent 58%) no-repeat;background-size:300% 100%;background-position:120% 0;mix-blend-mode:screen;animation:l-reflet 4.2s ease-in-out 1s infinite}
+@keyframes l-reflet{0%,55%{background-position:120% 0}85%,100%{background-position:-20% 0}}
+.lama.joie .l-anim{animation:l-saut 1.25s cubic-bezier(.3,0,.3,1)}
+@keyframes l-saut{0%{transform:none}14%{transform:scale(1.04,.94)}34%{transform:translateY(-9%) scale(.97,1.04)}52%{transform:translateY(0) scale(1.05,.95)}66%{transform:translateY(-2.5%) scale(.99,1.01)}80%,100%{transform:none}}
+.lama.joie .l-pouce{animation:l-pouceJ .42s ease-in-out 3}
+@keyframes l-pouceJ{50%{transform:rotate(-12deg) translateY(-2.5%)}}
+.lama.joie .l-tel{animation:l-telJ .14s linear 8}
+@keyframes l-telJ{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.lama.joie .l-trait{animation:l-traitJ .3s ease-out 4}
+@keyframes l-traitJ{50%{transform:scale(1.4)}}
+@media (prefers-reduced-motion:reduce){.lama *{animation:none!important}}

@@ -85,63 +85,56 @@
     const y = scrollY; barre.classList.toggle('cachee', y > derY && y > 300); derY = y;
   }, { passive: true });
 
-  // ------------------------------------------------------------ le lama 3D (tour complet pré-rendu dans Blender)
-  const N = 36, zone = $('#lama'), toileL = $('#lamaToile'), face = $('#lamaFace'), cl = toileL.getContext('2d');
-  const images = new Array(N).fill(null);
-  let angle = 0, glisse = 0, vitesse = 0, survol = 0, tenu = false, derX = 0, derT = 0, repos = 0, visible = true, dessine = -1;
-  function chargerTour() {
-    const ordre = [0]; for (let k = 1; k <= N / 2; k++) { ordre.push(k % N, (N - k) % N); }
-    let i = 0;
-    const suivant = () => {
-      if (i >= ordre.length) return;
-      const n = ordre[i++]; if (images[n]) return suivant();
-      const im = new Image(); im.decoding = 'async';
-      im.onload = () => { images[n] = im; dessine = -1; suivant(); };
-      im.onerror = suivant;
-      im.src = `img/lama/tour/${String(n).padStart(2, '0')}.webp?v=2`;
-    };
-    suivant(); suivant(); suivant();
+  // ------------------------------------------------------------ le lama : le vrai dessin du logo, découpé en calques et animé
+  // (mêmes calques que le lama de la télé : Jeux/pull-ball-trap/boomix/lama). Cadre : x 200 → 1000, y 0 → 640 du dessin d'origine.
+  const LX = 200, LW = 800, LH = 640;
+  const CALQUES = { corps: [200, 0, 800, 640], tete: [273, 6, 422, 486], oreilleG: [276, 55, 136, 170], oreilleD: [511, 6, 121, 170],
+    pouce: [239, 353, 189, 249], tel: [687, 236, 285, 339], traitG: [805, 116, 80, 111], traitD: [861, 126, 123, 110], verres: [383, 181, 280, 148] };
+  const PIVOTS = { perso: [592, 600], tete: [520, 470], oreilleG: [352, 200], oreilleD: [574, 146], pouce: [300, 588], tel: [905, 548], traitG: [838, 222], traitD: [876, 230] };
+  const pcx = (v) => ((v - LX) / LW * 100).toFixed(3) + '%', pcy = (v) => (v / LH * 100).toFixed(3) + '%';
+  function lamaDessin(parent) {
+    const l = document.createElement('div'); l.className = 'lama';
+    const place = (e, n) => { const [x, y, w, h] = CALQUES[n]; e.style.left = pcx(x); e.style.top = pcy(y); e.style.width = (w / LW * 100).toFixed(3) + '%'; e.style.height = (h / LH * 100).toFixed(3) + '%'; return e; };
+    const img = (n) => { const e = document.createElement('img'); e.src = `img/lama2d/${n}.webp`; e.alt = ''; e.draggable = false; e.className = 'l-img'; return place(e, n); };
+    const grp = (cls, p) => { const g = document.createElement('div'); g.className = 'l-g ' + cls; if (p) g.style.transformOrigin = `${pcx(p[0])} ${pcy(p[1])}`; return g; };
+    const reflet = place(document.createElement('div'), 'verres'); reflet.className = 'l-reflet';
+    reflet.style.webkitMaskImage = reflet.style.maskImage = 'url(img/lama2d/verres.webp)';
+    const anim = grp('l-anim', [600, 640]), perso = grp('l-perso', PIVOTS.perso), regard = grp('l-regard', PIVOTS.tete), tete = grp('l-tete', PIVOTS.tete);
+    const og = grp('l-oreilleG', PIVOTS.oreilleG); og.appendChild(img('oreilleG'));
+    const od = grp('l-oreilleD', PIVOTS.oreilleD); od.appendChild(img('oreilleD'));
+    tete.append(og, od, img('tete'), reflet); regard.appendChild(tete);
+    const pouce = grp('l-pouce', PIVOTS.pouce); pouce.appendChild(img('pouce'));
+    const tel = grp('l-tel', PIVOTS.tel); tel.appendChild(img('tel'));
+    perso.append(img('corps'), regard, pouce, tel); anim.appendChild(perso);
+    for (const n of ['traitG', 'traitD']) { const g = grp('l-trait l-' + n, PIVOTS[n]); g.appendChild(img(n)); anim.appendChild(g); }
+    l.appendChild(anim); l.regard = regard;
+    if (parent) parent.appendChild(l);
+    return l;
   }
-  if (document.readyState === 'complete') chargerTour(); else addEventListener('load', chargerTour, { once: true });
-  function tailleL() { const d = Math.min(devicePixelRatio || 1, 2); toileL.width = zone.clientWidth * d; toileL.height = zone.clientHeight * d; dessine = -1; }
-  tailleL(); addEventListener('resize', tailleL);
-  zone.addEventListener('pointerdown', (e) => { tenu = true; derX = e.clientX; derT = performance.now(); vitesse = 0; zone.setPointerCapture(e.pointerId); zone.classList.add('touche'); });
-  zone.addEventListener('pointermove', (e) => {
-    if (!tenu) return;
-    const t = performance.now(), dx = e.clientX - derX; glisse += dx * .55; vitesse = dx * .55 / Math.max(8, t - derT) * 16; derX = e.clientX; derT = t;
-  });
-  const lacher = () => { if (!tenu) return; tenu = false; repos = performance.now(); };
-  zone.addEventListener('pointerup', lacher); zone.addEventListener('pointercancel', lacher);
-  if (souris) addEventListener('pointermove', (e) => { survol = (e.clientX / innerWidth - .5) * 2; }, { passive: true });
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) requestAnimationFrame(boucle); }, { threshold: 0 }).observe(zone);
-  function proche(n) { for (let k = 0; k <= N / 2; k++) { if (images[(n + k) % N]) return (n + k) % N; if (images[(n - k + N) % N]) return (n - k + N) % N; } return -1; }
-  function boucle(t) {
-    if (!tenu) {
-      glisse += vitesse; vitesse *= .93;
-      if (Math.abs(vitesse) < .05 && t - repos > 2200) {           // il revient tout doucement face à vous
-        const g = ((glisse % 360) + 540) % 360 - 180; glisse = g + (0 - g) * .025;
-      }
-    }
-    const scrollA = Math.min(scrollY, innerHeight) * .12;
-    const cible = glisse + survol * 32 + scrollA;
-    angle += (cible - angle) * .14;
-    const a = ((angle % 360) + 360) % 360;
-    const n = Math.round(a / (360 / N)) % N, m = proche(n);
-    if (m >= 0 && m !== dessine) { cl.clearRect(0, 0, toileL.width, toileL.height); cl.drawImage(images[m], 0, 0, toileL.width, toileL.height); dessine = m; }
-    const deFace = Math.min(a, 360 - a) < 4.5 && !tenu;
-    face.classList.toggle('cache', !deFace && m >= 0);
-    if (visible) requestAnimationFrame(boucle);
+  function rejouer(l, cls, ms) { l.classList.remove(cls); void l.offsetWidth; l.classList.add(cls); clearTimeout(l['_' + cls]); l['_' + cls] = setTimeout(() => l.classList.remove(cls), ms); }
+
+  // le grand lama du haut de page : il penche vers la souris, et saute de joie quand on le touche
+  const zone = $('#lama'), lamaH = lamaDessin($('.l-flotte', zone));
+  let sx = 0, sy = 0, hx = 0, hy = 0, hVisible = true;
+  if (souris) addEventListener('pointermove', (e) => { sx = (e.clientX / innerWidth - .5) * 2; sy = (e.clientY / innerHeight - .5) * 2; }, { passive: true });
+  zone.addEventListener('click', (e) => { rejouer(lamaH, 'joie', 1300); boum(e.clientX, e.clientY, 70, 1); zone.classList.add('touche'); });
+  new IntersectionObserver(([e]) => { hVisible = e.isIntersecting; if (hVisible) requestAnimationFrame(suivreH); }, { threshold: 0 }).observe(zone);
+  function suivreH() {
+    hx += (sx - hx) * .07; hy += (sy - hy) * .07;
+    lamaH.style.transform = `perspective(1400px) rotateY(${hx * 9}deg) rotateX(${-hy * 4}deg)`;
+    lamaH.regard.style.transform = `rotate(${hx * 6}deg) translate(${hx * 1.5}%, ${hy}%)`;
+    if (hVisible && !calme) requestAnimationFrame(suivreH);
   }
-  requestAnimationFrame(boucle);
+  requestAnimationFrame(suivreH);
 
   // ------------------------------------------------------------ le lama compagnon : il vous suit dans tout le site
-  // Le même tour de 36 images que le héros. Il passe la tête en bas de l'écran, se déplace d'une section à
-  // l'autre (de profil quand il marche, en sautillant), regarde la souris, et commente ce que vous voyez.
+  // Le même dessin que le héros (le lama du logo). Il passe la tête en bas de l'écran, se déplace d'une section à
+  // l'autre en sautillant et en se penchant, regarde la souris, et commente ce que vous voyez.
   const compagnon = (() => {
-    const cp = $('#compagnon'), corps = $('.cp-corps', cp), bulle = $('.cp-bulle', cp), tc = $('canvas', cp), c2 = tc.getContext('2d');
+    const cp = $('#compagnon'), corps = $('.cp-corps', cp), bulle = $('.cp-bulle', cp), lamaC = lamaDessin(corps);
     const rappel = $('#cpRappel');
-    let x = .08, cibleX = .08, vx = 0, a = 0, cibleA = 0, visible = false, section = 'heros', jeuK = 0, regard = null, tourne = 0,
-      saut = 0, parti = sessionStorage.getItem('boomix-lama-parti') === '1', derBulle = 0, minuteur = 0, attente = 0, dess = -1, mx = innerWidth / 2;
+    let x = .08, cibleX = .08, vx = 0, a = 0, cibleA = 0, visible = false, section = 'heros', jeuK = 0,
+      saut = 0, parti = sessionStorage.getItem('boomix-lama-parti') === '1', derBulle = 0, minuteur = 0, attente = 0, mx = innerWidth / 2;
     const POS = { comment: .07, perso: .9, details: .07, mascotte: .93, jouer: .9, pied: .9 };
     const PHRASES = {
       comment: 'Suivez-moi, je vous fais visiter !',
@@ -154,9 +147,8 @@
       details: 'Les petits détails, c\'est mon rayon.',
       mascotte: 'Hé, c\'est moi, en grand !',
       jouer: 'Le bouton, c\'est juste là. On lance BOOMIX ?',
-      clic: ['BOUM !', 'Encore !', 'Je tourne, je tourne…', 'Hé, ça chatouille !', 'Vous avez vu mes lunettes ?'],
+      clic: ['BOUM !', 'Encore !', 'Hop là !', 'Hé, ça chatouille !', 'Vous avez vu mes lunettes ?'],
     };
-    function taille() { const d = Math.min(devicePixelRatio || 1, 2); tc.width = tc.clientWidth * d; tc.height = tc.clientHeight * d; dess = -1; }
     function dit(texte, force) {
       const t = performance.now(); if (!texte || parti) return;
       clearTimeout(attente);
@@ -179,7 +171,7 @@
     addEventListener('pointermove', (e) => { mx = e.clientX; }, { passive: true });
     corps.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); corps.click(); } });
     corps.addEventListener('click', () => {
-      tourne = 360; saut = 1; const r = corps.getBoundingClientRect(); boum(r.left + r.width / 2, r.top + r.height * .3, 50, .8);
+      rejouer(lamaC, 'joie', 1300); const r = corps.getBoundingClientRect(); boum(r.left + r.width / 2, r.top + r.height * .3, 50, .8);
       dit(PHRASES.clic[Math.floor(Math.random() * PHRASES.clic.length)], true);
     });
     $('.cp-ferme', cp).addEventListener('click', (e) => {
@@ -191,7 +183,6 @@
       dit('Me revoilà !', true);
     });
     if (parti) rappel.hidden = false;
-    taille(); addEventListener('resize', taille);
     let y = 1, t0 = performance.now();
     function boucle(t) {
       const dt = Math.min(50, t - t0) / 16.7; t0 = t;
@@ -199,22 +190,20 @@
       const etroit = innerWidth < 700, xx = etroit ? Math.max(cibleX, .62) : cibleX;
       const ax = x; x += (xx - x) * (calme ? 1 : .045 * dt); vx = (x - ax) / Math.max(dt, .01);
       const marche = Math.abs(vx) > .0012;
-      // de profil quand il marche, sinon il vous regarde (ou regarde la souris, ou le bouton final)
-      if (marche) cibleA = vx > 0 ? 80 : -80;
-      else if (section === 'jouer' || section === 'pied') cibleA = -42;
-      else if (souris) cibleA = borne((mx - x * innerWidth) / innerWidth * 110, -45, 45);
+      // il penche la tête vers où il va, sinon vers la souris (ou vers le bouton final)
+      if (marche) cibleA = vx > 0 ? 10 : -10;
+      else if (section === 'jouer' || section === 'pied') cibleA = -9;
+      else if (souris) cibleA = borne((mx - x * innerWidth) / innerWidth * 30, -9, 9);
       else cibleA = 0;
-      if (tourne > 0) { const p = Math.min(tourne, 14 * dt); tourne -= p; a += p; }
-      a += (cibleA - a) * .12 * dt;
+      a += (cibleA - a) * .1 * dt;
       y += ((visible ? 0 : 1) - y) * .12 * dt;
       saut = Math.max(0, saut - .028 * dt);
       const hop = calme ? 0 : (marche ? Math.abs(Math.sin(t / 95)) * 14 : 0) + Math.sin(saut * Math.PI) * 60 * (saut > 0 ? 1 : 0);
       const ecrase = marche ? 1 + Math.sin(t / 95 * 2) * .03 : 1;
       cp.style.transform = `translate3d(calc(${x * 100}vw - 50%), ${y * 100}%, 0)`;
-      corps.style.transform = `translateY(${-hop}px) scale(${2 - ecrase}, ${ecrase}) rotate(${marche ? Math.sin(t / 190) * 4 : 0}deg)`;
+      corps.style.transform = `translateY(${-hop}px) scale(${2 - ecrase}, ${ecrase}) rotate(${(marche ? Math.sin(t / 190) * 4 : 0) + Math.max(-6, Math.min(6, vx * 900))}deg)`;
+      lamaC.regard.style.transform = `rotate(${a}deg)`;
       cp.classList.toggle('droite', x > .55);
-      const aa = ((a % 360) + 360) % 360, n = Math.round(aa / (360 / N)) % N, m = proche(n);
-      if (m >= 0 && m !== dess) { c2.clearRect(0, 0, tc.width, tc.height); c2.drawImage(images[m], 0, 0, tc.width, tc.height); dess = m; }
       requestAnimationFrame(boucle);
     }
     requestAnimationFrame(boucle);
