@@ -31,6 +31,7 @@ body[data-jeu=laser]{background:#05070d}
 body[data-jeu=sumo]{background:#0d0622}
 body[data-jeu=totem]{background:#1c0b3d}
 body[data-jeu=lave]{background:#1a0606}
+body[data-jeu=chamboule]{background:#140a1e}
 body[data-jeu=raft]{background:#1f6f9c}
 canvas.scene{position:fixed;inset:0;display:block}
 h1,h2,.big,.num,button{font-family:'Lilita One',Impact,system-ui,sans-serif;font-weight:400}
@@ -92,6 +93,7 @@ button.sec.on{background:var(--sky);box-shadow:0 .7vh 0 #1c5aa0}
 #annonce h2.sumo{color:#bff4ff;text-shadow:0 0 3vh #5fd6f7aa,0 1vh 0 #0008}
 #annonce h2.totem{color:#ffc21a;text-shadow:0 0 3vh #ff9a1aaa,0 1vh 0 #0008}
 #annonce h2.lave{color:#ff8a1a;text-shadow:0 0 3vh #ff4a0aaa,0 1vh 0 #0008}
+#annonce h2.chamboule{color:#ff3fb4;text-shadow:0 0 3vh #ff3fb4aa,0 1vh 0 #0008}
 #annonce .score{font-weight:800;font-size:2.6vh;color:#f5ecd9cc}
 #annonce .fans{display:flex;gap:2vw}
 #annonce .fans span{display:flex;flex-direction:column;align-items:center;gap:.6vh}
@@ -120,7 +122,7 @@ button.sec.on{background:var(--sky);box-shadow:0 .7vh 0 #1c5aa0}
 .cabine.pret .etiquette span::before{content:'✓ '}
 .slot.on .num{font-size:1.8vh}
 #etat{font-size:1.7vh;opacity:.7;color:#d9ccff}
-.jeux{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:1.6vh 1.4vw;min-height:0}
+.jeux{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));gap:1.6vh 1.4vw;min-height:0}
 .jeu.tennis{background:#0a1830;color:#fff}
 .jeu img{width:44%;height:100%;object-fit:cover;flex:none;display:block}
 .jeu.raft{background:linear-gradient(160deg,#0f3a5c,#0a2440);color:#fff}
@@ -139,6 +141,10 @@ button.sec.on{background:var(--sky);box-shadow:0 .7vh 0 #1c5aa0}
 .jeu.lave h2{color:#ff8a1a;text-shadow:0 0 1.4vh #ff4a0a88}
 .jeu.lave .meta{color:#ffc21a}
 .jeu.lave .jouer{background:#ff8a1a;color:#2a0a0e}
+.jeu.chamboule{background:#2a0e30;color:#fff}
+.jeu.chamboule h2{color:#ff6ac8;text-shadow:0 0 1.4vh #ff3fb488}
+.jeu.chamboule .meta{color:#ffc21a}
+.jeu.chamboule .jouer{background:#ff3fb4;color:#fff}
 .jeu.laser{background:#0b0e1c;color:#fff}
 .jeu.laser h2{color:#36e3ff;text-shadow:0 0 1.4vh #36e3ff88}
 .jeu.laser .meta{color:#ff7ab8}
@@ -159,6 +165,12 @@ button.sec.on{background:var(--sky);box-shadow:0 .7vh 0 #1c5aa0}
 .jeu.bowling h2{color:#ff7ae6;text-shadow:0 0 1.4vh #ff7ae666}
 .jeu .meta{font-family:Nunito,sans-serif;font-weight:800;font-size:1.65vh;color:#b9a8e6}
 .jeu .desc{font-family:Nunito,sans-serif;font-weight:600;font-size:1.7vh;line-height:1.25}
+/* 11 jeux : le titre tient sur une ligne, la description sur deux (sinon le texte déborde de la carte) */
+.jeu h2{white-space:nowrap;font-size:min(3vh,1.75vw)}
+.jeu .txt{padding:.8vh 1.1vw;gap:.35vh}
+.jeu .meta{font-size:1.5vh}
+.jeu .meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jeu .desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:1.55vh;line-height:1.3;padding-bottom:.15vh}
 .jeu .jouer{display:none;align-self:flex-start;margin-top:.6vh;background:var(--ink);color:#fff;border-radius:1.4vh;padding:.8vh 1.4vw;font-size:2.4vh}
 .outils{grid-column:1/-1;justify-content:flex-start}
 .bientot{display:flex;align-items:center;gap:1.4vw;padding:1.4vh 1.6vw;border-radius:2.6vh;border:.3vh dashed #ffffff33;background:#ffffff08;color:#d9ccff}
@@ -222,22 +234,23 @@ body:not([data-jeu=pull]) .cross{display:none}
 .chip .ammo i{width:.9vh;height:2.4vh;border-radius:.3vh;background:#fff;opacity:.3}
 .chip .ammo i.p{opacity:1;background:linear-gradient(#ffd77a 0 30%,#fff 30%)}
 .chip.off{filter:grayscale(1);opacity:.6}
-#bar-salle,#pe-salle,#bo-salle,#te-salle,#lz-salle,#rf-salle,#sb-salle,#tt-salle,#lv-salle{position:fixed;left:50%;bottom:2.5vh;transform:translateX(-50%);width:min(66vw,1000px);display:none;flex-direction:row;align-items:center;gap:2vw;background:#fffdf5ee;border-radius:2.4vh;padding:1.4vh 1.8vw;box-shadow:0 2vh 6vh #0006}
-#bar-salle h2,#pe-salle h2,#bo-salle h2,#te-salle h2,#lz-salle h2,#rf-salle h2,#sb-salle h2,#tt-salle h2,#lv-salle h2{display:none}
-#bar-salle ol,#pe-salle ol,#bo-salle ol,#te-salle ol,#lz-salle ol,#rf-salle ol,#sb-salle ol,#tt-salle ol,#lv-salle ol{margin:0;padding-left:1.6vw;font-weight:600;font-size:1.8vh;line-height:1.4;flex:1}
-#bar-salle .row,#pe-salle .row,#bo-salle .row,#te-salle .row,#lz-salle .row,#rf-salle .row,#sb-salle .row,#tt-salle .row,#lv-salle .row{flex-direction:column;flex-wrap:nowrap;gap:1vh}
+#bar-salle,#pe-salle,#bo-salle,#te-salle,#lz-salle,#rf-salle,#sb-salle,#tt-salle,#lv-salle,#ct-salle{position:fixed;left:50%;bottom:2.5vh;transform:translateX(-50%);width:min(66vw,1000px);display:none;flex-direction:row;align-items:center;gap:2vw;background:#fffdf5ee;border-radius:2.4vh;padding:1.4vh 1.8vw;box-shadow:0 2vh 6vh #0006}
+#bar-salle h2,#pe-salle h2,#bo-salle h2,#te-salle h2,#lz-salle h2,#rf-salle h2,#sb-salle h2,#tt-salle h2,#lv-salle h2,#ct-salle h2{display:none}
+#bar-salle ol,#pe-salle ol,#bo-salle ol,#te-salle ol,#lz-salle ol,#rf-salle ol,#sb-salle ol,#tt-salle ol,#lv-salle ol,#ct-salle ol{margin:0;padding-left:1.6vw;font-weight:600;font-size:1.8vh;line-height:1.4;flex:1}
+#bar-salle .row,#pe-salle .row,#bo-salle .row,#te-salle .row,#lz-salle .row,#rf-salle .row,#sb-salle .row,#tt-salle .row,#lv-salle .row,#ct-salle .row{flex-direction:column;flex-wrap:nowrap;gap:1vh}
 #bar-souris,#pe-souris{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);display:none}
 #pe-salle{bottom:auto;top:11vh}
 #bo-salle .seg{flex-wrap:wrap;justify-content:center}
-#bo-souris,#te-souris,#lz-souris,#rf-souris,#sb-souris,#tt-souris,#lv-souris{position:fixed;right:2vw;bottom:24vh;display:none}
+#bo-souris,#te-souris,#lz-souris,#rf-souris,#sb-souris,#tt-souris,#lv-souris,#ct-souris{position:fixed;right:2vw;bottom:24vh;display:none}
 #te-salle .seg{flex-wrap:wrap;justify-content:center}
 #te-format{font-weight:800;font-size:1.8vh;color:#1d4f8a}
-#lz-salle .seg,#sb-salle .seg,#tt-salle .seg,#lv-salle .seg{flex-wrap:wrap;justify-content:center}
+#lz-salle .seg,#sb-salle .seg,#tt-salle .seg,#lv-salle .seg,#ct-salle .seg{flex-wrap:wrap;justify-content:center}
 #sb-format{font-weight:800;font-size:1.8vh;color:#5fd6f7}
 #lv-format{font-weight:800;font-size:1.8vh;color:#ff8a1a}
+#ct-format{font-weight:800;font-size:1.8vh;color:#ff3fb4}
 #tt-format{font-weight:800;font-size:1.8vh;color:#ffc21a}
 #lz-format{font-weight:800;font-size:1.8vh;color:#a3146a}
-#lz-souris span,#rf-souris span,#sb-souris span,#tt-souris span,#lv-souris span{background:#080c18e6;color:#fff;font-weight:800;font-size:1.8vh;padding:1vh 1.2vw;border-radius:1.4vh}
+#lz-souris span,#rf-souris span,#sb-souris span,#tt-souris span,#lv-souris span,#ct-souris span{background:#080c18e6;color:#fff;font-weight:800;font-size:1.8vh;padding:1vh 1.2vw;border-radius:1.4vh}
 #pe-souris{left:auto;right:2vw;bottom:24vh;transform:none}
 #centre{position:fixed;inset:0;display:none;place-items:center;pointer-events:none}
 #centre .big{font-size:22vh;color:#fff;-webkit-text-stroke:1.2vh var(--c,var(--red));paint-order:stroke;animation:pulse .8s ease-out}
@@ -278,7 +291,7 @@ body[data-jeu=menu] #aurore{display:block}
 #menu.entree .rejoindre{animation:monte .7s var(--ressort) .12s both}
 #menu.entree .tete-jeux{animation:monte .6s var(--doux) .1s both}
 #menu.entree .jeux>*{animation:carte .7s var(--ressort) both;animation-delay:calc(.2s + var(--i,0) * 70ms)}
-.jeux>:nth-child(1){--i:0}.jeux>:nth-child(2){--i:1}.jeux>:nth-child(3){--i:2}.jeux>:nth-child(4){--i:3}.jeux>:nth-child(5){--i:4}.jeux>:nth-child(6){--i:5}.jeux>:nth-child(7){--i:6}.jeux>:nth-child(8){--i:7}.jeux>:nth-child(9){--i:8}.jeux>:nth-child(10){--i:9}
+.jeux>:nth-child(1){--i:0}.jeux>:nth-child(2){--i:1}.jeux>:nth-child(3){--i:2}.jeux>:nth-child(4){--i:3}.jeux>:nth-child(5){--i:4}.jeux>:nth-child(6){--i:5}.jeux>:nth-child(7){--i:6}.jeux>:nth-child(8){--i:7}.jeux>:nth-child(9){--i:8}.jeux>:nth-child(10){--i:9}.jeux>:nth-child(11){--i:10}
 #menu.entree .outils{animation:monte .5s var(--doux) .6s both}
 @keyframes arrive{from{transform:scale(.6);opacity:0}}
 @keyframes monte{from{transform:translateY(4vh);opacity:0}}
@@ -312,7 +325,7 @@ body[data-jeu=menu] #aurore{display:block}
 @keyframes badge-in{from{transform:scale(.2) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes badge-out{from{opacity:1}to{transform:scale(1.4);opacity:0}}
 /* panneaux, résultats, coin : du verre sombre bordé de néon */
-.barre,#bar-salle,#pe-salle,#bo-salle,#te-salle,#lz-salle,#rf-salle,#sb-salle,#tt-salle,#lv-salle,#fin{background:var(--verre) padding-box,var(--signature) border-box;border:.3vh solid transparent;color:#f3eeff;box-shadow:0 0 5vh #8b3dff44,0 2vh 6vh #0009}
+.barre,#bar-salle,#pe-salle,#bo-salle,#te-salle,#lz-salle,#rf-salle,#sb-salle,#tt-salle,#lv-salle,#ct-salle,#fin{background:var(--verre) padding-box,var(--signature) border-box;border:.3vh solid transparent;color:#f3eeff;box-shadow:0 0 5vh #8b3dff44,0 2vh 6vh #0009}
 .barre b{color:var(--jaune);text-shadow:0 0 2vh #ffb21a77}
 .seg button{background:#ffffff14;color:#f3eeff;box-shadow:0 .5vh 0 #00000066}
 .seg button.on{background:linear-gradient(135deg,var(--rose),var(--violet));color:#fff;box-shadow:0 .5vh 0 #00000066,0 0 2vh #ff3fb466}
@@ -392,13 +405,17 @@ body[data-jeu=menu] #aurore{display:block}
     <div class="droite">
     <div class="tete-jeux"><h2>Choisissez <em>un jeu</em></h2><p>La télé pour regarder, les téléphones pour jouer</p><div id="bandeau-vote"></div></div>
     <section class="jeux" aria-label="Choisir un jeu">
+      <button class="jeu chamboule" data-jeu="chamboule">
+        <img src="vignettes/chamboule.webp?v=1" alt="" loading="lazy">
+        <div class="txt"><h2>CHAMBOULE-TOUT<span class="neuf">NOUVEAU</span></h2><span class="meta">Chacun son tour · 1 à 4 joueurs</span><span class="desc">Trois balles pour faire tomber toute la pyramide. Visez la dorée !</span><span class="jouer">Jouer</span></div>
+      </button>
       <button class="jeu lave" data-jeu="lave">
         <img src="vignettes/lave.webp?v=1" alt="" loading="lazy">
-        <div class="txt"><h2>SOL EN LAVE<span class="neuf">NOUVEAU</span></h2><span class="meta">Dernier debout · 1 à 4 joueurs</span><span class="desc">Les dalles tombent dans la lave ! Courez, sautez par-dessus les trous, poussez les autres.</span><span class="jouer">Jouer</span></div>
+        <div class="txt"><h2>SOL EN LAVE</h2><span class="meta">Dernier debout · 1 à 4 joueurs</span><span class="desc">Les dalles tombent dans la lave ! Courez, sautez, poussez les autres.</span><span class="jouer">Jouer</span></div>
       </button>
       <button class="jeu totem" data-jeu="totem">
         <img src="vignettes/totem.webp?v=1" alt="" loading="lazy">
-        <div class="txt"><h2>TOTEM VIKING</h2><span class="meta">Course au marteau · 1 à 4 joueurs</span><span class="desc">Frappez la brique du bon côté, à gauche ou à droite. Le premier en bas de son totem gagne !</span><span class="jouer">Jouer</span></div>
+        <div class="txt"><h2>TOTEM VIKING</h2><span class="meta">Course au marteau · 1 à 4 joueurs</span><span class="desc">Frappez la brique du bon côté. Le premier en bas de son totem gagne !</span><span class="jouer">Jouer</span></div>
       </button>
       <button class="jeu sumo" data-jeu="sumo">
         <img src="vignettes/sumo.webp?v=1" alt="" loading="lazy">
@@ -410,7 +427,7 @@ body[data-jeu=menu] #aurore{display:block}
       </button>
       <button class="jeu laser" data-jeu="laser">
         <img src="vignettes/laser.webp?v=3" alt="" loading="lazy">
-        <div class="txt"><h2>ZONE LASER</h2><span class="meta">Arène de nuit · 1 à 4 joueurs</span><span class="desc">Cachez-vous 5 secondes, puis tout le monde apparaît, laser en main. Le dernier debout gagne.</span><span class="jouer">Jouer</span></div>
+        <div class="txt"><h2>ZONE LASER</h2><span class="meta">Arène de nuit · 1 à 4 joueurs</span><span class="desc">Cachez-vous, puis sortez laser en main. Le dernier debout gagne.</span><span class="jouer">Jouer</span></div>
       </button>
       <button class="jeu tennis" data-jeu="tennis">
         <img src="vignettes/tennis.webp?v=3" alt="" loading="lazy">
@@ -422,7 +439,7 @@ body[data-jeu=menu] #aurore{display:block}
       </button>
       <button class="jeu barillet" data-jeu="barillet">
         <img src="vignettes/barillet.webp?v=3" alt="" loading="lazy">
-        <div class="txt"><h2>BARILLET</h2><span class="meta">Autour de la table · 2 à 4 joueurs</span><span class="desc">Faites tourner, appuyez sur la détente… et priez pour entendre « clic ».</span><span class="jouer">Jouer</span></div>
+        <div class="txt"><h2>BARILLET</h2><span class="meta">Autour de la table · 2 à 4 joueurs</span><span class="desc">Faites tourner, appuyez… et priez pour entendre « clic ».</span><span class="jouer">Jouer</span></div>
       </button>
       <button class="jeu peche" data-jeu="peche">
         <img src="vignettes/peche.webp?v=3" alt="" loading="lazy">
@@ -538,6 +555,22 @@ body[data-jeu=menu] #aurore{display:block}
     </div>
   </section>
   <div id="lv-souris" class="row"><span>Clavier : flèches pour courir · espace pour SAUT · Maj pour POUSSE</span></div>
+  <section id="ct-salle" aria-label="CHAMBOULE-TOUT">
+    <h2>CHAMBOULE-TOUT</h2>
+    <ol>
+      <li>Chacun son tour au comptoir : 3 balles pour faire tomber toute la pyramide.</li>
+      <li>Glissez le doigt sur le téléphone pour viser, puis lancez vers le haut d'un coup sec : plus c'est vif, plus la balle part haut.</li>
+      <li>Boîte : 1 point · dorée : 3 · en fonte (2 coups) : 2. Tout par terre : CARTON PLEIN, +5 !</li>
+    </ol>
+    <div class="row">
+      <span id="ct-format"></span>
+      <div class="seg" role="group" aria-label="Tours">Tours : <button data-tours="2">2</button><button data-tours="3" class="on">3</button><button data-tours="4">4</button></div>
+      <div class="seg" role="group" aria-label="Ordinateurs">Ordinateurs : <button data-ordis="0">0</button><button data-ordis="1" class="on">1</button><button data-ordis="2">2</button><button data-ordis="3">3</button></div>
+      <div class="seg" role="group" aria-label="Niveau de l'ordinateur">Niveau : <button data-niv="0">Facile</button><button data-niv="1" class="on">Normal</button><button data-niv="2">Fort</button></div>
+      <button id="ct-go" disabled>Lancer la partie</button><button class="sec vers-menu">Menu</button>
+    </div>
+  </section>
+  <div id="ct-souris" class="row"><span>Clavier : flèches pour viser · espace (maintenir puis lâcher) pour lancer</span></div>
   <section id="tt-salle" aria-label="TOTEM VIKING">
     <h2>TOTEM VIKING</h2>
     <ol>
@@ -607,6 +640,6 @@ window.addEventListener('unhandledrejection', (ev) => window.onerror(String(ev.r
 <script src="lib/qrcode.js?v=11"></script>
 <script src="reseau.js?v=11"></script>
 <script src="perso-options.js?v=11"></script>
-<script type="module" src="hote.js?v=15"></script>
+<script type="module" src="hote.js?v=16"></script>
 </body>
 </html>

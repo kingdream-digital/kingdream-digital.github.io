@@ -115,6 +115,7 @@
     if (d.t === 'lz') { lzPos = d; carteLaser(); return; }
     if (d.t === 'sb') { retourSumo(d); return; }
     if (d.t === 'lv') { retourLave(d); return; }
+    if (d.t === 'ct') { retourChamboule(d); return; }
     if (d.t === 'tt') { retourTotem(d); return; }
     if (d.t === 'pc') { majCombat(d); return; }
     if (d.t === 'touche') {
@@ -146,6 +147,7 @@
     if (jeu === 'raft') { ecran('rf-m'); majRaft(d); }
     if (jeu === 'sumo') { ecran('sb-m'); majSumo(d); }
     if (jeu === 'lave') { ecran('lv-m'); majLave(d); }
+    if (jeu === 'chamboule') { ecran('ct-m'); majChamboule(d); }
     if (jeu === 'totem') { ecran('tt-m'); majTotem(d); }
   }
 
@@ -900,6 +902,101 @@
   for (const [id, c] of [['#tt-g', 'g'], ['#tt-d', 'd']]) { const b = $(id); b.addEventListener('pointerdown', ttFrappe(c, b)); }
   $('#tt-go').onclick = () => envoyer({ t: 'lancer' });
   $('#tt-menu').onclick = () => envoyer({ t: 'menu' });
+
+  // ================= CHAMBOULE-TOUT =================
+  // Chacun son tour : on glisse le doigt pour viser, puis un coup sec vers le haut lance la balle.
+  // La vitesse du geste donne la force : trop mou, la balle tombe court ; trop fort, elle part haut.
+  const CT_COUL = ['#e8433a', '#2f7de1', '#f2a900', '#8b4fd8'];
+  let ctVise = { x: 0, y: -.35 }, ctEnvoi = 0, ctT = 0, ctMsgT = 0, ctPeut = false;
+  function ctMire() {
+    const m = $('#ct-mire');
+    m.style.left = `${50 + ctVise.x * 38}%`; m.style.top = `${56 - ctVise.y * 30}%`;
+  }
+  function majChamboule(d) {
+    const m = $('#ct-m');
+    $('#ct-score').textContent = d.phase === 'salle' ? '' : `${d.score + (d.etape === 'vise' || d.etape === 'vol' ? d.pts || 0 : 0)} pts`;
+    const enJeu = d.phase === 'jeu';
+    $('#ct-go').style.display = enJeu ? 'none' : '';
+    $('#ct-menu').style.display = enJeu ? 'none' : '';
+    const monTour = enJeu && ['vise', 'vol', 'annonce'].includes(d.etape);
+    ctPeut = enJeu && d.etape === 'vise';
+    m.classList.toggle('attend', enJeu && !monTour);
+    m.classList.toggle('off', !ctPeut);
+    document.querySelectorAll('#ct-balles i').forEach((b, i) => b.classList.toggle('off', i >= (d.balles ?? 3)));
+    $('#ct-titre').textContent = !enJeu ? 'CHAMBOULE-TOUT' : monTour ? (d.etape === 'vol' ? 'BOUM…' : 'À VOUS !') : `TOUR ${Math.min(d.tour, d.tours)} / ${d.tours}`;
+    if (d.etape === 'annonce') { ctVise = { x: 0, y: -.35 }; ctMire(); }
+    // le classement, quand ce n'est pas notre tour
+    const esc = (t) => String(t).replace(/[<>&"]/g, '');
+    $('#ct-classe').innerHTML = (d.classement || []).map((c) => `<div class="${c.slot === d.actuelSlot ? 'lui' : ''}" style="--c:${CT_COUL[c.slot] || '#888'}"><i style="background:${CT_COUL[c.slot] || '#888'}"></i><span>${esc(c.nom)}</span><b>${+c.score || 0}</b></div>`).join('');
+    if (performance.now() > ctMsgT) {
+      const x = $('#ct-texte');
+      if (d.phase === 'salle') x.textContent = 'Chacun son tour, 3 balles pour tout faire tomber. Lancez la partie quand tout le monde est là.';
+      else if (d.phase === 'fin') x.textContent = 'Fin de la partie !';
+      else if (d.etape === 'vise') x.textContent = `Balle ${4 - (d.balles ?? 3)} sur 3 : glissez pour viser, puis lancez vers le haut.`;
+      else if (d.etape === 'annonce') x.textContent = 'C\'est votre tour : regardez la télé !';
+      else if (d.etape === 'vol') x.textContent = 'Ça chamboule…';
+      else if (d.etape === 'attend') x.textContent = `Au tour de ${d.actuel || '…'}.`;
+      else if (d.etape === 'regarde') x.textContent = 'Vous regardez cette partie.';
+    }
+  }
+  function retourChamboule(d) {
+    const x = $('#ct-texte'); const msg = (t, dur = 1800) => { x.textContent = t; ctMsgT = performance.now() + dur; };
+    const flash = () => { const m = $('#ct-m'); m.classList.remove('flash'); void m.offsetWidth; m.classList.add('flash'); setTimeout(() => m.classList.remove('flash'), 400); };
+    if (d.ev === 'atoi') { vibre([60, 60, 60]); flash(); }
+    else if (d.ev === 'touche') { vibre(40); msg(`Touché ! ${d.pts} point${d.pts > 1 ? 's' : ''} ce tour-ci.`); }
+    else if (d.ev === 'plein') { vibre([80, 50, 80, 50, 200]); flash(); msg(`CARTON PLEIN ! +${d.bonus}`, 2500); }
+    else if (d.ev === 'force') {
+      const f = $('#ct-force'), p = d.p || 0, i = f.querySelector('i');
+      i.style.width = p + '%'; i.style.background = p >= 50 && p <= 80 ? '#a6e35a' : '#ff8a1a';
+      f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 2200);
+      msg(p < 35 ? `Force ${p} % : trop mou !` : p > 85 ? `Force ${p} % : trop fort !` : `Force ${p} % : joli !`);
+    }
+  }
+  function envoyerCt(force) {
+    const t = performance.now();
+    if (!force && t - ctEnvoi < 50) { clearTimeout(ctT); ctT = setTimeout(() => envoyerCt(true), 55); return; }
+    ctEnvoi = t;
+    envoyer({ t: 'vise', x: +ctVise.x.toFixed(3), y: +ctVise.y.toFixed(3) });
+  }
+  {
+    const z = $('#ct-zone'); let id = null, avant = null, hist = [];
+    z.addEventListener('pointerdown', (e) => {
+      if (!ctPeut) return;
+      e.preventDefault(); id = e.pointerId; try { z.setPointerCapture(id); } catch {}
+      avant = { x: e.clientX, y: e.clientY }; hist = [{ t: performance.now(), y: e.clientY, v: { ...ctVise } }];
+    });
+    z.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== id || !avant) return;
+      const r = z.getBoundingClientRect();
+      ctVise.x = Math.max(-1, Math.min(1, ctVise.x + (e.clientX - avant.x) / (r.width * .45)));
+      ctVise.y = Math.max(-1, Math.min(1, ctVise.y - (e.clientY - avant.y) / (r.height * .55)));
+      avant = { x: e.clientX, y: e.clientY };
+      const t = performance.now();
+      hist.push({ t, y: e.clientY, v: { ...ctVise } }); while (hist.length > 2 && t - hist[0].t > 400) hist.shift();
+      ctMire(); envoyerCt();
+    });
+    const fin = (e) => {
+      if (e.pointerId !== id) return;
+      id = null; avant = null;
+      const t = performance.now(), H = innerHeight;
+      // la vitesse vers le haut dans les 90 dernières millisecondes (en hauteurs d'écran par seconde)
+      const r = hist.filter((h) => t - h.t < 90);
+      const a = r[0] || hist[hist.length - 1], dt = Math.max(16, t - a.t) / 1000;
+      const v = (a.y - e.clientY) / H / dt;
+      if (!ctPeut || v < 1.6) { envoyerCt(true); return; }
+      // la visée d'avant le coup sec (le geste vers le haut a aussi fait monter le viseur)
+      let k = hist.length - 1;
+      while (k > 0 && (hist[k - 1].y - hist[k].y) / H / Math.max(.008, (hist[k].t - hist[k - 1].t) / 1000) > 1.2) k--;
+      const vise = hist[k].v;
+      ctVise = { ...vise }; ctMire();
+      const p = Math.max(0, Math.min(1, (v - 1.6) / 7.5));
+      envoyer({ t: 'lance', x: +vise.x.toFixed(3), y: +vise.y.toFixed(3), p: +p.toFixed(3) });
+      vibre(30); ctPeut = false; $('#ct-m').classList.add('off');
+    };
+    z.addEventListener('pointerup', fin); z.addEventListener('pointercancel', fin);
+  }
+  $('#ct-go').onclick = () => envoyer({ t: 'lancer' });
+  $('#ct-menu').onclick = () => envoyer({ t: 'menu' });
 
   // ================= SOL EN LAVE =================
   // Joystick pour courir, SAUT pour passer un trou, POUSSE pour bousculer (se recharge).
