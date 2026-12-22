@@ -98,7 +98,7 @@
       const im = new Image(); im.decoding = 'async';
       im.onload = () => { images[n] = im; dessine = -1; suivant(); };
       im.onerror = suivant;
-      im.src = `img/lama/tour/${String(n).padStart(2, '0')}.webp`;
+      im.src = `img/lama/tour/${String(n).padStart(2, '0')}.webp?v=2`;
     };
     suivant(); suivant(); suivant();
   }
