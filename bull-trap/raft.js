@@ -5,9 +5,9 @@
 // (la bouée crève, on repart de la dernière bouée), les rochers et les berges.
 // Décor, bouée, mascottes et fumée pré-rendus dans Blender (caméra orthographique basse, 32°) :
 // Canvas 2D, sans 3D.
-import { $, COULEURS, rnd, pick, SON } from './commun.js?v=10';
-import { medaillon } from './mascotte.js?v=10';
-import { plancheDe } from './perso.js?v=10';
+import { $, COULEURS, rnd, pick, SON } from './commun.js?v=11';
+import { medaillon } from './mascotte.js?v=11';
+import { plancheDe } from './perso.js?v=11';
 
 const TAU = Math.PI * 2;
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -62,11 +62,11 @@ export function creerRaft(hote) {
   function charger() {
     if (chargement) return chargement;
     const img = (src) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error(src)); i.src = src; });
-    const imgW = (nom) => img(`raft/${nom}.webp?v=10`).catch(() => img(`raft/${nom}.png?v=10`));
-    chargement = fetch('raft/donnees.json?v=10').then((r) => r.json()).then((d) => {
+    const imgW = (nom) => img(`raft/${nom}.webp?v=11`).catch(() => img(`raft/${nom}.png?v=11`));
+    chargement = fetch('raft/donnees.json?v=11').then((r) => r.json()).then((d) => {
       IMG.d = d; IMG.C = d.parcours; SE = Math.sin(IMG.C.elev); CE = Math.cos(IMG.C.elev); PPM = IMG.C.ppm;
       const n = IMG.C.ntuiles;
-      const tuile = (k) => img(`raft/t${String(k).padStart(2, '0')}.jpg?v=10`).then((i) => { IMG.tuiles[k] = i; });
+      const tuile = (k) => img(`raft/t${String(k).padStart(2, '0')}.jpg?v=11`).then((i) => { IMG.tuiles[k] = i; });
       const t = [tuile(0), tuile(1), tuile(2)];
       R_SIEGE = d.sp.r_siege || R_SIEGE;
       for (const nom of ['bouee', 'creve']) t.push(imgW(`bouee_${nom}`).then((i) => { IMG.bouee[nom] = i; }));
@@ -325,10 +325,11 @@ export function creerRaft(hote) {
   }
   function animer(P, dt) {
     P.gaz = Math.min(1, P.gaz + GAZ_REGEN * dt);
-    if (P.proutT > 0) { P.proutT -= dt; P.anim = 'prout'; P.fr = (1 - P.proutT / .6) * 6; return; }
-    if (S.etape === 'arrivee' || S.phase === 'fin') { P.anim = 'joie'; P.fr = (P.fr + dt * 7) % 4; return; }
-    if (P.bouge) { P.anim = 'glisse'; P.fr = (P.fr + dt * 9) % 4; return; }
-    P.anim = 'assis'; P.fr = (S.t * 2.2 + P.slot * 1.3) % 4;
+    // P.fr : la phase du geste (0..1), quel que soit le nombre d'images rendues
+    if (P.proutT > 0) { P.proutT -= dt; P.anim = 'prout'; P.fr = Math.min(.999, 1 - P.proutT / .6); return; }
+    if (S.etape === 'arrivee' || S.phase === 'fin') { P.anim = 'joie'; P.fr = (P.fr + dt * 7 / 4) % 1; return; }
+    if (P.bouge) { P.anim = 'glisse'; P.fr = (P.fr + dt * 9 / 4) % 1; return; }
+    P.anim = 'assis'; P.fr = ((S.t * 2.2 + P.slot * 1.3) / 4) % 1;
   }
   function maj(dt) {
     S.t += dt; S.tE += dt;
@@ -438,7 +439,7 @@ export function creerRaft(hote) {
     const d = pl.meta;
     const anim = P.plouf ? 'plouf' : P.anim, nd = d.dirs[anim], n = d.nb[anim];
     const dir = nd > 1 ? ((Math.round(P.th / (TAU / nd)) % nd) + nd) % nd : 0;
-    const i = Math.min(n - 1, Math.max(0, Math.floor(P.plouf ? (P.plouf.t * 7) % n : P.fr) % n));
+    const i = Math.min(n - 1, Math.max(0, Math.floor((P.plouf ? (P.plouf.t * 7 / 6) % 1 : P.fr) * n) % n));
     const c = pl.c[`${anim}_${dir}_${String(i).padStart(2, '0')}`]; if (!c) return;
     const [sx, sy, sw, sh, dx, dy, pg] = c, k = ech * PPM / d.ppm, p = proj(x, y, z);
     g.globalAlpha = alpha;

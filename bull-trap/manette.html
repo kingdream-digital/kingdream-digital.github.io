@@ -104,7 +104,7 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
 .pm-grille.ronds{grid-template-columns:repeat(auto-fill,minmax(50px,1fr))}
 .pm-opt{position:relative;border:0;padding:0;margin:0;min-height:0;font:800 11px Nunito,sans-serif;color:#fff;background:#ffffff14;border-radius:14px;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;aspect-ratio:1/1.1;overflow:hidden}
 .pm-opt:active{transform:scale(.95);box-shadow:none}
-.pm-opt .ic{position:absolute;top:3px;bottom:17px;left:50%;transform:translateX(-50%);aspect-ratio:1;background:url(perso/icones.webp?v=10) no-repeat}
+.pm-opt .ic{position:absolute;top:3px;bottom:17px;left:50%;transform:translateX(-50%);aspect-ratio:1;background:url(perso/icones.webp?v=11) no-repeat}
 .pm-opt span{position:relative;padding-bottom:3px;white-space:nowrap}
 .pm-opt.on{background:#ffffff38;box-shadow:inset 0 0 0 3px var(--gold)}
 .pm-opt .vide{position:absolute;inset:10px 10px 22px;border:3px dashed #ffffff55;border-radius:50%}
@@ -149,6 +149,48 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
 #te-frapper svg{width:44%;max-height:58%}
 #te-frapper.flash{background:radial-gradient(circle at 50% 40%,#e9ff6a,#9ab81a);color:#0a1830}
 #te-frapper small{font:800 15px Nunito,sans-serif;opacity:.9}
+/* totem viking */
+.choix .totem{background:linear-gradient(#2a1238 0 50%,#ff8a3c 50% 58%,#5a2f1a 58%);box-shadow:0 8px 0 #2a0f05;color:#ffc21a}
+#tt-m{background:radial-gradient(circle at 50% 0,#6a2a5a,#1c0b3d 72%);color:#fff;transition:background .3s}
+#tt-m .nom{color:#fff}
+#tt-m .score{color:#ffc21a;font-size:26px}
+#tt-titre{margin:0;text-align:center;font-size:30px;line-height:1.05;color:#ffc21a;text-shadow:0 0 14px #ff9a1a88}
+#tt-texte{margin:0;text-align:center;font-weight:800;font-size:16px;color:#f3e6ff;min-height:44px}
+#tt-milieu{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+#tt-reste{font:64px/1 'Lilita One',sans-serif;color:#fff;text-shadow:0 4px 0 #0006}
+#tt-reste small{display:block;font:800 15px Nunito,sans-serif;color:#e6dcff;text-align:center}
+#tt-etat{font-weight:900;font-size:17px;padding:6px 14px;border-radius:99px;display:none}
+#tt-m.inverse #tt-etat,#tt-m.etourdi #tt-etat,#tt-m.brouillard #tt-etat{display:block}
+#tt-m.inverse #tt-etat{background:#ff3fb4;color:#fff}
+#tt-m.etourdi #tt-etat{background:#ffc21a;color:#2a1238}
+#tt-m.brouillard #tt-etat{background:#e8f6ff;color:#1c0b3d}
+#tt-m.inverse{background:radial-gradient(circle at 50% 0,#a0207a,#2a0a3d 72%)}
+#tt-cmd{display:flex;gap:12px;height:min(42vh,320px)}
+#tt-cmd button{flex:1;border-radius:28px;padding:0;font-size:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:linear-gradient(#ffd45a,#ff9a1f);color:#2a1238;box-shadow:0 10px 0 #a8500a,0 0 24px #ffc21a55;touch-action:none;user-select:none;-webkit-user-select:none}
+#tt-cmd button svg{width:58%;max-width:120px}
+#tt-cmd button.flash{transform:translateY(6px);box-shadow:0 4px 0 #a8500a;background:linear-gradient(#fff,#ffd45a)}
+#tt-cmd button.non{background:linear-gradient(#ff7aa8,#e0206e);box-shadow:0 4px 0 #7a0f3a}
+#tt-m.off #tt-cmd{opacity:.35;pointer-events:none}
+#tt-m.etourdi #tt-cmd{opacity:.5}
+/* sumo banquise */
+.choix .sumo{background:linear-gradient(#170a33 0 52%,#5fd6f7 52% 60%,#1d2f8a 60%);box-shadow:0 8px 0 #0d1a55;color:#bff4ff}
+#sb-m{background:radial-gradient(circle at 50% 0,#2a3f9c,#0d0622 72%);color:#fff}
+#sb-m .nom{color:#fff}
+#sb-m .score{color:#ffc21a;font-size:28px}
+#sb-titre{margin:0;text-align:center;font-size:30px;line-height:1.05;color:#bff4ff;text-shadow:0 0 14px #36e3ff88}
+#sb-texte{margin:0;text-align:center;font-weight:800;font-size:16px;color:#e6dcff;min-height:44px}
+#sb-milieu{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+#sb-glace{width:min(34vw,15vh);height:min(34vw,15vh);flex:none;border-radius:47% 53% 50% 50%/52% 46% 54% 48%;background:radial-gradient(circle at 45% 40%,#fff 0 50%,#dcefff 66%,#7fe0ff 80%,#2a7fd0 92%);box-shadow:0 0 0 8px #5fd6f733,0 0 30px #5fd6f755;transition:transform .5s var(--ressort,ease)}
+#sb-modes{display:flex;gap:8px}
+#sb-modes button{font-size:15px;padding:8px 12px;min-height:0}
+#sb-cmd{display:flex;gap:14px;height:min(40vh,300px);align-items:stretch}
+#sb-joy{flex:1.15;position:relative;border-radius:50%;aspect-ratio:1;align-self:center;max-height:100%;background:radial-gradient(circle,#ffffff14 0 55%,#ffffff26 56% 58%,#ffffff0a 59%);box-shadow:inset 0 0 0 3px #5fd6f777}
+#sb-bouton{position:absolute;left:31%;top:31%;width:38%;height:38%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffffff,#9fdcff);box-shadow:0 6px 0 #2a6aa0,0 0 18px #5fd6f788;pointer-events:none}
+#sb-m.penche #sb-joy{opacity:.35;pointer-events:none}
+#sb-boum{position:relative;flex:1;border-radius:50%;aspect-ratio:1;align-self:center;max-height:100%;padding:0;font-size:36px;background:radial-gradient(circle at 45% 35%,#ffe27a,#ff9a1f);color:#2a0f4f;box-shadow:0 8px 0 #b35a00,0 0 24px #ffc21a88;overflow:hidden}
+#sb-boum i{position:absolute;inset:0;background:#170a33cc;transform-origin:bottom;transform:scaleY(0);pointer-events:none}
+#sb-boum.flash{background:radial-gradient(circle,#fff,#ffd84a)}
+#sb-m.off #sb-cmd{opacity:.35;pointer-events:none}
 /* zone laser */
 .choix .laser{background:linear-gradient(135deg,#0b0e1c 0 55%,#2a0d2a);box-shadow:0 8px 0 #000;color:#36e3ff;text-shadow:0 0 12px #36e3ff99}
 #lz-m{background:radial-gradient(circle at 50% 0,#1b2350,#05070d 70%);color:#fff}
@@ -343,7 +385,7 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
   <h2>Votre personnage</h2>
   <p class="pm-aide">Regardez la télé : il change en direct.</p>
   <div id="pm-onglets" role="tablist">
-    <button data-onglet="peau" class="on">Peau</button><button data-onglet="tenue">Tenue</button><button data-onglet="couleurs">Couleurs</button><button data-onglet="tete">Tête</button><button data-onglet="acc">Access.</button>
+    <button data-onglet="peau" class="on">Visage</button><button data-onglet="tenue">Tenue</button><button data-onglet="tete">Tête</button><button data-onglet="acc">Access.</button><button data-onglet="dos">Dos</button>
   </div>
   <div id="pm-choix"></div>
   <div class="pm-bas"><button class="sec" id="pm-hasard">Au hasard</button><button id="pm-valider">Valider</button></div>
@@ -355,6 +397,8 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
   <p>Le jeu qui a le plus de voix se lance sur la télé. <span id="vote-info"></span></p>
   <button class="sec" id="m-perso">Changer mon personnage</button>
   <div class="choix">
+    <button class="totem" data-choix="totem"><svg viewBox="0 0 120 80" aria-hidden="true"><g stroke="#2a0f05" stroke-width="2.5"><rect x="42" y="56" width="36" height="12" rx="3" fill="#c98a4a"/><rect x="42" y="44" width="36" height="12" rx="3" fill="#5fd6f7"/><rect x="42" y="32" width="36" height="12" rx="3" fill="#c98a4a"/></g><path d="M50 38h12m-4-4l4 4-4 4" stroke="#2a0f05" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M70 50H58m4-4l-4 4 4 4" stroke="#2a0f05" stroke-width="3" fill="none" stroke-linecap="round"/><g transform="rotate(-35 88 20)"><rect x="85" y="8" width="5" height="30" rx="2" fill="#8a5a2b"/><rect x="76" y="4" width="23" height="12" rx="3" fill="#cfd4e0" stroke="#2a0f05" stroke-width="2"/></g><path d="M22 30l4-8 4 8M14 40l-6-3M16 50H8" stroke="#ffc21a" stroke-width="3" stroke-linecap="round" fill="none"/></svg>TOTEM VIKING<span>Frappez du bon côté · GAUCHE / DROITE</span></button>
+    <button class="sumo" data-choix="sumo"><svg viewBox="0 0 120 80" aria-hidden="true"><ellipse cx="60" cy="58" rx="50" ry="14" fill="#f4f9ff" stroke="#5fd6f7" stroke-width="4"/><circle cx="44" cy="40" r="10" fill="#e8433a"/><circle cx="74" cy="36" r="10" fill="#2f7de1"/><path d="M54 38l10-2" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M98 64q6 6 12 2M8 66q6 6 12 0" stroke="#bff4ff" stroke-width="3" fill="none"/><path d="M57 22l3-7 3 7M50 26l-5-5M70 26l5-5" stroke="#ffc21a" stroke-width="3" stroke-linecap="round"/></svg>SUMO BANQUISE<span>Poussez les autres à l'eau · joystick + BOUM</span></button>
     <button class="raft" data-choix="raft"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M0 60q15-8 30 0t30 0 30 0 30 0" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/><ellipse cx="54" cy="52" rx="34" ry="13" fill="#ffc83a" stroke="#e8433a" stroke-width="5"/><circle cx="40" cy="38" r="8" fill="#e8433a"/><circle cx="66" cy="36" r="8" fill="#2f7de1"/><g fill="#c6f05a" opacity=".9"><circle cx="96" cy="34" r="9"/><circle cx="108" cy="26" r="7"/><circle cx="104" cy="44" r="6"/></g></svg>PROUT-RAFTING<span>Tous sur le radeau · c'est vous le moteur</span></button>
     <button class="laser" data-choix="laser"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M60 6l40 23v22L60 74 20 51V29z" fill="none" stroke="#ff3d9a" stroke-width="3"/><path d="M8 62L70 30l40 40" fill="none" stroke="#36e3ff" stroke-width="3"/><circle cx="70" cy="30" r="5" fill="#fff"/></svg>ZONE LASER<span>Cachez-vous, puis tirez · joystick + FEU</span></button>
     <button class="pull" data-choix="pull"><svg viewBox="0 0 120 80" aria-hidden="true"><ellipse cx="24" cy="18" rx="16" ry="7" fill="#fff" opacity=".85"/><path d="M8 74 Q50 10 86 34" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 6" opacity=".8"/><circle cx="90" cy="38" r="20" fill="none" stroke="#e8433a" stroke-width="4"/><path d="M90 12v10M90 54v10M64 38h10M106 38h10" stroke="#fff" stroke-width="3"/><ellipse cx="90" cy="38" rx="12" ry="4.5" fill="#ff7a1f"/></svg>PULL !<span>Ball-trap · le téléphone sert de fusil</span></button>
@@ -452,6 +496,25 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
   <div class="modes"><button class="sec" id="te-go">Lancer le match</button><button class="sec" id="te-menu">Menu</button></div>
 </section>
 
+<section id="tt-m" class="ecran">
+  <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="tt-pts"></div></div>
+  <h2 id="tt-titre">TOTEM VIKING</h2>
+  <p id="tt-texte"></p>
+  <div id="tt-milieu"><div id="tt-reste"></div><div id="tt-etat"></div></div>
+  <div id="tt-cmd">
+    <button id="tt-g" aria-label="Frapper à gauche"><svg viewBox="0 0 100 70" aria-hidden="true"><path d="M8 35L44 6v17h48v24H44v17z" fill="#2a1238"/></svg>GAUCHE</button>
+    <button id="tt-d" aria-label="Frapper à droite"><svg viewBox="0 0 100 70" aria-hidden="true"><path d="M92 35L56 6v17H8v24h48v17z" fill="#2a1238"/></svg>DROITE</button>
+  </div>
+  <div class="modes"><button class="sec" id="tt-go">Lancer la partie</button><button class="sec" id="tt-menu">Menu</button></div>
+</section>
+<section id="sb-m" class="ecran">
+  <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="sb-manches">0</div></div>
+  <h2 id="sb-titre">SUMO BANQUISE</h2>
+  <p id="sb-texte"></p>
+  <div id="sb-milieu"><div id="sb-glace"></div><div id="sb-modes"><button class="sec on" id="sb-mjoy">Joystick</button><button class="sec" id="sb-mpenche">Pencher le téléphone</button></div></div>
+  <div id="sb-cmd"><div id="sb-joy"><div id="sb-bouton"></div></div><button id="sb-boum">BOUM<i></i></button></div>
+  <div class="modes"><button class="sec" id="sb-go">Lancer la partie</button><button class="sec" id="sb-menu">Menu</button></div>
+</section>
 <section id="lz-m" class="ecran">
   <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="lz-manches">0</div></div>
   <h2 id="lz-titre">ZONE LASER</h2>
@@ -473,12 +536,12 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
 
 <div class="voile" id="voile"><img id="vAv" alt="" style="display:none"><div class="big" id="vGrand"></div><p id="vTexte"></p><button id="vRejouer">Rejouer</button><button class="sec" id="vMenu">Menu</button></div>
 
-<script src="lib/peerjs.min.js?v=10"></script>
-<script src="reseau.js?v=10"></script>
-<script src="perso-options.js?v=10"></script>
+<script src="lib/peerjs.min.js?v=11"></script>
+<script src="reseau.js?v=11"></script>
+<script src="perso-options.js?v=11"></script>
 <script src="boomix/lama.js?v=2"></script>
 <script>BoomixLama.creer(document.getElementById('logo-mini'));</script>
-<script src="manette.js?v=10"></script>
+<script src="manette.js?v=13"></script>
 <script>
 // L'intro de la manette : bienvenue, chargement (tac, tac…), BOUM ! puis le prénom.
 (() => {
@@ -495,7 +558,7 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
     $i('.eclats').appendChild(e);
   }
   // ce qui sert juste après : les icônes du vestiaire
-  const aCharger = ['perso/icones.webp?v=10'].map((src) => new Promise((ok) => { const im = new Image(); im.onload = im.onerror = ok; im.src = src; }));
+  const aCharger = ['perso/icones.webp?v=11'].map((src) => new Promise((ok) => { const im = new Image(); im.onload = im.onerror = ok; im.src = src; }));
   const pret = Promise.race([Promise.all(aCharger), new Promise((ok) => setTimeout(ok, 4000))]);
   const pas = [[1100, 18, 'Chargement…'], [1400, 37, 'Chargement…'], [1700, 58, 'On allume la manette…'], [2000, 76, 'On allume la manette…'], [2300, 91, 'Presque prêt…']];
   let fini = false;

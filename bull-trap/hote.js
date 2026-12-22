@@ -1,15 +1,17 @@
 // BOOMIX : la télé est l'hôte. Elle gère la connexion des téléphones, la liste
 // des joueurs, le menu et le passage d'un jeu à l'autre (les téléphones restent connectés).
-import { $, COULEURS, pick, audio, majSon, SON } from './commun.js?v=10';
-import { creerPull } from './pull.js?v=10';
-import { creerBarillet } from './barillet.js?v=10';
-import { creerPeche } from './peche.js?v=10';
-import { creerBowling } from './bowling.js?v=10';
+import { $, COULEURS, pick, audio, majSon, SON } from './commun.js?v=11';
+import { creerPull } from './pull.js?v=11';
+import { creerBarillet } from './barillet.js?v=11';
+import { creerPeche } from './peche.js?v=11';
+import { creerBowling } from './bowling.js?v=11';
 import { creerTennis } from './tennis.js?v=11';
 import { creerLaser } from './laser.js?v=11';
-import { creerRaft } from './raft.js?v=10';
-import { chargerMascotte, urlBuste } from './mascotte.js?v=10';
-import { vitrine, chargerMeta, infos, definirPerso, prechargerJeu, oublierJeu } from './perso.js?v=10';
+import { creerRaft } from './raft.js?v=11';
+import { creerSumo } from './sumo.js?v=3';
+import { creerTotem } from './totem.js?v=2';
+import { chargerMascotte, urlBuste } from './mascotte.js?v=11';
+import { vitrine, chargerMeta, infos, definirPerso, prechargerJeu, oublierJeu } from './perso.js?v=11';
 chargerMascotte();
 chargerMeta().then((m) => { $('#vestiaire').style.setProperty('--pied', ((m.h - m.sol) / m.h).toFixed(4)); }).catch(() => {});
 const PERSO = window.PERSO;
@@ -21,9 +23,9 @@ const hote = {
   diffuser(msg) { joueurs.forEach((j) => hote.envoyer(j, msg)); },
   afficherFin, cacherFin,
 };
-const JEUX = { pull: creerPull(hote), barillet: creerBarillet(hote), peche: creerPeche(hote), bowling: creerBowling(hote), tennis: creerTennis(hote), laser: creerLaser(hote), raft: creerRaft(hote) };
+const JEUX = { pull: creerPull(hote), barillet: creerBarillet(hote), peche: creerPeche(hote), bowling: creerBowling(hote), tennis: creerTennis(hote), laser: creerLaser(hote), raft: creerRaft(hote), sumo: creerSumo(hote), totem: creerTotem(hote) };
 let jeu = null; // null = menu
-const ANIMES = ['pull', 'tennis', 'laser', 'raft'];   // les jeux où le personnage bouge (anim/<jeu>/)
+const ANIMES = ['pull', 'tennis', 'laser', 'raft', 'sumo', 'totem'];   // les jeux où le personnage bouge (anim/<jeu>/)
 
 // ---------- Menu et changement de jeu ----------
 function montrer(id) {

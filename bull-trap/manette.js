@@ -113,6 +113,8 @@
     if (d.t === 'rf') { rfMaj(d); return; }
     if (d.t === 'rfe') { retourRaft(d.ev); return; }
     if (d.t === 'lz') { lzPos = d; carteLaser(); return; }
+    if (d.t === 'sb') { retourSumo(d); return; }
+    if (d.t === 'tt') { retourTotem(d); return; }
     if (d.t === 'pc') { majCombat(d); return; }
     if (d.t === 'touche') {
       $('#score').textContent = d.score;
@@ -141,6 +143,8 @@
     if (jeu === 'tennis') { ecran('te-m'); majTennis(d); }
     if (jeu === 'laser') { ecran('lz-m'); majLaser(d); }
     if (jeu === 'raft') { ecran('rf-m'); majRaft(d); }
+    if (jeu === 'sumo') { ecran('sb-m'); majSumo(d); }
+    if (jeu === 'totem') { ecran('tt-m'); majTotem(d); }
   }
 
   // ----- Menu -----
@@ -179,7 +183,7 @@
   function persoMemo() { try { return JSON.parse(localStorage.getItem('perso-cfg') || 'null'); } catch { return null; } }
   function memoriser() { try { localStorage.setItem('perso-cfg', JSON.stringify(cfg)); } catch {} }
   cfg = PERSO.nettoyer(persoMemo() || PERSO.auHasard());
-  fetch('perso/calques.json?v=10').then((r) => r.json()).then((m) => { icones = m.icones; if (habillage) dessinerOnglet(); }).catch(() => {});
+  fetch('perso/calques.json?v=11').then((r) => r.json()).then((m) => { icones = m.icones; if (habillage) dessinerOnglet(); }).catch(() => {});
 
   function envoyerPerso(ok) {
     clearTimeout(envoiPlanifie);
@@ -214,36 +218,29 @@
       return `<button class="pm-opt${cfg[cle] === v ? ' on' : ''}" data-cle="${cle}" data-val="${v}">${ic}<span>${echap(nom)}</span></button>`;
     }).join('') + '</div>';
   }
-  const FOND_MOTIF = {
-    uni: 'none',
-    pois: 'radial-gradient(circle,#fff 0 3px,transparent 4px) 0 0/12px 12px',
-    rayures: 'repeating-linear-gradient(0deg,#fff 0 4px,transparent 4px 9px)',
-    carreaux: 'conic-gradient(#fff 25%,transparent 0 50%,#fff 0 75%,transparent 0) 0 0/14px 14px',
-  };
   function dessinerOnglet() {
     $$('#pm-onglets button').forEach((b) => b.classList.toggle('on', b.dataset.onglet === onglet));
     let h = '';
-    if (onglet === 'peau') h = '<h3>Couleur de peau</h3>' + ronds('peau', PERSO.PEAUX);
+    if (onglet === 'peau') h = '<h3>Couleur du visage</h3>' + ronds('peau', PERSO.PEAUX);
     if (onglet === 'tenue') {
-      h = '<h3>Tenue</h3>' + tuiles('tenue', PERSO.TENUES, 'base_');
-      h += '<h3>Motif</h3><div class="pm-grille">' + PERSO.MOTIFS.map(([v, nom]) =>
-        `<button class="pm-opt pm-motif${cfg.motif === v ? ' on' : ''}" style="background-color:${cfg.c1}" data-cle="motif" data-val="${v}"><i style="background:${FOND_MOTIF[v]};${v === 'uni' ? '' : 'background-color:transparent'}"></i><span>${nom}</span></button>`).join('') + '</div>';
-      if (cfg.tenue === 'imper' || cfg.tenue === 'doudoune') h += `<p class="note">${cfg.tenue === 'imper' ? 'L\'imper' : 'La doudoune'} est toujours unie.</p>`;
-    }
-    if (onglet === 'couleurs') {
-      h = '<h3>Couleur principale</h3>' + ronds('c1', PERSO.COULEURS);
-      h += '<h3>Couleur 2 · motif et finitions</h3>' + ronds('c2', PERSO.COULEURS);
+      h = '<h3>Le haut</h3>' + tuiles('haut', PERSO.HAUTS, 'base_');
+      h += '<h3>Couleur principale</h3>' + ronds('c1', PERSO.COULEURS);
+      h += '<h3>Finitions</h3>' + ronds('c2', PERSO.COULEURS);
     }
     if (onglet === 'tete') {
-      h = '<h3>Capuche ou chapeau</h3>' + tuiles('tete', PERSO.TETES, 'tete_');
-      if (cfg.tete.startsWith('capuche')) h += '<p class="note">La capuche prend les couleurs de la tenue.</p>';
+      h = '<h3>Capuche, chapeau ou rien</h3>' + tuiles('tete', PERSO.TETES, 'tete_');
+      if (cfg.tete.startsWith('capuche')) h += (cfg.tete === 'capuche' ? '' : '<h3>Oreilles, cornes et piques</h3>' + ronds('cc', PERSO.COULEURS)) + '<p class="note">La capuche prend la couleur principale de la tenue.</p>';
       else if (!PERSO.TETE_FIXE.includes(cfg.tete)) h += '<h3>Couleur du chapeau</h3>' + ronds('cc', PERSO.COULEURS);
     }
     if (onglet === 'acc') {
-      h = '<h3>Sur le visage</h3>' + tuiles('vis', PERSO.VISAGES, 'acc_');
-      if (cfg.vis !== 'aucun') h += '<h3>Sa couleur</h3>' + ronds('cv', PERSO.COULEURS);
-      h += '<h3>En plus</h3>' + tuiles('acc', PERSO.ACCS, 'acc_');
+      h = '<h3>Sur la tête</h3>' + tuiles('vis', PERSO.VISAGES, 'acc_');
+      if (!PERSO.VIS_FIXE.includes(cfg.vis)) h += '<h3>Sa couleur</h3>' + ronds('cv', PERSO.COULEURS);
+      h += '<h3>Autour du cou</h3>' + tuiles('acc', PERSO.ACCS, 'acc_');
       if (cfg.acc !== 'aucun') h += '<h3>Sa couleur</h3>' + ronds('ca', PERSO.COULEURS);
+    }
+    if (onglet === 'dos') {
+      h = '<h3>Ailes, sac à dos ou cape</h3>' + tuiles('dos', PERSO.DOS, 'dos_');
+      if (PERSO.DOS_COULEUR.includes(cfg.dos)) h += '<h3>Sa couleur</h3>' + ronds('cd', PERSO.COULEURS);
     }
     const zone = $('#pm-choix'), haut = zone.scrollTop;
     zone.innerHTML = h;
@@ -845,6 +842,151 @@
   $('#lz-go').onclick = () => envoyer({ t: 'lancer' });
   $('#lz-menu').onclick = () => envoyer({ t: 'menu' });
   addEventListener('resize', carteLaser);
+
+  // ================= TOTEM VIKING =================
+  // Deux gros boutons : GAUCHE et DROITE. On frappe du côté de la flèche de la brique (sur la télé).
+  let ttD = null, ttMsgT = 0, ttEtat = { etourdi: 0, inverse: 0, brouillard: 0 }, ttEtatT = 0;
+  function majTotem(d) {
+    ttD = d;
+    const enJeu = d.phase === 'jeu';
+    $('#tt-pts').textContent = d.phase === 'salle' ? '' : d.courses > 1 ? `${d.pts} pt${d.pts > 1 ? 's' : ''}` : '';
+    $('#tt-go').style.display = enJeu ? 'none' : '';
+    $('#tt-menu').style.display = enJeu ? 'none' : '';
+    $('#tt-m').classList.toggle('off', !enJeu || d.etape !== 'course');
+    $('#tt-titre').textContent = d.etape === 'pret' ? 'PRÊTS ?' : d.etape === 'course' ? 'FRAPPEZ !' : d.etape === 'arrive' ? (d.rang ? ['1er', '2e', '3e', '4e'][d.rang - 1] + ' !' : 'EN BAS !') : 'TOTEM VIKING';
+    $('#tt-reste').innerHTML = enJeu && d.etape !== 'regarde' ? `${d.reste}<small>brique${d.reste > 1 ? 's' : ''} sous vos pieds</small>` : '';
+    if (performance.now() > ttMsgT) {
+      const x = $('#tt-texte');
+      if (d.phase === 'salle') x.textContent = 'Regardez la flèche de la brique sur la télé et frappez de ce côté. Lancez la partie quand tout le monde est là.';
+      else if (d.phase === 'fin') x.textContent = 'Fin de la partie !';
+      else if (d.etape === 'pret') x.textContent = `Course ${d.course} sur ${d.courses} : trouvez votre viking (votre couleur) sur la télé.`;
+      else if (d.etape === 'course') x.textContent = 'Flèche à gauche : GAUCHE. Flèche à droite : DROITE. Vite !';
+      else if (d.etape === 'arrive') x.textContent = 'Vous êtes en bas ! Regardez la fin de la course.';
+      else if (d.etape === 'manche') x.textContent = 'Fin de la course : la suivante arrive.';
+      else if (d.etape === 'regarde') x.textContent = 'Vous regardez cette partie.';
+    }
+  }
+  function ttEtats() {
+    const m = $('#tt-m'), t = performance.now();
+    const on = (k) => ttEtat[k] > t;
+    m.classList.toggle('etourdi', on('etourdi')); m.classList.toggle('inverse', on('inverse')); m.classList.toggle('brouillard', on('brouillard'));
+    $('#tt-etat').textContent = on('inverse') ? 'COMMANDES INVERSÉES !' : on('etourdi') ? 'ÉTOURDI…' : on('brouillard') ? 'BROUILLARD : flèches cachées' : '';
+    clearTimeout(ttEtatT);
+    const fin = Math.max(...Object.values(ttEtat));
+    if (fin > t) ttEtatT = setTimeout(ttEtats, Math.min(250, fin - t + 20));
+  }
+  function retourTotem(d) {
+    const x = $('#tt-texte'); const msg = (t, dur = 1600) => { x.textContent = t; ttMsgT = performance.now() + dur; };
+    const t = performance.now();
+    if (d.ev === 'bon') { vibre(18); if (ttD) { ttD.reste = d.reste; $('#tt-reste').innerHTML = `${d.reste}<small>brique${d.reste > 1 ? 's' : ''} sous vos pieds</small>`; } }
+    else if (d.ev === 'rate') { vibre([120, 60, 120]); ttEtat.etourdi = t + 1000; msg('BONG ! Mauvais côté : étourdi une seconde.'); }
+    else if (d.ev === 'lance') { vibre([30, 30, 30]); msg(`Rune magique ! « ${d.sort} » pour ${d.nom}.`); }
+    else if (d.ev === 'subi') {
+      vibre([200, 80, 200]);
+      if (d.type === 'inverse') ttEtat.inverse = t + d.dur * 1000;
+      if (d.type === 'brouillard') ttEtat.brouillard = t + d.dur * 1000;
+      msg(d.type === 'pile' ? `${d.de} vous a ajouté 3 briques !` : d.type === 'inverse' ? `${d.de} a inversé vos commandes : GAUCHE frappe à droite !` : `${d.de} vous envoie du brouillard : devinez !`, 2500);
+    }
+    else if (d.ev === 'arrive') { vibre(d.rang === 1 ? [60, 40, 60, 40, 300] : [40, 40, 120]); msg(d.rang === 1 ? 'Premier en bas : 3 points !' : `Arrivé ${d.rang}e.`); }
+    ttEtats();
+  }
+  const ttFrappe = (c, b) => (e) => {
+    e.preventDefault();
+    envoyer({ t: 'frappe', c }); vibre(12);
+    b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 90);
+  };
+  for (const [id, c] of [['#tt-g', 'g'], ['#tt-d', 'd']]) { const b = $(id); b.addEventListener('pointerdown', ttFrappe(c, b)); }
+  $('#tt-go').onclick = () => envoyer({ t: 'lancer' });
+  $('#tt-menu').onclick = () => envoyer({ t: 'menu' });
+
+  // ================= SUMO BANQUISE =================
+  // Joystick (ou téléphone penché) pour glisser sur la glace, BOUM pour charger.
+  let sbD = null, sbJoy = { x: 0, y: 0 }, sbEnvoi = 0, sbDernier = '', sbT = 0, sbMsgT = 0, sbPenche = false, sbZero = null, sbCd = 0, sbCdFin = 0;
+  function majSumo(d) {
+    sbD = d;
+    const m = $('#sb-m');
+    $('#sb-manches').textContent = d.phase === 'salle' ? '' : `${d.manches || 0}/${d.but} ★`;
+    const enJeu = d.phase === 'jeu';
+    $('#sb-go').style.display = enJeu ? 'none' : '';
+    $('#sb-menu').style.display = enJeu ? 'none' : '';
+    m.classList.toggle('off', !enJeu || ['eau', 'regarde', 'manche'].includes(d.etape));
+    $('#sb-titre').textContent = d.etape === 'pret' ? 'PRÊTS ?' : d.etape === 'combat' ? 'POUSSEZ !' : d.etape === 'eau' ? 'PLOUF !' : 'SUMO BANQUISE';
+    $('#sb-glace').style.transform = `scale(${[1, .88, .76, .64, .52, .42][d.glace || 0] || 1})`;
+    if (performance.now() > sbMsgT) {
+      const x = $('#sb-texte');
+      if (d.phase === 'salle') x.textContent = 'Le joystick pour glisser, BOUM pour charger. Lancez la partie quand tout le monde est là.';
+      else if (d.phase === 'fin') x.textContent = 'Fin de la partie !';
+      else if (d.etape === 'pret') x.textContent = 'Regardez la télé : trouvez votre lutteur (votre couleur).';
+      else if (d.etape === 'combat') x.textContent = 'Glissez vers un adversaire et appuyez sur BOUM pour le pousser à l\'eau !';
+      else if (d.etape === 'eau') x.textContent = 'Vous êtes tombé à l\'eau ! Regardez la fin de la manche.';
+      else if (d.etape === 'manche') x.textContent = d.gagnant ? `${d.gagnant} gagne la manche !` : 'Tout le monde à l\'eau !';
+      else if (d.etape === 'regarde') x.textContent = 'Vous regardez cette partie.';
+    }
+  }
+  function retourSumo(d) {
+    const x = $('#sb-texte'); const msg = (t) => { x.textContent = t; sbMsgT = performance.now() + 1600; };
+    if (d.ev === 'plouf') { vibre([200, 80, 400]); msg('Plouf ! Vous êtes à l\'eau.'); }
+    else if (d.ev === 'choc') vibre(60);
+    else if (d.ev === 'charge') { sbCd = d.cd || 1.5; sbCdFin = performance.now() + sbCd * 1000; recharge(); }
+    else if (d.ev === 'elimine') { vibre([30, 30, 90]); msg(`Bien joué : ${d.nom || 'un adversaire'} est à l'eau !`); }
+    else if (d.ev === 'bord') { vibre([30, 30, 30, 30, 30]); msg('La glace fond sous vos pieds : revenez au centre !'); }
+    else if (d.ev === 'gagne') { vibre([40, 40, 160]); msg('Manche gagnée !'); }
+  }
+  // la recharge de BOUM : le bouton se remplit
+  function recharge() {
+    const i = $('#sb-boum i'), k = Math.max(0, (sbCdFin - performance.now()) / (sbCd * 1000));
+    i.style.transform = `scaleY(${k})`;
+    if (k > 0) requestAnimationFrame(recharge);
+  }
+  function envoyerSb(force) {
+    const t = performance.now(), cle = sbJoy.x.toFixed(2) + ',' + sbJoy.y.toFixed(2);
+    if (cle === sbDernier) return;
+    if (!force && t - sbEnvoi < 50) { clearTimeout(sbT); sbT = setTimeout(() => envoyerSb(true), 55); return; }
+    sbEnvoi = t; sbDernier = cle;
+    envoyer({ t: 'joy', x: +sbJoy.x.toFixed(2), y: +sbJoy.y.toFixed(2) });
+  }
+  {
+    const joy = $('#sb-joy'), bt = $('#sb-bouton'); let jid = null;
+    const suivre = (e) => {
+      const r = joy.getBoundingClientRect(), R = r.width * .36;
+      let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      const m = Math.hypot(dx, dy); if (m > R) { dx *= R / m; dy *= R / m; }
+      bt.style.transform = `translate(${dx}px,${dy}px)`;
+      sbJoy = { x: dx / R, y: -dy / R }; envoyerSb();
+    };
+    joy.addEventListener('pointerdown', (e) => { e.preventDefault(); jid = e.pointerId; try { joy.setPointerCapture(jid); } catch {} suivre(e); });
+    joy.addEventListener('pointermove', (e) => { if (e.pointerId === jid) suivre(e); });
+    const fin = (e) => { if (e.pointerId !== jid) return; jid = null; bt.style.transform = ''; sbJoy = { x: 0, y: 0 }; envoyerSb(true); };
+    joy.addEventListener('pointerup', fin); joy.addEventListener('pointercancel', fin);
+  }
+  // pencher le téléphone : la position au moment du choix sert de « tout droit »
+  addEventListener('deviceorientation', (e) => {
+    if (!sbPenche || jeu !== 'sumo' || e.beta == null || e.gamma == null) return;
+    if (!sbZero) sbZero = { b: e.beta, g: e.gamma };
+    const mort = (v) => (Math.abs(v) < .12 ? 0 : v);
+    let x = mort((e.gamma - sbZero.g) / 22), y = mort(-(e.beta - sbZero.b) / 22);
+    const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; }
+    sbJoy = { x, y }; envoyerSb();
+    $('#sb-bouton').style.transform = `translate(${x * 30}px,${-y * 30}px)`;
+  });
+  function modeSumo(p) {
+    sbPenche = p; sbZero = null;
+    $('#sb-m').classList.toggle('penche', p);
+    $('#sb-mjoy').classList.toggle('on', !p); $('#sb-mpenche').classList.toggle('on', p);
+    if (!p) { sbJoy = { x: 0, y: 0 }; envoyerSb(true); $('#sb-bouton').style.transform = ''; }
+  }
+  $('#sb-mjoy').onclick = () => modeSumo(false);
+  $('#sb-mpenche').onclick = async () => {
+    try { if (typeof DeviceOrientationEvent?.requestPermission === 'function') await DeviceOrientationEvent.requestPermission(); } catch {}
+    modeSumo(true); vibre(20);
+    const x = $('#sb-texte'); x.textContent = 'Tenez le téléphone devant vous : penchez-le pour glisser. Touchez encore ce bouton pour recentrer.'; sbMsgT = performance.now() + 3500;
+  };
+  $('#sb-boum').addEventListener('pointerdown', (e) => {
+    e.preventDefault(); envoyer({ t: 'boum' }); vibre(25);
+    const b = $('#sb-boum'); b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 120);
+  });
+  $('#sb-go').onclick = () => envoyer({ t: 'lancer' });
+  $('#sb-menu').onclick = () => envoyer({ t: 'menu' });
 
   // ================= PROUT-RAFTING =================
   // En haut : la bouée vue de dessus (le haut = l'aval, comme sur la télé), partagée en autant de parts

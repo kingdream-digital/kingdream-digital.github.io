@@ -4,9 +4,9 @@
 //    une fois sur les murs. 3 vies, la zone se réduit, le dernier debout gagne la manche.
 // Joystick + bouton FEU sur le téléphone ; l'ordinateur complète la partie.
 // Images pré-rendues (arène, mascottes en 8 directions) : Canvas 2D, marche sans 3D.
-import { $, COULEURS, rnd, pick, SON, audio, majSon } from './commun.js?v=10';
-import { medaillon } from './mascotte.js?v=10';
-import { plancheDe } from './perso.js?v=10';
+import { $, COULEURS, rnd, pick, SON, audio, majSon } from './commun.js?v=11';
+import { medaillon } from './mascotte.js?v=11';
+import { plancheDe } from './perso.js?v=11';
 
 const TAU = Math.PI * 2;
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -93,11 +93,11 @@ export function creerLaser(hote) {
   function charger() {
     if (chargement) return chargement;
     const img = (src) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error(src)); i.src = src; });
-    const imgSp = (nom) => img(`laser/${nom}.webp?v=10`).catch(() => img(`laser/${nom}.png?v=10`));
-    chargement = fetch('laser/donnees.json?v=10').then((r) => r.json()).then((d) => {
+    const imgSp = (nom) => img(`laser/${nom}.webp?v=11`).catch(() => img(`laser/${nom}.png?v=11`));
+    chargement = fetch('laser/donnees.json?v=11').then((r) => r.json()).then((d) => {
       IMG.d = d;
       fond.style.backgroundImage = 'url(laser/fond.jpg?v=11)';
-      const t = [img('laser/fond.jpg?v=11'), img('laser/avant.png?v=10').then((i) => { IMG.avant = i; })];
+      const t = [img('laser/fond.jpg?v=11'), img('laser/avant.png?v=11').then((i) => { IMG.avant = i; })];
       return Promise.all(t);
     }).then(() => { IMG.pret = true; }).catch((e) => { IMG.erreur = 'Images de l\'arène introuvables (' + e.message + ')'; chargement = null; });
     return chargement;
@@ -364,7 +364,7 @@ export function creerLaser(hote) {
       if (!humain(P) && P.vivant) ordi(P, dt);
       bouger(P, dt);
       const v = Math.hypot(P.vx, P.vy);
-      P.fr = v > .4 ? (P.fr + dt * 15 * Math.min(1.2, v / VITESSE)) % 8 : 0;
+      P.fr = v > .4 ? (P.fr + dt * 15 * Math.min(1.2, v / VITESSE) / 8) % 1 : 0;
     }
     // les combattants ne se traversent pas
     for (let i = 0; i < P_.length; i++) for (let k = i + 1; k < P_.length; k++) {
@@ -428,11 +428,13 @@ export function creerLaser(hote) {
   // ----- dessin -----
   // l'image du personnage : d = la méta de sa planche (anim/laser/calques.json)
   function cadre(P, d) {
-    let anim = 'attente', fr = (S.t * 4 + P.slot) % 4;
-    if (!P.vivant) { anim = 'ko'; fr = Math.min(d.nb.ko - 1, P.tKo * 14); }
-    else if (P.joie) { anim = 'joie'; fr = (S.t * 9) % d.nb.joie; }
+    // les gestes en durée (s) ou en phase (0..1), quel que soit le nombre d'images rendues
+    const boucle = (a, duree, dec = 0) => ((S.t / duree + dec) % 1) * d.nb[a];
+    let anim = 'attente', fr = boucle('attente', 1, P.slot / 4);
+    if (!P.vivant) { anim = 'ko'; fr = Math.min(d.nb.ko - 1, P.tKo / .5 * d.nb.ko); }
+    else if (P.joie) { anim = 'joie'; fr = boucle('joie', .9); }
     else if (P.tirT > 0) { anim = 'tir'; fr = (1 - P.tirT / .25) * (d.nb.tir - 1); }
-    else if (Math.hypot(P.vx, P.vy) > .4) { anim = 'course'; fr = P.fr; }
+    else if (Math.hypot(P.vx, P.vy) > .4) { anim = 'course'; fr = P.fr * d.nb.course; }
     const n = d.nb[anim], dirs = d.dirs[anim];
     const k = dirs > 1 ? ((Math.round(P.a / (Math.PI / 4)) % 8) + 8) % 8 : 0;
     return `${anim}_${k}_${String(Math.floor(fr) % n).padStart(2, '0')}`;

@@ -3,8 +3,8 @@
 // direction (tôt = croisé, tard = le long de la ligne), la force du geste donne la vitesse.
 // Les joueurs se placent seuls. Simple, double, et l'ordinateur complète les équipes.
 // Les images (stade, filet, joueurs animés) sont pré-rendues : le jeu tourne en Canvas 2D partout.
-import { $, COULEURS, rnd, pick, SON, audio, majSon } from './commun.js?v=10';
-import { plancheDe } from './perso.js?v=10';
+import { $, COULEURS, rnd, pick, SON, audio, majSon } from './commun.js?v=11';
+import { plancheDe } from './perso.js?v=11';
 
 const TAU = Math.PI * 2;
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -61,11 +61,11 @@ export function creerTennis(hote) {
     if (chargement) return chargement;
     const img = (src) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error(src)); i.src = src; });
     // WebP d'abord ; si le navigateur ne le lit pas, on prend les PNG
-    const imgSp = (nom) => img(`tennis/${nom}.webp?v=10`).catch(() => img(`tennis/${nom}.png?v=10`));
-    chargement = fetch('tennis/donnees.json?v=10').then((r) => r.json()).then((d) => {
+    const imgSp = (nom) => img(`tennis/${nom}.webp?v=11`).catch(() => img(`tennis/${nom}.png?v=11`));
+    chargement = fetch('tennis/donnees.json?v=11').then((r) => r.json()).then((d) => {
       IMG.donnees = d;
       fond.style.backgroundImage = 'url(tennis/fond.jpg?v=11)';
-      const t = [img('tennis/fond.jpg?v=11'), img('tennis/filet.png?v=10').then((i) => { IMG.filet = i; })];
+      const t = [img('tennis/fond.jpg?v=11'), img('tennis/filet.png?v=11').then((i) => { IMG.filet = i; })];
       return Promise.all(t);
     }).then(() => { IMG.pret = true; }).catch((e) => { IMG.erreur = 'Images du court introuvables (' + e.message + ')'; chargement = null; });
     return chargement;
@@ -593,14 +593,17 @@ export function creerTennis(hote) {
   }
 
   // ----- dessin -----
+  // l'ancien découpage des gestes, en images : la logique du jeu compte dedans ; le dessin le convertit
+  const NB0 = { attente: 6, course: 8, coupdroit: 11, revers: 11, service: 14, joie: 8 };
+  const BOUCLE_T = new Set(['attente', 'course', 'joie']);
   const ANIM_NB = { attente: 'attente', courseG: 'course', courseD: 'course', coupdroit: 'coupdroit', revers: 'revers', service: 'service', joie: 'joie' };
   function dessinerJoueur(P) {
     // le personnage du joueur (sa tenue, ses couleurs), colorié par perso.js
     const pl = plancheDe('tennis', P.slot); if (!pl) return;
     const vue = P.eq === 0 ? 'pres' : 'loin', V = pl.meta.vues[vue];
     const anim = P.anim in ANIM_NB ? P.anim : 'attente';
-    const n = pl.meta.anims[ANIM_NB[anim]];
-    const i = Math.min(n - 1, Math.max(0, Math.round(P.fr)) % n);
+    const a = ANIM_NB[anim], n = pl.meta.anims[a], n0 = NB0[a];
+    const i = BOUCLE_T.has(a) ? Math.floor(Math.max(0, P.fr) * n / n0) % n : Math.min(n - 1, Math.max(0, Math.round(P.fr * (n - 1) / (n0 - 1))));
     const c = pl.c[`${vue}_${anim}_${String(i).padStart(2, '0')}`]; if (!c) return;
     const p = proj(P.x, P.y, 0);
     const s = ech * V.prof / p.zc, k = s / pl.f;

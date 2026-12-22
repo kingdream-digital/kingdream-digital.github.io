@@ -140,9 +140,9 @@
       comment: 'Suivez-moi, je vous fais visiter !',
       etapes: ['D\'abord, la télé. Le reste se passe sur votre téléphone.', 'L\'appareil photo, le code… et vous êtes dans la partie !',
         'Moi, c\'est sweat violet. Et vous ?', 'Votez bien… je ne dirai rien.', 'Et là, votre téléphone devient une manette !'],
-      jeux: { raft: 'PROUT-RAFTING… ne restez pas derrière la bouée.', laser: 'Cachez-vous bien, ils arrivent !', tennis: 'Balancez fort… mais tenez bien le téléphone !',
+      jeux: { totem: 'Gauche, droite, gauche… BONG ! Mauvais côté.', sumo: 'Ça glisse ! Et la banquise fond…', raft: 'PROUT-RAFTING… ne restez pas derrière la bouée.', laser: 'Cachez-vous bien, ils arrivent !', tennis: 'Balancez fort… mais tenez bien le téléphone !',
         pull: 'PULL ! … et BOUM, le plateau.', barillet: 'Clic… ouf. À qui le tour ?', peche: 'Chut… ça mord !', bowling: 'Les quilles ont des yeux. Et elles ont peur.' },
-      collection: 'Sept jeux ! Venez, je vous les montre.',
+      collection: 'Neuf jeux ! Venez, je vous les montre.',
       perso: 'Toute l\'équipe est là. Il ne manque que le vôtre !',
       details: 'Les petits détails, c\'est mon rayon.',
       mascotte: 'Hé, c\'est moi, en grand !',
@@ -245,6 +245,10 @@
 
   // ------------------------------------------------------------ les jeux
   const JEUX = [
+    { id: 'totem', nom: 'TOTEM <em>VIKING</em>', c: '#ffc21a', acc: 'Un gros marteau, un totem de briques : le premier en bas gagne.',
+      desc: 'Chaque brique montre une flèche : frappez du bon côté, à gauche ou à droite. Mauvais côté : BONG, étourdi. Le bouclier tient 2 coups, la glace 3, et la rune lance un sort à celui qui mène.', joueurs: '1 à 4 · l\'ordinateur complète', geste: 'Le téléphone : GAUCHE / DROITE' },
+    { id: 'sumo', nom: 'SUMO <em>BANQUISE</em>', c: '#5fd6f7', acc: 'Sur une banquise qui fond, poussez les autres à l\'eau.',
+      desc: 'La glace glisse, BOUM envoie valser ceux que vous touchez. Toutes les 9 secondes, CRAAAC : la banquise rétrécit. Le dernier encore dessus gagne la manche.', joueurs: '1 à 4 · l\'ordinateur complète', geste: 'Le téléphone : joystick + BOUM' },
     { id: 'raft', nom: 'PROUT-<em>RAFTING</em>', c: '#c6f05a', acc: 'Tous sur la même bouée, et c\'est vous le moteur.',
       desc: 'Faites glisser le gros bouton PROUT pour vous placer, touchez-le pour pousser la bouée. Une ronce, et tout le monde finit à l\'eau.', joueurs: '1 à 4 · en équipe', geste: 'Le téléphone : un bouton PROUT' },
     { id: 'laser', nom: 'ZONE <em>LASER</em>', c: '#ff3fb4', acc: 'Cachez-vous en secret… puis tout le monde apparaît d\'un coup.',

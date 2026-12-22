@@ -4,7 +4,7 @@
 // les tissus, un masque de motif (R = pois, V = rayures, B = carreaux). La télé multiplie l'ombre
 // par les couleurs choisies, pixel par pixel, puis empile les pièces. Pas de 3D, que du canvas 2D.
 const DOSSIER = 'perso/';
-const V = '?v=10';
+const V = '?v=11';
 let meta = null, metaP = null;
 const pieces = new Map();   // id -> Promise<{x,y,w,h,ombre:ImageData,masque:Uint8ClampedArray,mw}>
 const teintes = new Map();  // id|couleurs -> canvas colorié (petit cache)
@@ -38,14 +38,16 @@ function piece(id) {
 const rgb = (h) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
 const MOTIF = { pois: 0, rayures: 1, carreaux: 2 };
 
-// les pièces à empiler, dans l'ordre, avec la couleur du canal R
+// les pièces à empiler, dans l'ordre, avec la couleur du canal R. Un sac, des ailes ou une cape passent
+// derrière le corps : ils ont été rendus sur la silhouette du haut (large, étroit ou robe), corps masqué.
+const SILHOUETTE = { manteau: 'large', doudoune: 'large', sweat: 'etroit', tshirt: 'etroit', salopette: 'etroit', robe: 'robe' };
+const silhouette = (dos, haut) => { const s = SILHOUETTE[haut] || 'etroit'; return dos === 'cape' || s !== 'robe' ? s : 'etroit'; };
 export function pieces_de(cfg) {
-  const L = [{ id: 'base_' + cfg.tenue, r: cfg.peau }];
-  const dos = cfg.acc === 'sac' || cfg.acc === 'cape';
-  if (dos) L.push({ id: 'acc_' + cfg.acc + '_' + cfg.tenue, r: cfg.ca });
+  const L = [{ id: 'base_' + cfg.haut, r: cfg.peau }];
+  if (cfg.dos && cfg.dos !== 'aucun') L.push({ id: `dos_${cfg.dos}_${silhouette(cfg.dos, cfg.haut)}`, r: cfg.cd || cfg.ca });
   if (cfg.tete !== 'rien') L.push({ id: 'tete_' + cfg.tete, r: cfg.cc });
+  if (cfg.acc && cfg.acc !== 'aucun') L.push({ id: 'acc_' + cfg.acc, r: cfg.ca });
   if (cfg.vis && cfg.vis !== 'aucun') L.push({ id: 'acc_' + cfg.vis, r: cfg.cv });
-  if (cfg.acc !== 'aucun' && !dos) L.push({ id: 'acc_' + cfg.acc, r: cfg.ca });
   return L;
 }
 
@@ -109,12 +111,23 @@ export function vitrine(canvas, apres) {
 // colorie les pièces du joueur une seule fois, les empile et les range dans sa propre planche.
 // Un jeu demande plancheDe(jeu, slot) à chaque image : null tant que la planche n'est pas prête.
 // ======================================================================================
-const DOS_ANIM = { sweat: 'sweat', doudoune: 'doudoune', robe: 'robe', poncho: 'poncho' };
-export function pieces_anim(cfg) {
-  return pieces_de(cfg).map((l) => {
-    const m = /^acc_(sac|cape)_(.+)$/.exec(l.id);
-    return m ? { ...l, id: `acc_${m[1]}_${DOS_ANIM[m[2]] || 'sweat'}` } : l;
-  });
+// Un jeu dont les calques datent du premier personnage (pas encore rendu avec le nouveau) : on y
+// montre l'ancien personnage, habillé au plus proche.
+const ANCIEN = {
+  haut: { manteau: 'imper', sweat: 'sweat', tshirt: 'tshirt', doudoune: 'doudoune', robe: 'robe', salopette: 'salopette' },
+  tete: { capuche_panda: 'capuche_ours', capuche_diable: 'capuche' },
+  dos: { sweat: 'sweat', doudoune: 'doudoune', robe: 'robe' },
+};
+export function pieces_anim(cfg, m) {
+  if (!m || m.pieces.base_manteau) return pieces_de(cfg);
+  const t = ANCIEN.haut[cfg.haut] || 'sweat';
+  const L = [{ id: 'base_' + t, r: cfg.peau }];
+  const d = cfg.dos || 'aucun';
+  if (d.startsWith('sac_') || d === 'cape') L.push({ id: `acc_${d === 'cape' ? 'cape' : 'sac'}_${ANCIEN.dos[t] || 'sweat'}`, r: d === 'cape' ? cfg.cd : cfg.c2 });
+  if (cfg.tete !== 'rien') L.push({ id: 'tete_' + (ANCIEN.tete[cfg.tete] || cfg.tete), r: cfg.cc });
+  if (cfg.vis && cfg.vis !== 'aucun' && cfg.vis !== 'aureole') L.push({ id: 'acc_' + cfg.vis, r: cfg.cv });
+  if (cfg.acc && cfg.acc !== 'aucun') L.push({ id: 'acc_' + cfg.acc, r: cfg.ca });
+  return L;
 }
 const metasAnim = new Map();
 export function metaAnim(jeu) {
@@ -159,7 +172,7 @@ const LARG = 2048, HMAX = 4096;
 // en pleine résolution (comme ax, ay de la méta), w, h en pixels de la planche (= rendu × meta.f)
 export async function composerPlanche(jeu, cfg) {
   const m = await metaAnim(jeu);
-  const L = pieces_anim(cfg).filter((l) => m.pieces[l.id]);
+  const L = pieces_anim(cfg, m).filter((l) => m.pieces[l.id]);
   const f = m.f || 1;
   const U = {};
   for (const nom of m.images) {
@@ -202,10 +215,10 @@ export async function composerPlanche(jeu, cfg) {
 const PERSOS = {};
 // les adversaires joués par l'ordinateur (places libres) : un personnage fixe par couleur
 const ORDI = [
-  { peau: '#f0bf9b', tenue: 'sweat', motif: 'uni', c1: '#e8433a', c2: '#f4f1ea', tete: 'casquette', cc: '#25386a', vis: 'aucun', cv: '#3a3a44', acc: 'aucun', ca: '#ffd24a' },
-  { peau: '#b57a4f', tenue: 'tshirt', motif: 'rayures', c1: '#2f7de1', c2: '#f4f1ea', tete: 'bonnet', cc: '#ffd24a', vis: 'lunettes', cv: '#3a3a44', acc: 'aucun', ca: '#e8433a' },
-  { peau: '#f6d7c3', tenue: 'salopette', motif: 'uni', c1: '#f2a900', c2: '#3a3a44', tete: 'bob', cc: '#58c25e', vis: 'aucun', cv: '#3a3a44', acc: 'noeud', ca: '#e8433a' },
-  { peau: '#82512f', tenue: 'doudoune', motif: 'uni', c1: '#8b4fd8', c2: '#ffd24a', tete: 'capuche_chat', cc: '#8b4fd8', vis: 'lunettes_soleil', cv: '#3a3a44', acc: 'aucun', ca: '#ffd24a' },
+  { peau: '#d8006e', haut: 'manteau', c1: '#f6f1ea', c2: '#ffc23a', tete: 'capuche', cc: '#ff8fc8', vis: 'aureole', cv: '#ffc23a', acc: 'aucun', ca: '#ffc23a', dos: 'ailes_ange', cd: '#f6f1ea' },
+  { peau: '#ff8a3a', haut: 'sweat', c1: '#36e3ff', c2: '#1d1730', tete: 'casquette', cc: '#1d1730', vis: 'lunettes_soleil', cv: '#1d1730', acc: 'aucun', ca: '#ffc23a', dos: 'sac_robot', cd: '#1d1730' },
+  { peau: '#8b3dff', haut: 'salopette', c1: '#5fd34a', c2: '#ffc23a', tete: 'capuche_dino', cc: '#ffc23a', vis: 'aucun', cv: '#1d1730', acc: 'echarpe', ca: '#e8433a', dos: 'aucun', cd: '#1d1730' },
+  { peau: '#f6f1ea', haut: 'doudoune', c1: '#ff3fb4', c2: '#f6f1ea', tete: 'capuche_chat', cc: '#ff8fc8', vis: 'aucun', cv: '#1d1730', acc: 'aucun', ca: '#ffc23a', dos: 'ailes_neon', cd: '#1d1730' },
 ];
 const planches = new Map();   // jeu|slot -> { cle, pl, enCours }
 let file = Promise.resolve();

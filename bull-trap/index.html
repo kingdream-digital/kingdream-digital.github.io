@@ -10,6 +10,12 @@
 <meta property="og:image" content="https://kingdream-digital.github.io/bull-trap/apercu.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="boomix/favicon.png?v=1">
+<link rel="apple-touch-icon" href="boomix/icone180.png?v=1">
+<meta name="theme-color" content="#170a33">
+<link rel="stylesheet" href="boomix/lama.css?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
 <style>
 :root{--ink:#14202b;--card:#fffdf6;--red:#e8433a;--sky:#2f86e6;--gold:#ffd34d;--nuit:#170a33;--rose:#ff3fb4;--violet:#8b3dff;--cyan:#36e3ff;--jaune:#ffc21a}
 *{box-sizing:border-box}
@@ -22,6 +28,8 @@ body[data-jeu=peche]{background:#3ba3cf}
 body[data-jeu=bowling]{background:#120a2a}
 body[data-jeu=tennis]{background:#0b1a2a}
 body[data-jeu=laser]{background:#05070d}
+body[data-jeu=sumo]{background:#0d0622}
+body[data-jeu=totem]{background:#1c0b3d}
 body[data-jeu=raft]{background:#1f6f9c}
 canvas.scene{position:fixed;inset:0;display:block}
 h1,h2,.big,.num,button{font-family:'Lilita One',Impact,system-ui,sans-serif;font-weight:400}
@@ -80,6 +88,8 @@ button.sec.on{background:var(--sky);box-shadow:0 .7vh 0 #1c5aa0}
 #annonce .vis img,#annonce .vis svg{width:100%;height:100%;object-fit:cover;display:block}
 #annonce h2{margin:0;font-size:11vh;line-height:.9;color:var(--gold);text-shadow:0 1vh 0 #00000077;text-align:center}
 #annonce h2.laser{color:#36e3ff;text-shadow:0 0 3vh #36e3ffaa,0 1vh 0 #0008}
+#annonce h2.sumo{color:#bff4ff;text-shadow:0 0 3vh #5fd6f7aa,0 1vh 0 #0008}
+#annonce h2.totem{color:#ffc21a;text-shadow:0 0 3vh #ff9a1aaa,0 1vh 0 #0008}
 #annonce .score{font-weight:800;font-size:2.6vh;color:#f5ecd9cc}
 #annonce .fans{display:flex;gap:2vw}
 #annonce .fans span{display:flex;flex-direction:column;align-items:center;gap:.6vh}
@@ -115,6 +125,14 @@ button.sec.on{background:var(--sky);box-shadow:0 .7vh 0 #1c5aa0}
 .jeu.raft h2{color:#5fd0ff;text-shadow:0 0 1.4vh #5fd0ff77}
 .jeu.raft .meta{color:#a6e35a}
 .jeu.raft .jouer{background:#6fae22;color:#fff}
+.jeu.sumo{background:#0d1240;color:#fff}
+.jeu.sumo h2{color:#bff4ff;text-shadow:0 0 1.4vh #5fd6f788}
+.jeu.sumo .meta{color:#ffc21a}
+.jeu.sumo .jouer{background:#5fd6f7;color:#0d0622}
+.jeu.totem{background:#2a1238;color:#fff}
+.jeu.totem h2{color:#ffc21a;text-shadow:0 0 1.4vh #ff9a1a88}
+.jeu.totem .meta{color:#ff8a5c}
+.jeu.totem .jouer{background:#ffc21a;color:#2a1238}
 .jeu.laser{background:#0b0e1c;color:#fff}
 .jeu.laser h2{color:#36e3ff;text-shadow:0 0 1.4vh #36e3ff88}
 .jeu.laser .meta{color:#ff7ab8}
@@ -122,7 +140,7 @@ button.sec.on{background:var(--sky);box-shadow:0 .7vh 0 #1c5aa0}
 .jeu.tennis h2{color:#d9f03a}
 .jeu.tennis .meta{color:#9fb6d6}
 .jeu.tennis .jouer{background:#d9f03a;color:#0a1830}
-.jeu .neuf{position:absolute;top:.5vh;right:.5vw;transform:rotate(4deg);box-shadow:0 .4vh 1vh #0006;font:800 1.15vh Nunito,sans-serif;letter-spacing:.05em;background:#e8433a;color:#fff;border-radius:1vh;padding:.2vh .55vw}
+.jeu .neuf{position:absolute;bottom:.7vh;left:.5vw;transform:rotate(-4deg);box-shadow:0 .4vh 1vh #0006;font:800 1.15vh Nunito,sans-serif;letter-spacing:.05em;background:#e8433a;color:#fff;border-radius:1vh;padding:.2vh .55vw}
 .jeu{position:relative;display:flex;flex-direction:row;text-align:left;padding:0;border-radius:2.6vh;overflow:hidden;background:linear-gradient(160deg,#24124a,#170b33);color:#f3eeff;box-shadow:0 0 0 .25vh #ffffff1f,0 1.2vh 3vh #0008;transition:transform .15s,box-shadow .15s}
 .jeu:hover,.jeu:focus-visible{transform:translateY(-.8vh) rotate(-.6deg);box-shadow:0 0 0 .35vh var(--rose),0 0 4vh #ff3fb477,0 1.2vh 3vh #0008}
 .jeu:active{transform:translateY(.4vh);box-shadow:0 .4vh 0 #00000066}
@@ -198,19 +216,21 @@ body:not([data-jeu=pull]) .cross{display:none}
 .chip .ammo i{width:.9vh;height:2.4vh;border-radius:.3vh;background:#fff;opacity:.3}
 .chip .ammo i.p{opacity:1;background:linear-gradient(#ffd77a 0 30%,#fff 30%)}
 .chip.off{filter:grayscale(1);opacity:.6}
-#bar-salle,#pe-salle,#bo-salle,#te-salle,#lz-salle,#rf-salle{position:fixed;left:50%;bottom:2.5vh;transform:translateX(-50%);width:min(66vw,1000px);display:none;flex-direction:row;align-items:center;gap:2vw;background:#fffdf5ee;border-radius:2.4vh;padding:1.4vh 1.8vw;box-shadow:0 2vh 6vh #0006}
-#bar-salle h2,#pe-salle h2,#bo-salle h2,#te-salle h2,#lz-salle h2,#rf-salle h2{display:none}
-#bar-salle ol,#pe-salle ol,#bo-salle ol,#te-salle ol,#lz-salle ol,#rf-salle ol{margin:0;padding-left:1.6vw;font-weight:600;font-size:1.8vh;line-height:1.4;flex:1}
-#bar-salle .row,#pe-salle .row,#bo-salle .row,#te-salle .row,#lz-salle .row,#rf-salle .row{flex-direction:column;flex-wrap:nowrap;gap:1vh}
+#bar-salle,#pe-salle,#bo-salle,#te-salle,#lz-salle,#rf-salle,#sb-salle,#tt-salle{position:fixed;left:50%;bottom:2.5vh;transform:translateX(-50%);width:min(66vw,1000px);display:none;flex-direction:row;align-items:center;gap:2vw;background:#fffdf5ee;border-radius:2.4vh;padding:1.4vh 1.8vw;box-shadow:0 2vh 6vh #0006}
+#bar-salle h2,#pe-salle h2,#bo-salle h2,#te-salle h2,#lz-salle h2,#rf-salle h2,#sb-salle h2,#tt-salle h2{display:none}
+#bar-salle ol,#pe-salle ol,#bo-salle ol,#te-salle ol,#lz-salle ol,#rf-salle ol,#sb-salle ol,#tt-salle ol{margin:0;padding-left:1.6vw;font-weight:600;font-size:1.8vh;line-height:1.4;flex:1}
+#bar-salle .row,#pe-salle .row,#bo-salle .row,#te-salle .row,#lz-salle .row,#rf-salle .row,#sb-salle .row,#tt-salle .row{flex-direction:column;flex-wrap:nowrap;gap:1vh}
 #bar-souris,#pe-souris{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);display:none}
 #pe-salle{bottom:auto;top:11vh}
 #bo-salle .seg{flex-wrap:wrap;justify-content:center}
-#bo-souris,#te-souris,#lz-souris,#rf-souris{position:fixed;right:2vw;bottom:24vh;display:none}
+#bo-souris,#te-souris,#lz-souris,#rf-souris,#sb-souris,#tt-souris{position:fixed;right:2vw;bottom:24vh;display:none}
 #te-salle .seg{flex-wrap:wrap;justify-content:center}
 #te-format{font-weight:800;font-size:1.8vh;color:#1d4f8a}
-#lz-salle .seg{flex-wrap:wrap;justify-content:center}
+#lz-salle .seg,#sb-salle .seg,#tt-salle .seg{flex-wrap:wrap;justify-content:center}
+#sb-format{font-weight:800;font-size:1.8vh;color:#5fd6f7}
+#tt-format{font-weight:800;font-size:1.8vh;color:#ffc21a}
 #lz-format{font-weight:800;font-size:1.8vh;color:#a3146a}
-#lz-souris span,#rf-souris span{background:#080c18e6;color:#fff;font-weight:800;font-size:1.8vh;padding:1vh 1.2vw;border-radius:1.4vh}
+#lz-souris span,#rf-souris span,#sb-souris span,#tt-souris span{background:#080c18e6;color:#fff;font-weight:800;font-size:1.8vh;padding:1vh 1.2vw;border-radius:1.4vh}
 #pe-souris{left:auto;right:2vw;bottom:24vh;transform:none}
 #centre{position:fixed;inset:0;display:none;place-items:center;pointer-events:none}
 #centre .big{font-size:22vh;color:#fff;-webkit-text-stroke:1.2vh var(--c,var(--red));paint-order:stroke;animation:pulse .8s ease-out}
@@ -285,7 +305,7 @@ body[data-jeu=menu] #aurore{display:block}
 @keyframes badge-in{from{transform:scale(.2) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes badge-out{from{opacity:1}to{transform:scale(1.4);opacity:0}}
 /* panneaux, résultats, coin : du verre sombre bordé de néon */
-.barre,#bar-salle,#pe-salle,#bo-salle,#te-salle,#lz-salle,#rf-salle,#fin{background:var(--verre) padding-box,var(--signature) border-box;border:.3vh solid transparent;color:#f3eeff;box-shadow:0 0 5vh #8b3dff44,0 2vh 6vh #0009}
+.barre,#bar-salle,#pe-salle,#bo-salle,#te-salle,#lz-salle,#rf-salle,#sb-salle,#tt-salle,#fin{background:var(--verre) padding-box,var(--signature) border-box;border:.3vh solid transparent;color:#f3eeff;box-shadow:0 0 5vh #8b3dff44,0 2vh 6vh #0009}
 .barre b{color:var(--jaune);text-shadow:0 0 2vh #ffb21a77}
 .seg button{background:#ffffff14;color:#f3eeff;box-shadow:0 .5vh 0 #00000066}
 .seg button.on{background:linear-gradient(135deg,var(--rose),var(--violet));color:#fff;box-shadow:0 .5vh 0 #00000066,0 0 2vh #ff3fb466}
@@ -365,9 +385,17 @@ body[data-jeu=menu] #aurore{display:block}
     <div class="droite">
     <div class="tete-jeux"><h2>Choisissez <em>un jeu</em></h2><p>La télé pour regarder, les téléphones pour jouer</p><div id="bandeau-vote"></div></div>
     <section class="jeux" aria-label="Choisir un jeu">
+      <button class="jeu totem" data-jeu="totem">
+        <img src="vignettes/totem.webp?v=1" alt="" loading="lazy">
+        <div class="txt"><h2>TOTEM VIKING<span class="neuf">NOUVEAU</span></h2><span class="meta">Course au marteau · 1 à 4 joueurs</span><span class="desc">Frappez la brique du bon côté, à gauche ou à droite. Le premier en bas de son totem gagne !</span><span class="jouer">Jouer</span></div>
+      </button>
+      <button class="jeu sumo" data-jeu="sumo">
+        <img src="vignettes/sumo.webp?v=1" alt="" loading="lazy">
+        <div class="txt"><h2>SUMO BANQUISE</h2><span class="meta">Sur la glace · 1 à 4 joueurs</span><span class="desc">Ça glisse ! Chargez pour pousser les autres à l'eau. La banquise fond…</span><span class="jouer">Jouer</span></div>
+      </button>
       <button class="jeu raft" data-jeu="raft">
         <img src="vignettes/raft.webp?v=3" alt="" loading="lazy">
-        <div class="txt"><h2>PROUT-RAFTING<span class="neuf">NOUVEAU</span></h2><span class="meta">Descente en équipe · 1 à 4 joueurs</span><span class="desc">Tous sur la même bouée : vos prouts la poussent. Gare aux ronces !</span><span class="jouer">Jouer</span></div>
+        <div class="txt"><h2>PROUT-RAFTING</h2><span class="meta">Descente en équipe · 1 à 4 joueurs</span><span class="desc">Tous sur la même bouée : vos prouts la poussent. Gare aux ronces !</span><span class="jouer">Jouer</span></div>
       </button>
       <button class="jeu laser" data-jeu="laser">
         <img src="vignettes/laser.webp?v=3" alt="" loading="lazy">
@@ -468,6 +496,39 @@ body[data-jeu=menu] #aurore{display:block}
     </div>
   </section>
   <div id="rf-souris" class="row"><span>Clavier : flèches pour changer de place · espace pour péter</span></div>
+  <section id="sb-salle" aria-label="SUMO BANQUISE">
+    <h2>SUMO BANQUISE</h2>
+    <ol>
+      <li>Tout le monde est sur la banquise, et la glace glisse : le joystick (ou le téléphone penché) pour vous déplacer.</li>
+      <li>BOUM : une charge qui envoie valser ceux que vous touchez. Elle se recharge en 1,5 s.</li>
+      <li>Toutes les 9 secondes, la banquise fond et rétrécit. Le dernier encore dessus gagne la manche.</li>
+    </ol>
+    <div class="row">
+      <span id="sb-format"></span>
+      <div class="seg" role="group" aria-label="Manches pour gagner">Manches pour gagner : <button data-but="1">1</button><button data-but="2" class="on">2</button><button data-but="3">3</button></div>
+      <div class="seg" role="group" aria-label="Ordinateurs">Ordinateurs : <button data-ordis="0">0</button><button data-ordis="1">1</button><button data-ordis="2">2</button><button data-ordis="3" class="on">3</button></div>
+      <div class="seg" role="group" aria-label="Niveau de l'ordinateur">Niveau : <button data-niv="0">Facile</button><button data-niv="1" class="on">Normal</button><button data-niv="2">Fort</button></div>
+      <button id="sb-go" disabled>Lancer la partie</button><button class="sec vers-menu">Menu</button>
+    </div>
+  </section>
+  <div id="sb-souris" class="row"><span>Clavier : flèches pour glisser · espace pour BOUM</span></div>
+  <section id="tt-salle" aria-label="TOTEM VIKING">
+    <h2>TOTEM VIKING</h2>
+    <ol>
+      <li>Chacun est debout en haut de son totem, un gros marteau en main. La brique sous vos pieds montre une flèche : frappez de ce côté (GAUCHE ou DROITE).</li>
+      <li>Mauvais côté : le marteau rebondit et vous êtes étourdi une seconde. Le bouclier se frappe 2 fois, la glace 3 fois.</li>
+      <li>La rune magique lance un sort à celui qui mène : +3 briques, commandes inversées ou brouillard. Le premier en bas gagne la course !</li>
+    </ol>
+    <div class="row">
+      <span id="tt-format"></span>
+      <div class="seg" role="group" aria-label="Nombre de courses">Courses : <button data-courses="1">1</button><button data-courses="2" class="on">2</button><button data-courses="3">3</button></div>
+      <div class="seg" role="group" aria-label="Hauteur des totems">Totems : <button data-haut="10">Petits</button><button data-haut="15" class="on">Moyens</button><button data-haut="20">Géants</button></div>
+      <div class="seg" role="group" aria-label="Ordinateurs">Ordinateurs : <button data-ordis="0">0</button><button data-ordis="1">1</button><button data-ordis="2">2</button><button data-ordis="3" class="on">3</button></div>
+      <div class="seg" role="group" aria-label="Niveau de l'ordinateur">Niveau : <button data-niv="0">Facile</button><button data-niv="1" class="on">Normal</button><button data-niv="2">Fort</button></div>
+      <button id="tt-go" disabled>Lancer la partie</button><button class="sec vers-menu">Menu</button>
+    </div>
+  </section>
+  <div id="tt-souris" class="row"><span>Clavier : flèche gauche / flèche droite pour frapper</span></div>
   <section id="lz-salle" aria-label="ZONE LASER">
     <h2>ZONE LASER</h2>
     <ol>
@@ -516,10 +577,10 @@ window.onerror = (m, f, l) => { const e = document.getElementById('etat'); if (e
 window.addEventListener('unhandledrejection', (ev) => window.onerror(String(ev.reason), 'promesse', 0));
 </script>
 <script>window.lamaMenu = BoomixLama.creer(document.getElementById('marque'));</script>
-<script src="lib/peerjs.min.js?v=10"></script>
-<script src="lib/qrcode.js?v=10"></script>
-<script src="reseau.js?v=10"></script>
-<script src="perso-options.js?v=10"></script>
-<script type="module" src="hote.js?v=11"></script>
+<script src="lib/peerjs.min.js?v=11"></script>
+<script src="lib/qrcode.js?v=11"></script>
+<script src="reseau.js?v=11"></script>
+<script src="perso-options.js?v=11"></script>
+<script type="module" src="hote.js?v=14"></script>
 </body>
 </html>

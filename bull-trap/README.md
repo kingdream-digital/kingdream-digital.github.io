@@ -1,4 +1,4 @@
-# BOOMIX : PROUT-RAFTING, ZONE LASER, TENNIS, PULL !, BARILLET, LA PÊCHE et BOWLING FOU
+# BOOMIX : SUMO BANQUISE, PROUT-RAFTING, ZONE LASER, TENNIS, PULL !, BARILLET, LA PÊCHE et BOWLING FOU
 
 **BOOMIX**, « Votre téléphone devient une manette ! ». La marque a un logo et une mascotte : un
 lama à lunettes de soleil, en sweat violet, avec un téléphone-manette (dossier `boomix/` : logo,
@@ -66,11 +66,26 @@ carte à la télé choisit encore le jeu directement.
 ## Le personnage de chacun, dans tous les jeux
 
 Chaque joueur joue avec **le personnage qu'il a habillé** dans le vestiaire : raquette en main au
-tennis, pistolet dans la Zone laser, assis sur la bouée du raft, fusil à l'épaule (de dos) à PULL !,
+tennis, pistolet dans la Zone laser, en équilibre sur la glace (glissade, charge, plouf) au Sumo, assis sur la bouée du raft, fusil à l'épaule (de dos) à PULL !,
 en portrait autour de la table du Barillet (avec ses expressions : joie, peur, KO), de dos avec sa
 canne à la Pêche, et en médaillon au Bowling et sur les podiums. Les adversaires joués par
 l'ordinateur ont chacun un personnage fixe. Les images viennent de `anim/<jeu>/` (calques Blender
 que la télé colorie elle-même, voir `../personnage/README.md`).
+
+## SUMO BANQUISE (1 à 4 joueurs, l'ordinateur complète)
+
+- Une banquise ronde, de nuit, au milieu de la mer polaire (rendue dans Blender : aurores, icebergs,
+  pingouins qui regardent, le logo BOOMIX en néon sur l'iceberg du fond et tracé dans la neige).
+- **La glace glisse** : on se déplace avec le joystick du téléphone, ou en **penchant le téléphone**
+  (bouton « Pencher le téléphone » ; la position au moment du choix sert de repos). On prend de
+  l'élan, on freine mal.
+- **BOUM** : une charge qui envoie valser celui qu'on percute. Elle se recharge en 1,5 s (le bouton se
+  remplit sur le téléphone, la jauge sur la télé).
+- **La banquise fond** : toutes les 9 secondes, elle rétrécit d'un cran (6 étapes). Avant, la partie
+  qui va fondre clignote et la glace grince ; puis CRAAAC, des morceaux se détachent et coulent.
+- Celui qui sort de la glace tombe à l'eau (PLOUF). Le dernier encore dessus gagne la manche. Partie
+  en 1, 2 ou 3 manches gagnantes, avec 0 à 3 ordinateurs (facile, normal ou fort). Au clavier :
+  flèches et espace.
 
 ## PROUT-RAFTING (1 à 4 joueurs, en équipe)
 
@@ -163,12 +178,13 @@ Sur la télé, le bouton **Jouer à la souris** permet de tester sans téléphon
 
 - C'est une page statique, sans installation ni étape de build :
   - pour la télé : `index.html` et `hote.js` (menu, joueurs, réseau), `pull.js` (PULL ! en 3D),
-    `rendu2d.js` (rendu 2D de secours), `barillet.js` (BARILLET), `peche.js` (LA PÊCHE), `bowling.js` (BOWLING FOU), `tennis.js` (TENNIS), `laser.js` (ZONE LASER), `raft.js` (PROUT-RAFTING), `perso.js` (le personnage de chacun : vestiaire et planches des jeux), `mascotte.js` (ses portraits),
+    `rendu2d.js` (rendu 2D de secours), `barillet.js` (BARILLET), `peche.js` (LA PÊCHE), `bowling.js` (BOWLING FOU), `tennis.js` (TENNIS), `laser.js` (ZONE LASER), `raft.js` (PROUT-RAFTING), `sumo.js` (SUMO BANQUISE), `perso.js` (le personnage de chacun : vestiaire et planches des jeux), `mascotte.js` (ses portraits),
     `commun.js` (sons et outils) ;
   - les images rendues dans Blender : `tennis/` (stade, filet), `laser/` (arène, murs avant),
     `raft/` (11 bandes de rivière, bouée, fumée, calques des obstacles, tracé du parcours),
+    `sumo/` (la mer, les 6 étapes de fonte de la banquise et leur contour),
     `perso/` (les calques du vestiaire) et `anim/` (les calques animés du personnage pour chaque
-    jeu : `tennis`, `laser`, `raft`, `pull`, `portraits`) ;
+    jeu : `tennis`, `laser`, `raft`, `sumo`, `pull`, `portraits`) ;
   - pour le téléphone : `manette.html` et `manette.js` ;
   - les réglages partagés sont dans `reseau.js`, et les bibliothèques (Three.js, PeerJS, QR code,
     sous licence MIT) dans `lib/`.
