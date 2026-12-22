@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap">
-<link rel="stylesheet" href="site.css?v=1">
+<link rel="stylesheet" href="site.css?v=3">
 </head>
 <body>
 
@@ -265,6 +265,14 @@
   <p class="p-sign">BOOMIX, un jeu KingDream Digital · 2026</p>
 </footer>
 
-<script src="site.js?v=1" defer></script>
+<!-- le lama compagnon : il vous suit dans tout le site -->
+<div class="cp" id="compagnon">
+  <p class="cp-bulle" role="status" aria-live="polite"></p>
+  <div class="cp-corps" role="button" tabindex="0" aria-label="Le lama BOOMIX : touchez-le"><canvas></canvas></div>
+  <button type="button" class="cp-ferme" aria-label="Renvoyer le lama">×</button>
+</div>
+<button type="button" class="cp-rappel" id="cpRappel" hidden>Rappeler le lama</button>
+
+<script src="site.js?v=3" defer></script>
 </body>
 </html>

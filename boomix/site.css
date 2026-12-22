@@ -301,3 +301,18 @@ body::after{content:"";position:fixed;inset:0;z-index:50;pointer-events:none;opa
   .p-scene img{width:190%;max-width:none;animation:balayage 16s ease-in-out infinite alternate}
   @keyframes balayage{from{transform:translateX(0)}to{transform:translateX(-47.4%)}}
 }
+
+/* ------------------------------------------------ le lama compagnon */
+.cp{--t:clamp(124px,15vw,220px);position:fixed;left:0;bottom:0;z-index:35;width:var(--t);height:calc(var(--t) * 1.094 * .62);pointer-events:none;transform:translate3d(-200px,100%,0);will-change:transform}
+.cp-corps{position:absolute;left:0;bottom:calc(var(--t) * -1.094 * .38);width:var(--t);height:calc(var(--t) * 1.094);pointer-events:auto;cursor:pointer;transform-origin:50% 100%;filter:drop-shadow(0 0 18px #8b3dff88) drop-shadow(0 8px 14px #000a)}
+.cp-corps canvas{width:100%;height:100%}
+.cp-corps:focus-visible{outline-offset:-10px}
+.cp-bulle{position:absolute;bottom:calc(100% + 6px);left:40%;width:max-content;max-width:min(270px,70vw);padding:12px 16px;border-radius:18px 18px 18px 4px;background:#fff;color:#1a0b3d;
+  font:400 clamp(15px,1.15vw,18px)/1.25 'Lilita One',sans-serif;box-shadow:0 10px 30px #0008,0 0 0 3px #8b3dff;opacity:0;transform:translateY(10px) scale(.6);transform-origin:0 100%;
+  transition:opacity .25s,transform .35s var(--ressort);pointer-events:none}
+.cp-bulle.vu{opacity:1;transform:none}
+.cp.droite .cp-bulle{left:auto;right:40%;border-radius:18px 18px 4px 18px;transform-origin:100% 100%}
+.cp-ferme{position:absolute;top:4px;right:-4px;width:26px;height:26px;border-radius:50%;border:0;cursor:pointer;pointer-events:auto;background:#1a0b3dd9;color:#fff;font:800 16px/1 Nunito,sans-serif;box-shadow:0 0 0 2px #ffffff33;opacity:0;transition:opacity .2s}
+.cp:hover .cp-ferme,.cp-ferme:focus-visible{opacity:1}
+@media (hover:none){.cp-ferme{opacity:.75}}
+.cp-rappel{position:fixed;right:14px;bottom:14px;z-index:35;border:0;cursor:pointer;border-radius:14px;padding:10px 14px;font:400 15px 'Lilita One',sans-serif;color:#fff;background:#1a0b3de6;box-shadow:0 0 0 2px #8b3dff,0 8px 20px #0008}

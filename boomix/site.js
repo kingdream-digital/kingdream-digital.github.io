@@ -7,6 +7,7 @@
   const souris = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const borne = (v, a, b) => Math.max(a, Math.min(b, v));
   const JEU = 'https://kingdream-digital.github.io/bull-trap/';
+  const large = matchMedia('(min-width: 901px)');
 
   // ------------------------------------------------------------ confettis (une seule toile)
   const toile = $('#eclats'), cx = toile.getContext('2d');
@@ -133,6 +134,97 @@
   }
   requestAnimationFrame(boucle);
 
+  // ------------------------------------------------------------ le lama compagnon : il vous suit dans tout le site
+  // Le même tour de 36 images que le héros. Il passe la tête en bas de l'écran, se déplace d'une section à
+  // l'autre (de profil quand il marche, en sautillant), regarde la souris, et commente ce que vous voyez.
+  const compagnon = (() => {
+    const cp = $('#compagnon'), corps = $('.cp-corps', cp), bulle = $('.cp-bulle', cp), tc = $('canvas', cp), c2 = tc.getContext('2d');
+    const rappel = $('#cpRappel');
+    let x = .08, cibleX = .08, vx = 0, a = 0, cibleA = 0, visible = false, section = 'heros', jeuK = 0, regard = null, tourne = 0,
+      saut = 0, parti = sessionStorage.getItem('boomix-lama-parti') === '1', derBulle = 0, minuteur = 0, attente = 0, dess = -1, mx = innerWidth / 2;
+    const POS = { comment: .07, perso: .9, details: .07, mascotte: .93, jouer: .9, pied: .9 };
+    const PHRASES = {
+      comment: 'Suivez-moi, je vous fais visiter !',
+      etapes: ['D\'abord, la télé. Le reste se passe sur votre téléphone.', 'L\'appareil photo, le code… et vous êtes dans la partie !',
+        'Moi, c\'est sweat violet. Et vous ?', 'Votez bien… je ne dirai rien.', 'Et là, votre téléphone devient une manette !'],
+      jeux: { raft: 'PROUT-RAFTING… ne restez pas derrière la bouée.', laser: 'Cachez-vous bien, ils arrivent !', tennis: 'Balancez fort… mais tenez bien le téléphone !',
+        pull: 'PULL ! … et BOUM, le plateau.', barillet: 'Clic… ouf. À qui le tour ?', peche: 'Chut… ça mord !', bowling: 'Les quilles ont des yeux. Et elles ont peur.' },
+      collection: 'Sept jeux ! Venez, je vous les montre.',
+      perso: 'Toute l\'équipe est là. Il ne manque que le vôtre !',
+      details: 'Les petits détails, c\'est mon rayon.',
+      mascotte: 'Hé, c\'est moi, en grand !',
+      jouer: 'Le bouton, c\'est juste là. On lance BOOMIX ?',
+      clic: ['BOUM !', 'Encore !', 'Je tourne, je tourne…', 'Hé, ça chatouille !', 'Vous avez vu mes lunettes ?'],
+    };
+    function taille() { const d = Math.min(devicePixelRatio || 1, 2); tc.width = tc.clientWidth * d; tc.height = tc.clientHeight * d; dess = -1; }
+    function dit(texte, force) {
+      const t = performance.now(); if (!texte || parti) return;
+      clearTimeout(attente);
+      if (!force && t - derBulle < 900) { attente = setTimeout(() => dit(texte, true), 900 - (t - derBulle)); return; }   // la dernière phrase gagne
+      derBulle = t; bulle.textContent = texte; bulle.classList.remove('vu'); void bulle.offsetWidth; bulle.classList.add('vu');
+      clearTimeout(minuteur); minuteur = setTimeout(() => bulle.classList.remove('vu'), 4200);
+    }
+    function aller(nom) {
+      if (nom === section) return; section = nom;
+      if (nom === 'heros') { visible = false; bulle.classList.remove('vu'); return; }
+      visible = !parti;
+      if (nom !== 'jeux') cibleX = POS[nom] ?? cibleX;
+      if (nom === 'jeux') dit(PHRASES.collection, true);
+      else if (nom !== 'comment') dit(PHRASES[nom]); else dit(PHRASES.comment, true);
+      if (nom === 'mascotte' || nom === 'jouer') saut = 1;
+    }
+    const obs = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) aller(e.target.dataset.cp); }), { rootMargin: '-48% 0px -48% 0px' });
+    [['.heros', 'heros'], ['#comment', 'comment'], ['#jeux', 'jeux'], ['#perso', 'perso'], ['#details', 'details'], ['#mascotte', 'mascotte'], ['#jouer', 'jouer'], ['.pied', 'pied']]
+      .forEach(([s, n]) => { const el = $(s); if (el) { el.dataset.cp = n; obs.observe(el); } });
+    addEventListener('pointermove', (e) => { mx = e.clientX; }, { passive: true });
+    corps.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); corps.click(); } });
+    corps.addEventListener('click', () => {
+      tourne = 360; saut = 1; const r = corps.getBoundingClientRect(); boum(r.left + r.width / 2, r.top + r.height * .3, 50, .8);
+      dit(PHRASES.clic[Math.floor(Math.random() * PHRASES.clic.length)], true);
+    });
+    $('.cp-ferme', cp).addEventListener('click', (e) => {
+      e.stopPropagation(); dit('À tout à l\'heure !', true); parti = true; sessionStorage.setItem('boomix-lama-parti', '1');
+      setTimeout(() => { visible = false; bulle.classList.remove('vu'); rappel.hidden = false; }, 1100);
+    });
+    rappel.addEventListener('click', () => {
+      parti = false; sessionStorage.removeItem('boomix-lama-parti'); rappel.hidden = true; visible = section !== 'heros'; saut = 1;
+      dit('Me revoilà !', true);
+    });
+    if (parti) rappel.hidden = false;
+    taille(); addEventListener('resize', taille);
+    let y = 1, t0 = performance.now();
+    function boucle(t) {
+      const dt = Math.min(50, t - t0) / 16.7; t0 = t;
+      if (section === 'jeux' && large.matches) cibleX = .1 + jeuK * .8;
+      const etroit = innerWidth < 700, xx = etroit ? Math.max(cibleX, .62) : cibleX;
+      const ax = x; x += (xx - x) * (calme ? 1 : .045 * dt); vx = (x - ax) / Math.max(dt, .01);
+      const marche = Math.abs(vx) > .0012;
+      // de profil quand il marche, sinon il vous regarde (ou regarde la souris, ou le bouton final)
+      if (marche) cibleA = vx > 0 ? 80 : -80;
+      else if (section === 'jouer' || section === 'pied') cibleA = -42;
+      else if (souris) cibleA = borne((mx - x * innerWidth) / innerWidth * 110, -45, 45);
+      else cibleA = 0;
+      if (tourne > 0) { const p = Math.min(tourne, 14 * dt); tourne -= p; a += p; }
+      a += (cibleA - a) * .12 * dt;
+      y += ((visible ? 0 : 1) - y) * .12 * dt;
+      saut = Math.max(0, saut - .028 * dt);
+      const hop = calme ? 0 : (marche ? Math.abs(Math.sin(t / 95)) * 14 : 0) + Math.sin(saut * Math.PI) * 60 * (saut > 0 ? 1 : 0);
+      const ecrase = marche ? 1 + Math.sin(t / 95 * 2) * .03 : 1;
+      cp.style.transform = `translate3d(calc(${x * 100}vw - 50%), ${y * 100}%, 0)`;
+      corps.style.transform = `translateY(${-hop}px) scale(${2 - ecrase}, ${ecrase}) rotate(${marche ? Math.sin(t / 190) * 4 : 0}deg)`;
+      cp.classList.toggle('droite', x > .55);
+      const aa = ((a % 360) + 360) % 360, n = Math.round(aa / (360 / N)) % N, m = proche(n);
+      if (m >= 0 && m !== dess) { c2.clearRect(0, 0, tc.width, tc.height); c2.drawImage(images[m], 0, 0, tc.width, tc.height); dess = m; }
+      requestAnimationFrame(boucle);
+    }
+    requestAnimationFrame(boucle);
+    return {
+      etape(i) { if (section === 'comment') dit(PHRASES.etapes[i]); },
+      carte(id) { if (section === 'jeux' && id) dit(PHRASES.jeux[id]); },
+      jeux(k) { jeuK = k; },
+    };
+  })();
+
   // ------------------------------------------------------------ comment ça marche : la télé et le téléphone suivent les étapes
   const etapes = $$('.c-etape'), tvs = $$('.tele-ecran .ecr'), tels = $$('.tel-ecran .ecr'), tel = $('.tel'), ondes = $('.c-ondes');
   let tvI = 0, telI = 0, courante = -1;
@@ -156,6 +248,7 @@
     tel.classList.toggle('vu', !!t);
     if (t) montrer(tels, i, t, false);
     ondes.classList.toggle('vu', i === 1);
+    compagnon.etape(i);
   }
   const obsEtapes = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) etape(etapes.indexOf(e.target)); }), { rootMargin: '-45% 0px -45% 0px' });
   etapes.forEach(e => obsEtapes.observe(e));
@@ -201,7 +294,7 @@
     if (oui) { if (!v.src) v.src = v.dataset.src; v.play().then(() => carte.classList.add('joue')).catch(() => {}); }
     else { v.pause(); carte.classList.remove('joue'); }
   }
-  function majLecture() { const qui = survolee || centree; cartes.forEach(c => jouer(c, c === qui)); }
+  function majLecture() { const qui = survolee || centree; cartes.forEach(c => jouer(c, c === qui)); if (qui) compagnon.carte(qui.dataset.jeu); }
   cartes.forEach(c => {
     if (souris) {
       c.addEventListener('pointerenter', () => { survolee = c; majLecture(); });
@@ -213,7 +306,7 @@
     }
   });
   // défilement horizontal : la section reste collée, les cartes glissent
-  const sect = $('#jeux'), prog = $('#jProg'), large = matchMedia('(min-width: 901px)');
+  const sect = $('#jeux'), prog = $('#jProg');
   let course = 0;
   function mesure() {
     if (!large.matches) { sect.style.removeProperty('--hauteur'); rail.style.transform = ''; return; }
@@ -225,7 +318,7 @@
     if (large.matches) {
       const r = sect.getBoundingClientRect(), total = sect.offsetHeight - innerHeight;
       const k = borne(-r.top / Math.max(1, total), 0, 1);
-      rail.style.transform = `translate3d(${-k * course}px,0,0)`; prog.style.transform = `scaleX(${k})`;
+      rail.style.transform = `translate3d(${-k * course}px,0,0)`; prog.style.transform = `scaleX(${k})`; compagnon.jeux(k);
       if (r.top < innerHeight && r.bottom > 0) {
         let best = null, d = 1e9;
         cartes.forEach(c => { const b = c.getBoundingClientRect(), m = Math.abs(b.left + b.width / 2 - innerWidth / 2); if (m < d) { d = m; best = c; } });
