@@ -198,6 +198,71 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
 #lv-m.off #lv-cmd{opacity:.35;pointer-events:none}
 #lv-m.alerte{animation:lvAlerte .25s 4}
 @keyframes lvAlerte{50%{box-shadow:inset 0 0 0 10px #ff4a0a}}
+/* penaltys fous */
+.choix .penalty{background:linear-gradient(#0c0a24 0 40%,#2f8a34 40% 55%,#3d9e3c 55% 70%,#2f8a34 70%);box-shadow:0 8px 0 #06051a;color:#39d0ff}
+#pn-m{background:radial-gradient(circle at 50% 0,#1a3a7a,#0e1a3a 55%,#0c0a24);color:#fff}
+#pn-m .nom{color:#fff}
+#pn-m .score{color:#ffd36a;font-size:26px}
+#pn-titre{margin:0;text-align:center;font-size:30px;line-height:1.05;color:#39d0ff;text-shadow:0 0 14px #39d0ff88}
+#pn-texte{margin:0;text-align:center;font-weight:800;font-size:16px;color:#e0f4ff;min-height:44px}
+#pn-zone{position:relative;flex:1;min-height:0;border-radius:26px;background:linear-gradient(#0e1a3a 0 8%,#2f8a34 8% 30%,#3d9e3c 30% 52%,#2f8a34 52% 74%,#3d9e3c 74%);box-shadow:inset 0 0 0 3px #39d0ff55;touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none}
+#pn-but{position:absolute;left:12%;right:12%;top:9%;height:38%;border:7px solid #fbfbff;border-bottom:none;border-radius:6px 6px 0 0;background:repeating-linear-gradient(90deg,#ffffff30 0 2px,transparent 2px 14px),repeating-linear-gradient(0deg,#ffffff30 0 2px,transparent 2px 14px),#0c0a2455;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:4px;padding:4px}
+#pn-but button{border-radius:12px;padding:0;background:#ffffff10;border:2px dashed #ffffff44;color:#fff;font-size:15px;box-shadow:none;pointer-events:none;opacity:0}
+#pn-m.gardien #pn-but button{pointer-events:auto;opacity:1}
+#pn-but button.on{background:#39d0ff88;border:3px solid #fff;box-shadow:0 0 18px #39d0ff}
+#pn-balle{position:absolute;left:50%;bottom:9%;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e8e4ff 60%,#b8a4ff);box-shadow:0 4px 0 #0006;display:none}
+#pn-balle::before{content:'';position:absolute;inset:11px;border-radius:50%;background:#ff4fb4}
+#pn-m.tireur #pn-balle{display:block}
+#pn-cible{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:4px solid #ffd36a;box-shadow:0 0 0 3px #0c0a2499,0 0 16px #ffd36a;display:none;pointer-events:none}
+#pn-trace{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#pn-aide{position:absolute;left:0;right:0;bottom:22%;text-align:center;font-weight:800;font-size:15px;color:#ffffffdd;pointer-events:none;text-shadow:0 2px 4px #0008}
+#pn-aide b{display:block;font:24px 'Lilita One',sans-serif;color:#ffd36a}
+#pn-m.off #pn-zone{opacity:.45;pointer-events:none}
+/* 1, 2, 3… BOOMIX ! */
+.choix .statues{background:linear-gradient(#2a1450 0 52%,#e8433a 52% 64%,#2f7de1 64% 76%,#f2a900 76% 88%,#8b4fd8 88%);box-shadow:0 8px 0 #160a2e;color:#ffd36a}
+#st-m{background:radial-gradient(circle at 50% 0,#6a2bd8,#2a1450 60%,#160a2e);color:#fff;transition:background .15s}
+#st-m.regarde{background:radial-gradient(circle at 50% 0,#ff2a8a,#7a0a3a 60%,#3a0618)}
+#st-m .nom{color:#fff}
+#st-m .score{color:#ffd36a;font-size:26px}
+#st-titre{margin:0;text-align:center;font-size:34px;line-height:1.05;color:#ffd36a;text-shadow:0 0 14px #ff4fb488}
+#st-m.regarde #st-titre{color:#fff;animation:stBat .3s infinite alternate}
+@keyframes stBat{to{transform:scale(1.12)}}
+#st-texte{margin:0;text-align:center;font-weight:800;font-size:16px;color:#f0e6ff;min-height:44px}
+#st-piste{position:relative;height:46px;margin:0 6px;border-radius:23px;background:repeating-linear-gradient(90deg,#ffffff14 0 18px,#ffffff08 18px 36px);box-shadow:inset 0 0 0 3px #ffffff22}
+#st-piste::after{content:'';position:absolute;right:6px;top:6px;bottom:6px;width:20px;border-radius:6px;background:repeating-conic-gradient(#fff 0 25%,#1a0f33 0 50%) 0 0/10px 10px}
+#st-moi{position:absolute;left:6px;top:5px;width:36px;height:36px;margin-left:0;border-radius:50%;background:var(--c,#ff4fb4);box-shadow:0 0 0 3px #fff,0 0 14px var(--c,#ff4fb4);transition:left .25s linear}
+#st-cmd{flex:1;min-height:0;display:flex;gap:14px}
+#st-cmd button{flex:1;border-radius:30px;padding:0;font-size:28px;background:radial-gradient(circle at 45% 35%,#ffffff,#d8c8ff);color:#2a1450;box-shadow:0 9px 0 #6a4ab0,0 0 0 3px #ffffff55;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:transform .05s}
+#st-cmd button svg{width:56px;height:76px}
+#st-cmd button.suivant{background:radial-gradient(circle at 45% 35%,#fff7d0,#ffd36a);box-shadow:0 9px 0 #b07a10,0 0 24px #ffd36a99}
+#st-cmd button.appui{transform:translateY(6px);box-shadow:0 3px 0 #6a4ab0}
+#st-m.regarde #st-cmd button{background:radial-gradient(circle at 45% 35%,#ffd0e4,#ff4fb4);box-shadow:0 9px 0 #7a0a3a}
+#st-m.off #st-cmd{opacity:.35;pointer-events:none}
+#st-m.attrape{animation:stAie .2s 5}
+@keyframes stAie{50%{box-shadow:inset 0 0 0 14px #ff2a8a}}
+/* course à la nage */
+.choix .nage{background:linear-gradient(#0a3a5a 0 50%,#39d0ff 50% 62%,#fff 62% 66%,#39d0ff 66% 82%,#fff 82% 86%,#2a9ad0 86%);box-shadow:0 8px 0 #06202e;color:#ffd36a}
+#ng-m{background:radial-gradient(circle at 50% 0,#2ab0e0,#0a5a8a 60%,#063050);color:#fff}
+#ng-m .nom{color:#fff}
+#ng-m .score{color:#ffd36a;font-size:24px}
+#ng-titre{margin:0;text-align:center;font-size:32px;line-height:1.05;color:#ffd36a;text-shadow:0 0 14px #39d0ff88}
+#ng-texte{margin:0;text-align:center;font-weight:800;font-size:16px;color:#e6faff;min-height:44px}
+#ng-piste{position:relative;height:40px;margin:0 6px;border-radius:20px;background:repeating-linear-gradient(90deg,#ffffff22 0 2px,transparent 2px 40px),linear-gradient(#39d0ff55,#39d0ff22);box-shadow:inset 0 0 0 3px #ffffff33}
+#ng-moi{position:absolute;left:6px;top:4px;width:32px;height:32px;border-radius:50%;background:var(--c,#39d0ff);box-shadow:0 0 0 3px #fff,0 0 14px var(--c,#39d0ff);transition:left .2s linear}
+#ng-resp{align-self:center;width:150px;height:150px;border-radius:50%;border:0;padding:0;position:relative;background:conic-gradient(#7ae8ff calc(var(--s,1)*360deg),#ffffff22 0);box-shadow:0 7px 0 #06405e,0 0 0 4px #fff;color:#063050;font-size:21px;touch-action:none;user-select:none;-webkit-user-select:none}
+#ng-resp span{position:absolute;inset:12px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#bff4ff);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px}
+#ng-resp.vide{animation:ngVide .35s infinite alternate}
+#ng-resp.vide span{background:radial-gradient(circle at 40% 35%,#fff,#ffb0c0)}
+@keyframes ngVide{to{box-shadow:0 7px 0 #06405e,0 0 0 4px #ff4f6a,0 0 30px #ff4f6a}}
+#ng-resp.appui{transform:translateY(5px);box-shadow:0 2px 0 #06405e,0 0 0 4px #fff}
+#ng-cmd{flex:1;min-height:0;display:flex;gap:14px}
+#ng-cmd button{flex:1;border-radius:30px;padding:0;font-size:24px;background:radial-gradient(circle at 45% 35%,#ffffff,#c8f0ff);color:#063050;box-shadow:0 9px 0 #2a7aa0,0 0 0 3px #ffffff55;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;transition:transform .05s}
+#ng-cmd button svg{width:64px;height:64px}
+#ng-cmd button.suivant{background:radial-gradient(circle at 45% 35%,#fff7d0,#ffd36a);box-shadow:0 9px 0 #b07a10,0 0 24px #ffd36a99}
+#ng-cmd button.appui{transform:translateY(6px);box-shadow:0 3px 0 #2a7aa0}
+#ng-m.off #ng-cmd,#ng-m.off #ng-resp{opacity:.35;pointer-events:none}
+#ng-m.go #ng-cmd button{background:radial-gradient(circle at 45% 35%,#fff,#ff8ad0);box-shadow:0 9px 0 #a01a6a}
+#ng-m.faux{animation:stAie .2s 5}
 /* chamboule-tout */
 .choix .chamboule{background:linear-gradient(#2a0e30 0 60%,#c98a4a 60% 66%,#2f7de1 66% 78%,#fff4e0 78% 84%,#2f7de1 84%);box-shadow:0 8px 0 #160818;color:#ff8ad0}
 #ct-m{background:radial-gradient(circle at 50% 0,#6a1f6e,#2a0e30 60%,#140a1e);color:#fff}
@@ -459,6 +524,9 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
   <p>Le jeu qui a le plus de voix se lance sur la télé. <span id="vote-info"></span></p>
   <button class="sec" id="m-perso">Changer mon personnage</button>
   <div class="choix">
+    <button class="nage" data-choix="nage"><svg viewBox="0 0 120 80" aria-hidden="true"><rect x="6" y="30" width="108" height="44" rx="6" fill="#39d0ff"/><g stroke="#fff" stroke-width="3" stroke-dasharray="5 4"><path d="M8 45h104M8 60h104"/></g><circle cx="48" cy="38" r="8" fill="#ffd36a" stroke="#06202e" stroke-width="2"/><path d="M58 40q14-14 26 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M30 40q6-4 10 0" stroke="#fff" stroke-width="3" fill="none"/><circle cx="96" cy="18" r="7" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="106" cy="8" r="4" fill="none" stroke="#fff" stroke-width="2"/></svg>COURSE À LA NAGE<span>Plongez et respirez !</span></button>
+    <button class="penalty" data-choix="penalty"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M22 50V14h76v36" fill="none" stroke="#fff" stroke-width="4"/><path d="M26 18h68v30H26z" fill="none" stroke="#ffffff55" stroke-width="1" stroke-dasharray="3 3"/><path d="M60 74Q70 40 84 26" stroke="#ffd36a" stroke-width="3" fill="none" stroke-dasharray="5 4"/><circle cx="84" cy="26" r="7" fill="#fff" stroke="#ff4fb4" stroke-width="3"/><circle cx="40" cy="36" r="8" fill="#2f7de1"/></svg>PENALTYS FOUS<span>Tirez, plongez !</span></button>
+    <button class="statues" data-choix="statues"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M30 22a30 26 0 0 1 60 0z" fill="#ff4fb4" opacity=".85"/><text x="60" y="20" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="13" fill="#fff">1,2,3</text><g stroke="#160a2e" stroke-width="2"><circle cx="30" cy="58" r="8" fill="#e8433a"/><circle cx="52" cy="48" r="8" fill="#2f7de1"/><circle cx="74" cy="62" r="8" fill="#f2a900"/><circle cx="94" cy="52" r="8" fill="#8b4fd8"/></g><path d="M14 72h92" stroke="#fff" stroke-width="3" stroke-dasharray="6 5"/></svg>1, 2, 3… BOOMIX !<span>Courez… et STATUE !</span></button>
     <button class="chamboule" data-choix="chamboule"><svg viewBox="0 0 120 80" aria-hidden="true"><rect x="12" y="58" width="96" height="8" rx="2" fill="#c98a4a"/><g stroke="#140a1e" stroke-width="2"><rect x="34" y="40" width="16" height="18" rx="3" fill="#e8433a"/><rect x="52" y="40" width="16" height="18" rx="3" fill="#2f7de1"/><rect x="70" y="40" width="16" height="18" rx="3" fill="#3fbf4a"/><rect x="43" y="22" width="16" height="18" rx="3" fill="#2f7de1"/><rect x="61" y="22" width="16" height="18" rx="3" fill="#e8433a"/><rect x="52" y="4" width="16" height="18" rx="3" fill="#ffc21a"/></g><circle cx="20" cy="30" r="8" fill="#ff3fb4" stroke="#140a1e" stroke-width="2"/><path d="M8 40q4-4 6-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></svg>CHAMBOULE-TOUT<span>Chacun son tour : 3 balles !</span></button>
     <button class="lave" data-choix="lave"><svg viewBox="0 0 120 80" aria-hidden="true"><g stroke="#2a0a0e" stroke-width="2"><path d="M20 40l16-8 16 8-16 8z" fill="#c4a28e"/><path d="M52 40l16-8 16 8-16 8z" fill="#5e4a50"/><path d="M36 48l16-8 16 8-16 8z" fill="#5e4a50"/><path d="M68 48l16-8 16 8-16 8z" fill="#c4a28e"/><path d="M52 24l16-8 16 8-16 8z" fill="#c4a28e" opacity=".5"/></g><path d="M8 70q14-8 28 0t28 0 28 0 28 0" stroke="#ffc23a" stroke-width="4" fill="none"/><circle cx="60" cy="30" r="8" fill="#2f7de1"/><path d="M50 20q-3-6 2-9M70 20q3-6-2-9" stroke="#ff8a1a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>SOL EN LAVE<span>Les dalles tombent : courez, sautez !</span></button>
     <button class="totem" data-choix="totem"><svg viewBox="0 0 120 80" aria-hidden="true"><g stroke="#2a0f05" stroke-width="2.5"><rect x="42" y="56" width="36" height="12" rx="3" fill="#c98a4a"/><rect x="42" y="44" width="36" height="12" rx="3" fill="#5fd6f7"/><rect x="42" y="32" width="36" height="12" rx="3" fill="#c98a4a"/></g><path d="M50 38h12m-4-4l4 4-4 4" stroke="#2a0f05" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M70 50H58m4-4l-4 4 4 4" stroke="#2a0f05" stroke-width="3" fill="none" stroke-linecap="round"/><g transform="rotate(-35 88 20)"><rect x="85" y="8" width="5" height="30" rx="2" fill="#8a5a2b"/><rect x="76" y="4" width="23" height="12" rx="3" fill="#cfd4e0" stroke="#2a0f05" stroke-width="2"/></g><path d="M22 30l4-8 4 8M14 40l-6-3M16 50H8" stroke="#ffc21a" stroke-width="3" stroke-linecap="round" fill="none"/></svg>TOTEM VIKING<span>Frappez du bon côté · GAUCHE / DROITE</span></button>
@@ -582,6 +650,30 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
     <div id="ct-classe"></div></div>
   <div class="modes"><button class="sec" id="ct-go">Lancer la partie</button><button class="sec" id="ct-menu">Menu</button></div>
 </section>
+<section id="pn-m" class="ecran">
+  <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="pn-score">0</div></div>
+  <h2 id="pn-titre">PENALTYS FOUS</h2>
+  <p id="pn-texte"></p>
+  <div id="pn-zone"><div id="pn-but"><button data-pz="-1,1">↖</button><button data-pz="0,1">↑</button><button data-pz="1,1">↗</button><button data-pz="-1,0">↙</button><button data-pz="0,0">↓</button><button data-pz="1,0">↘</button></div><canvas id="pn-trace"></canvas><div id="pn-balle"></div><div id="pn-cible"></div><div id="pn-aide"></div></div>
+  <div class="modes"><button class="sec" id="pn-go">Lancer la partie</button><button class="sec" id="pn-menu">Menu</button></div>
+</section>
+<section id="ng-m" class="ecran">
+  <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="ng-long"></div></div>
+  <h2 id="ng-titre">COURSE À LA NAGE</h2>
+  <p id="ng-texte"></p>
+  <div id="ng-piste"><div id="ng-moi"></div></div>
+  <button id="ng-resp"><span><svg viewBox="0 0 40 30" width="44" height="32" aria-hidden="true"><circle cx="13" cy="17" r="9" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="29" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="31" cy="24" r="3.5" fill="currentColor"/></svg>RESPIRER</span></button>
+  <div id="ng-cmd"><button id="ng-g"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M50 50C46 30 34 16 14 12" stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M8 12l12-8-2 15z" fill="currentColor"/></svg>BRAS GAUCHE</button><button id="ng-d"><svg viewBox="0 0 64 64" aria-hidden="true" style="transform:scaleX(-1)"><path d="M50 50C46 30 34 16 14 12" stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M8 12l12-8-2 15z" fill="currentColor"/></svg>BRAS DROIT</button></div>
+  <div class="modes"><button class="sec" id="ng-go">Lancer la partie</button><button class="sec" id="ng-menu">Menu</button></div>
+</section>
+<section id="st-m" class="ecran">
+  <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="st-manches">0</div></div>
+  <h2 id="st-titre">1, 2, 3… BOOMIX !</h2>
+  <p id="st-texte"></p>
+  <div id="st-piste"><div id="st-moi"></div></div>
+  <div id="st-cmd"><button id="st-g"><svg viewBox="0 0 40 56" aria-hidden="true"><ellipse cx="20" cy="34" rx="13" ry="20" fill="currentColor"/><circle cx="9" cy="8" r="4.5" fill="currentColor"/><circle cx="17" cy="5" r="4" fill="currentColor"/><circle cx="25" cy="6" r="3.6" fill="currentColor"/><circle cx="31" cy="10" r="3.2" fill="currentColor"/></svg>GAUCHE</button><button id="st-d"><span style="transform:scaleX(-1);display:flex"><svg viewBox="0 0 40 56" aria-hidden="true"><ellipse cx="20" cy="34" rx="13" ry="20" fill="currentColor"/><circle cx="9" cy="8" r="4.5" fill="currentColor"/><circle cx="17" cy="5" r="4" fill="currentColor"/><circle cx="25" cy="6" r="3.6" fill="currentColor"/><circle cx="31" cy="10" r="3.2" fill="currentColor"/></svg></span>DROITE</button></div>
+  <div class="modes"><button class="sec" id="st-go">Lancer la partie</button><button class="sec" id="st-menu">Menu</button></div>
+</section>
 <section id="lv-m" class="ecran">
   <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="lv-manches">0</div></div>
   <h2 id="lv-titre">SOL EN LAVE</h2>
@@ -624,7 +716,7 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
 <script src="perso-options.js?v=11"></script>
 <script src="boomix/lama.js?v=2"></script>
 <script>BoomixLama.creer(document.getElementById('logo-mini'));</script>
-<script src="manette.js?v=16"></script>
+<script src="manette.js?v=19"></script>
 <script>
 // L'intro de la manette : bienvenue, chargement (tac, tac…), BOUM ! puis le prénom.
 (() => {

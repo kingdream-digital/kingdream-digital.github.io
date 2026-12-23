@@ -32,6 +32,9 @@ body[data-jeu=sumo]{background:#0d0622}
 body[data-jeu=totem]{background:#1c0b3d}
 body[data-jeu=lave]{background:#1a0606}
 body[data-jeu=chamboule]{background:#140a1e}
+body[data-jeu=statues]{background:#3a2a6a}
+body[data-jeu=penalty]{background:#0c0a24}
+body[data-jeu=nage]{background:#9ad8ff}
 body[data-jeu=raft]{background:#1f6f9c}
 canvas.scene{position:fixed;inset:0;display:block}
 h1,h2,.big,.num,button{font-family:'Lilita One',Impact,system-ui,sans-serif;font-weight:400}
@@ -93,6 +96,9 @@ button.sec.on{background:var(--sky);box-shadow:0 .7vh 0 #1c5aa0}
 #annonce h2.sumo{color:#bff4ff;text-shadow:0 0 3vh #5fd6f7aa,0 1vh 0 #0008}
 #annonce h2.totem{color:#ffc21a;text-shadow:0 0 3vh #ff9a1aaa,0 1vh 0 #0008}
 #annonce h2.lave{color:#ff8a1a;text-shadow:0 0 3vh #ff4a0aaa,0 1vh 0 #0008}
+#annonce h2.nage{color:#39d0ff;text-shadow:0 0 3vh #39d0ffaa,0 1vh 0 #0008}
+#annonce h2.penalty{color:#39d0ff;text-shadow:0 0 3vh #39d0ffaa,0 1vh 0 #0008}
+#annonce h2.statues{color:#ff4fb4;text-shadow:0 0 3vh #ff4fb4aa,0 1vh 0 #0008}
 #annonce h2.chamboule{color:#ff3fb4;text-shadow:0 0 3vh #ff3fb4aa,0 1vh 0 #0008}
 #annonce .score{font-weight:800;font-size:2.6vh;color:#f5ecd9cc}
 #annonce .fans{display:flex;gap:2vw}
@@ -141,6 +147,18 @@ button.sec.on{background:var(--sky);box-shadow:0 .7vh 0 #1c5aa0}
 .jeu.lave h2{color:#ff8a1a;text-shadow:0 0 1.4vh #ff4a0a88}
 .jeu.lave .meta{color:#ffc21a}
 .jeu.lave .jouer{background:#ff8a1a;color:#2a0a0e}
+.jeu.nage{background:#0a3a5a;color:#fff}
+.jeu.nage h2{color:#7ae8ff;text-shadow:0 0 1.4vh #39d0ff88}
+.jeu.nage .meta{color:#ffd36a}
+.jeu.nage .jouer{background:#ffd36a;color:#0a2a3a}
+.jeu.penalty{background:#0e1a3a;color:#fff}
+.jeu.penalty h2{color:#39d0ff;text-shadow:0 0 1.4vh #39d0ff88}
+.jeu.penalty .meta{color:#3ddc84}
+.jeu.penalty .jouer{background:#39d0ff;color:#0c0a24}
+.jeu.statues{background:#2a1450;color:#fff}
+.jeu.statues h2{color:#ffd36a;text-shadow:0 0 1.4vh #ff4fb488}
+.jeu.statues .meta{color:#39d0ff}
+.jeu.statues .jouer{background:#ff4fb4;color:#fff}
 .jeu.chamboule{background:#2a0e30;color:#fff}
 .jeu.chamboule h2{color:#ff6ac8;text-shadow:0 0 1.4vh #ff3fb488}
 .jeu.chamboule .meta{color:#ffc21a}
@@ -234,23 +252,26 @@ body:not([data-jeu=pull]) .cross{display:none}
 .chip .ammo i{width:.9vh;height:2.4vh;border-radius:.3vh;background:#fff;opacity:.3}
 .chip .ammo i.p{opacity:1;background:linear-gradient(#ffd77a 0 30%,#fff 30%)}
 .chip.off{filter:grayscale(1);opacity:.6}
-#bar-salle,#pe-salle,#bo-salle,#te-salle,#lz-salle,#rf-salle,#sb-salle,#tt-salle,#lv-salle,#ct-salle{position:fixed;left:50%;bottom:2.5vh;transform:translateX(-50%);width:min(66vw,1000px);display:none;flex-direction:row;align-items:center;gap:2vw;background:#fffdf5ee;border-radius:2.4vh;padding:1.4vh 1.8vw;box-shadow:0 2vh 6vh #0006}
-#bar-salle h2,#pe-salle h2,#bo-salle h2,#te-salle h2,#lz-salle h2,#rf-salle h2,#sb-salle h2,#tt-salle h2,#lv-salle h2,#ct-salle h2{display:none}
-#bar-salle ol,#pe-salle ol,#bo-salle ol,#te-salle ol,#lz-salle ol,#rf-salle ol,#sb-salle ol,#tt-salle ol,#lv-salle ol,#ct-salle ol{margin:0;padding-left:1.6vw;font-weight:600;font-size:1.8vh;line-height:1.4;flex:1}
-#bar-salle .row,#pe-salle .row,#bo-salle .row,#te-salle .row,#lz-salle .row,#rf-salle .row,#sb-salle .row,#tt-salle .row,#lv-salle .row,#ct-salle .row{flex-direction:column;flex-wrap:nowrap;gap:1vh}
+#bar-salle,#pe-salle,#bo-salle,#te-salle,#lz-salle,#rf-salle,#sb-salle,#tt-salle,#lv-salle,#ct-salle,#st-salle,#pn-salle,#ng-salle{position:fixed;left:50%;bottom:2.5vh;transform:translateX(-50%);width:min(66vw,1000px);display:none;flex-direction:row;align-items:center;gap:2vw;background:#fffdf5ee;border-radius:2.4vh;padding:1.4vh 1.8vw;box-shadow:0 2vh 6vh #0006}
+#bar-salle h2,#pe-salle h2,#bo-salle h2,#te-salle h2,#lz-salle h2,#rf-salle h2,#sb-salle h2,#tt-salle h2,#lv-salle h2,#ct-salle h2,#st-salle h2,#pn-salle h2,#ng-salle h2{display:none}
+#bar-salle ol,#pe-salle ol,#bo-salle ol,#te-salle ol,#lz-salle ol,#rf-salle ol,#sb-salle ol,#tt-salle ol,#lv-salle ol,#ct-salle ol,#st-salle ol,#pn-salle ol,#ng-salle ol{margin:0;padding-left:1.6vw;font-weight:600;font-size:1.8vh;line-height:1.4;flex:1}
+#bar-salle .row,#pe-salle .row,#bo-salle .row,#te-salle .row,#lz-salle .row,#rf-salle .row,#sb-salle .row,#tt-salle .row,#lv-salle .row,#ct-salle .row,#st-salle .row,#pn-salle .row,#ng-salle .row{flex-direction:column;flex-wrap:nowrap;gap:1vh}
 #bar-souris,#pe-souris{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);display:none}
 #pe-salle{bottom:auto;top:11vh}
 #bo-salle .seg{flex-wrap:wrap;justify-content:center}
-#bo-souris,#te-souris,#lz-souris,#rf-souris,#sb-souris,#tt-souris,#lv-souris,#ct-souris{position:fixed;right:2vw;bottom:24vh;display:none}
+#bo-souris,#te-souris,#lz-souris,#rf-souris,#sb-souris,#tt-souris,#lv-souris,#ct-souris,#st-souris,#pn-souris,#ng-souris{position:fixed;right:2vw;bottom:24vh;display:none}
 #te-salle .seg{flex-wrap:wrap;justify-content:center}
 #te-format{font-weight:800;font-size:1.8vh;color:#1d4f8a}
-#lz-salle .seg,#sb-salle .seg,#tt-salle .seg,#lv-salle .seg,#ct-salle .seg{flex-wrap:wrap;justify-content:center}
+#lz-salle .seg,#sb-salle .seg,#tt-salle .seg,#lv-salle .seg,#ct-salle .seg,#st-salle .seg,#pn-salle .seg,#ng-salle .seg{flex-wrap:wrap;justify-content:center}
 #sb-format{font-weight:800;font-size:1.8vh;color:#5fd6f7}
+#pn-format{font-weight:800;font-size:1.8vh;color:#39d0ff}
+#ng-format{font-weight:800;font-size:1.8vh;color:#39d0ff}
+#st-format{font-weight:800;font-size:1.8vh;color:#ff4fb4}
 #lv-format{font-weight:800;font-size:1.8vh;color:#ff8a1a}
 #ct-format{font-weight:800;font-size:1.8vh;color:#ff3fb4}
 #tt-format{font-weight:800;font-size:1.8vh;color:#ffc21a}
 #lz-format{font-weight:800;font-size:1.8vh;color:#a3146a}
-#lz-souris span,#rf-souris span,#sb-souris span,#tt-souris span,#lv-souris span,#ct-souris span{background:#080c18e6;color:#fff;font-weight:800;font-size:1.8vh;padding:1vh 1.2vw;border-radius:1.4vh}
+#lz-souris span,#rf-souris span,#sb-souris span,#tt-souris span,#lv-souris span,#ct-souris span,#st-souris span,#pn-souris span,#ng-souris span{background:#080c18e6;color:#fff;font-weight:800;font-size:1.8vh;padding:1vh 1.2vw;border-radius:1.4vh}
 #pe-souris{left:auto;right:2vw;bottom:24vh;transform:none}
 #centre{position:fixed;inset:0;display:none;place-items:center;pointer-events:none}
 #centre .big{font-size:22vh;color:#fff;-webkit-text-stroke:1.2vh var(--c,var(--red));paint-order:stroke;animation:pulse .8s ease-out}
@@ -325,7 +346,7 @@ body[data-jeu=menu] #aurore{display:block}
 @keyframes badge-in{from{transform:scale(.2) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes badge-out{from{opacity:1}to{transform:scale(1.4);opacity:0}}
 /* panneaux, résultats, coin : du verre sombre bordé de néon */
-.barre,#bar-salle,#pe-salle,#bo-salle,#te-salle,#lz-salle,#rf-salle,#sb-salle,#tt-salle,#lv-salle,#ct-salle,#fin{background:var(--verre) padding-box,var(--signature) border-box;border:.3vh solid transparent;color:#f3eeff;box-shadow:0 0 5vh #8b3dff44,0 2vh 6vh #0009}
+.barre,#bar-salle,#pe-salle,#bo-salle,#te-salle,#lz-salle,#rf-salle,#sb-salle,#tt-salle,#lv-salle,#ct-salle,#st-salle,#pn-salle,#ng-salle,#fin{background:var(--verre) padding-box,var(--signature) border-box;border:.3vh solid transparent;color:#f3eeff;box-shadow:0 0 5vh #8b3dff44,0 2vh 6vh #0009}
 .barre b{color:var(--jaune);text-shadow:0 0 2vh #ffb21a77}
 .seg button{background:#ffffff14;color:#f3eeff;box-shadow:0 .5vh 0 #00000066}
 .seg button.on{background:linear-gradient(135deg,var(--rose),var(--violet));color:#fff;box-shadow:0 .5vh 0 #00000066,0 0 2vh #ff3fb466}
@@ -405,9 +426,21 @@ body[data-jeu=menu] #aurore{display:block}
     <div class="droite">
     <div class="tete-jeux"><h2>Choisissez <em>un jeu</em></h2><p>La télé pour regarder, les téléphones pour jouer</p><div id="bandeau-vote"></div></div>
     <section class="jeux" aria-label="Choisir un jeu">
+      <button class="jeu nage" data-jeu="nage">
+        <img src="vignettes/nage.webp?v=1" alt="" loading="lazy">
+        <div class="txt"><h2>COURSE À LA NAGE<span class="neuf">NOUVEAU</span></h2><span class="meta">Course · 1 à 4 joueurs</span><span class="desc">Plongez au sifflet, nagez en rythme et n'oubliez pas de respirer !</span><span class="jouer">Jouer</span></div>
+      </button>
+      <button class="jeu penalty" data-jeu="penalty">
+        <img src="vignettes/penalty.webp?v=1" alt="" loading="lazy">
+        <div class="txt"><h2>PENALTYS FOUS<span class="neuf">NOUVEAU</span></h2><span class="meta">Chacun son tour · 1 à 4 joueurs</span><span class="desc">Tirez en glissant le doigt, plongez pour arrêter. Qui sera le meilleur buteur ?</span><span class="jouer">Jouer</span></div>
+      </button>
+      <button class="jeu statues" data-jeu="statues">
+        <img src="vignettes/statues.webp?v=1" alt="" loading="lazy">
+        <div class="txt"><h2>1, 2, 3… BOOMIX !<span class="neuf">NOUVEAU</span></h2><span class="meta">Course · 1 à 4 joueurs</span><span class="desc">Courez quand le lama compte, figez-vous quand il se retourne !</span><span class="jouer">Jouer</span></div>
+      </button>
       <button class="jeu chamboule" data-jeu="chamboule">
         <img src="vignettes/chamboule.webp?v=1" alt="" loading="lazy">
-        <div class="txt"><h2>CHAMBOULE-TOUT<span class="neuf">NOUVEAU</span></h2><span class="meta">Chacun son tour · 1 à 4 joueurs</span><span class="desc">Trois balles pour faire tomber toute la pyramide. Visez la dorée !</span><span class="jouer">Jouer</span></div>
+        <div class="txt"><h2>CHAMBOULE-TOUT</h2><span class="meta">Chacun son tour · 1 à 4 joueurs</span><span class="desc">Trois balles pour faire tomber toute la pyramide. Visez la dorée !</span><span class="jouer">Jouer</span></div>
       </button>
       <button class="jeu lave" data-jeu="lave">
         <img src="vignettes/lave.webp?v=1" alt="" loading="lazy">
@@ -555,6 +588,54 @@ body[data-jeu=menu] #aurore{display:block}
     </div>
   </section>
   <div id="lv-souris" class="row"><span>Clavier : flèches pour courir · espace pour SAUT · Maj pour POUSSE</span></div>
+  <section id="ng-salle" aria-label="COURSE À LA NAGE">
+    <h2>COURSE À LA NAGE</h2>
+    <ol>
+      <li>Sur les plots : au coup de sifflet, tapez un bras pour plonger. Trop tôt, c'est le faux départ !</li>
+      <li>Nagez en tapant BRAS GAUCHE, BRAS DROIT, l'un après l'autre et en rythme : trop vite, on s'agite pour rien.</li>
+      <li>Quand la bulle se vide, touchez RESPIRER, sinon vous buvez la tasse. Le premier qui touche le mur gagne.</li>
+    </ol>
+    <div class="row">
+      <span id="ng-format"></span>
+      <div class="seg" role="group" aria-label="Longueurs">Longueurs : <button data-long="1">1</button><button data-long="2" class="on">2</button><button data-long="4">4</button></div>
+      <div class="seg" role="group" aria-label="Ordinateurs">Ordinateurs : <button data-ordis="0">0</button><button data-ordis="1">1</button><button data-ordis="2">2</button><button data-ordis="3" class="on">3</button></div>
+      <div class="seg" role="group" aria-label="Niveau de l'ordinateur">Niveau : <button data-niv="0">Facile</button><button data-niv="1" class="on">Normal</button><button data-niv="2">Fort</button></div>
+      <button id="ng-go" disabled>Lancer la partie</button><button class="sec vers-menu">Menu</button>
+    </div>
+  </section>
+  <div id="ng-souris" class="row"><span>Clavier : flèche gauche, flèche droite pour nager (et plonger) · flèche haut pour respirer</span></div>
+  <section id="pn-salle" aria-label="PENALTYS FOUS">
+    <h2>PENALTYS FOUS</h2>
+    <ol>
+      <li>Chacun son tour : un joueur tire, le suivant garde le but.</li>
+      <li>Le tireur glisse le doigt vers le but : direction, hauteur, force et effet. Trop fort, c'est moins précis !</li>
+      <li>Le gardien choisit en secret où plonger. Le meilleur buteur gagne (les arrêts départagent).</li>
+    </ol>
+    <div class="row">
+      <span id="pn-format"></span>
+      <div class="seg" role="group" aria-label="Tirs par joueur">Tirs chacun : <button data-tirs="3" class="on">3</button><button data-tirs="5">5</button></div>
+      <div class="seg" role="group" aria-label="Ordinateurs">Ordinateurs : <button data-ordis="0">0</button><button data-ordis="1" class="on">1</button><button data-ordis="2">2</button><button data-ordis="3">3</button></div>
+      <div class="seg" role="group" aria-label="Niveau de l'ordinateur">Niveau : <button data-niv="0">Facile</button><button data-niv="1" class="on">Normal</button><button data-niv="2">Fort</button></div>
+      <button id="pn-go" disabled>Lancer la partie</button><button class="sec vers-menu">Menu</button>
+    </div>
+  </section>
+  <div id="pn-souris" class="row"><span>Souris : visez dans le but et cliquez pour tirer · gardien : flèches pour choisir où plonger</span></div>
+  <section id="st-salle" aria-label="1, 2, 3… BOOMIX !">
+    <h2>1, 2, 3… BOOMIX !</h2>
+    <ol>
+      <li>Le lama compte dos tourné : courez en tapant GAUCHE, DROITE, GAUCHE… sur le téléphone.</li>
+      <li>Au mot « BOOMIX ! » il se retourne : plus un geste ! Celui qui bouge encore repart du départ.</li>
+      <li>Le premier qui franchit la ligne d'arrivée gagne la manche.</li>
+    </ol>
+    <div class="row">
+      <span id="st-format"></span>
+      <div class="seg" role="group" aria-label="Manches pour gagner">Manches pour gagner : <button data-but="1">1</button><button data-but="2" class="on">2</button><button data-but="3">3</button></div>
+      <div class="seg" role="group" aria-label="Ordinateurs">Ordinateurs : <button data-ordis="0">0</button><button data-ordis="1">1</button><button data-ordis="2">2</button><button data-ordis="3" class="on">3</button></div>
+      <div class="seg" role="group" aria-label="Niveau de l'ordinateur">Niveau : <button data-niv="0">Facile</button><button data-niv="1" class="on">Normal</button><button data-niv="2">Fort</button></div>
+      <button id="st-go" disabled>Lancer la partie</button><button class="sec vers-menu">Menu</button>
+    </div>
+  </section>
+  <div id="st-souris" class="row"><span>Clavier : flèche gauche, flèche droite, l'une après l'autre pour courir</span></div>
   <section id="ct-salle" aria-label="CHAMBOULE-TOUT">
     <h2>CHAMBOULE-TOUT</h2>
     <ol>
@@ -640,6 +721,6 @@ window.addEventListener('unhandledrejection', (ev) => window.onerror(String(ev.r
 <script src="lib/qrcode.js?v=11"></script>
 <script src="reseau.js?v=11"></script>
 <script src="perso-options.js?v=11"></script>
-<script type="module" src="hote.js?v=18"></script>
+<script type="module" src="hote.js?v=21"></script>
 </body>
 </html>

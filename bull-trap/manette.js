@@ -115,6 +115,9 @@
     if (d.t === 'lz') { lzPos = d; carteLaser(); return; }
     if (d.t === 'sb') { retourSumo(d); return; }
     if (d.t === 'lv') { retourLave(d); return; }
+    if (d.t === 'st') { retourStatues(d); return; }
+    if (d.t === 'ng') { retourNage(d); return; }
+    if (d.t === 'pn') { retourPenalty(d); return; }
     if (d.t === 'ct') { retourChamboule(d); return; }
     if (d.t === 'tt') { retourTotem(d); return; }
     if (d.t === 'pc') { majCombat(d); return; }
@@ -148,6 +151,9 @@
     if (jeu === 'sumo') { ecran('sb-m'); majSumo(d); }
     if (jeu === 'lave') { ecran('lv-m'); majLave(d); }
     if (jeu === 'chamboule') { ecran('ct-m'); majChamboule(d); }
+    if (jeu === 'statues') { ecran('st-m'); majStatues(d); }
+    if (jeu === 'nage') { ecran('ng-m'); majNage(d); }
+    if (jeu === 'penalty') { ecran('pn-m'); majPenalty(d); }
     if (jeu === 'totem') { ecran('tt-m'); majTotem(d); }
   }
 
@@ -1006,6 +1012,219 @@
   }
   $('#ct-go').onclick = () => envoyer({ t: 'lancer' });
   $('#ct-menu').onclick = () => envoyer({ t: 'menu' });
+
+  // ================= PENALTYS FOUS =================
+  // Tireur : on pose le doigt près du ballon et on glisse vers le but (là où l'on relâche = la cible ;
+  // la vitesse du geste = la force ; une courbe = de l'effet). Gardien : on touche une des 6 zones.
+  let pnRole = '', pnMsgT = 0, pnTrace = [], pnEnvoi = 0;
+  function majPenalty(d) {
+    const m = $('#pn-m');
+    pnRole = d.phase === 'jeu' ? d.role : '';
+    $('#pn-score').textContent = d.phase === 'salle' ? '' : `${d.buts || 0} ⚽`;
+    const enJeu = d.phase === 'jeu';
+    $('#pn-go').style.display = enJeu ? 'none' : '';
+    $('#pn-menu').style.display = enJeu ? 'none' : '';
+    const actifTir = enJeu && d.etape === 'viser' && pnRole === 'tireur';
+    const actifGarde = enJeu && ['placer', 'viser', 'elan'].includes(d.etape) && pnRole === 'gardien';
+    m.classList.toggle('tireur', pnRole === 'tireur');
+    m.classList.toggle('gardien', pnRole === 'gardien');
+    m.classList.toggle('off', !(actifTir || actifGarde));
+    $$('#pn-but button').forEach((b) => b.classList.toggle('on', !!d.zone && b.dataset.pz === `${d.zone.col},${d.zone.row}`));
+    $('#pn-titre').textContent = !enJeu ? 'PENALTYS FOUS' : pnRole === 'tireur' ? 'À VOUS DE TIRER !' : pnRole === 'gardien' ? 'AU BUT !' : 'PENALTYS FOUS';
+    const aide = $('#pn-aide');
+    aide.innerHTML = actifTir ? '<b>GLISSEZ VERS LE BUT</b>Relâchez sur la cible · vite = fort' : actifGarde ? '<b>OÙ PLONGER ?</b>Touchez une zone du but' : '';
+    if (performance.now() > pnMsgT) {
+      const x = $('#pn-texte');
+      if (d.phase === 'salle') x.textContent = 'Chacun son tour : un tireur, un gardien. Lancez la partie quand tout le monde est là.';
+      else if (d.phase === 'fin') x.textContent = 'Fin de la partie !';
+      else if (pnRole === 'tireur') x.textContent = d.etape === 'placer' ? `Face à vous : ${d.gardien}. Préparez-vous…` : d.etape === 'viser' ? `Tir ${d.tirs + 1} sur ${d.total}. Le gardien ne sait pas où vous visez !` : 'Regardez la télé !';
+      else if (pnRole === 'gardien') x.textContent = d.etape === 'issue' || d.etape === 'vol' ? 'Regardez la télé !' : `${d.tireur} va tirer. Choisissez votre côté (vous pouvez changer).`;
+      else x.textContent = `${d.tireur} tire, ${d.gardien} garde le but.`;
+    }
+  }
+  function retourPenalty(d) {
+    const x = $('#pn-texte'); const msg = (t) => { x.textContent = t; pnMsgT = performance.now() + 1800; };
+    if (d.ev === 'but') { vibre([60, 40, 60, 40, 200]); msg('BUUUT ! Bien joué !'); }
+    else if (d.ev === 'rate') { vibre(200); msg('Raté…'); }
+    else if (d.ev === 'arret') { vibre([60, 40, 200]); msg('Quel arrêt !'); }
+    else if (d.ev === 'encaisse') { vibre(250); msg('Il est rentré…'); }
+    else if (d.ev === 'tir') vibre(40);
+  }
+  $$('#pn-but button').forEach((b) => b.onclick = () => {
+    if (pnRole !== 'gardien') return;
+    const [col, row] = b.dataset.pz.split(',').map(Number);
+    envoyer({ t: 'garde', col, row }); vibre(20);
+    $$('#pn-but button').forEach((x) => x.classList.toggle('on', x === b));
+  });
+  {
+    const z = $('#pn-zone'), cib = $('#pn-cible'), tr = $('#pn-trace');
+    let pid = null;
+    // la position du doigt -> la cible dans le but (x de -1 à 1 entre les montants, z de 0 au sol à 1 sous la barre)
+    const cible = (cx, cy) => {
+      const b = $('#pn-but').getBoundingClientRect();
+      return { x: ((cx - b.left) / b.width) * 2 - 1, z: (b.bottom - cy) / b.height };
+    };
+    const dessiner = () => {
+      const r = z.getBoundingClientRect(); tr.width = r.width; tr.height = r.height;
+      const c = tr.getContext('2d'); c.clearRect(0, 0, r.width, r.height);
+      if (pnTrace.length < 2) return;
+      c.strokeStyle = '#ffd36acc'; c.lineWidth = 6; c.lineCap = 'round'; c.lineJoin = 'round'; c.setLineDash([10, 8]);
+      c.beginPath(); pnTrace.forEach((p) => c.lineTo(p.x - r.left, p.y - r.top)); c.stroke();
+    };
+    z.addEventListener('pointerdown', (e) => {
+      if (pnRole !== 'tireur' || $('#pn-m').classList.contains('off')) return;
+      e.preventDefault(); pid = e.pointerId; try { z.setPointerCapture(pid); } catch {}
+      pnTrace = [{ x: e.clientX, y: e.clientY, t: performance.now() }];
+    });
+    z.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== pid) return;
+      pnTrace.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+      const r = z.getBoundingClientRect(), v = cible(e.clientX, e.clientY);
+      cib.style.display = 'block'; cib.style.left = (e.clientX - r.left) + 'px'; cib.style.top = (e.clientY - r.top) + 'px';
+      dessiner();
+      const t = performance.now(); if (t - pnEnvoi > 60) { pnEnvoi = t; envoyer({ t: 'vise', x: +v.x.toFixed(2), z: +v.z.toFixed(2) }); }
+    });
+    const fin = (e) => {
+      if (e.pointerId !== pid) return; pid = null;
+      cib.style.display = 'none';
+      const a = pnTrace[0], b = pnTrace[pnTrace.length - 1];
+      setTimeout(() => { pnTrace = []; dessiner(); }, 400);
+      if (!a || pnTrace.length < 3) return;
+      const r = z.getBoundingClientRect();
+      const dy = a.y - b.y, dist = Math.hypot(b.x - a.x, dy);
+      if (dy < r.height * .2) return;    // un geste trop court ou vers le bas : rien
+      // la force : la vitesse des 120 dernières millisecondes
+      const t1 = b.t; let k = pnTrace.length - 1; while (k > 0 && t1 - pnTrace[k].t < 120) k--;
+      const vit = Math.hypot(b.x - pnTrace[k].x, b.y - pnTrace[k].y) / Math.max(16, t1 - pnTrace[k].t);   // px par ms
+      const p = Math.max(0, Math.min(1, (vit * 1000 / r.height - .9) / 4.2));
+      // l'effet : de combien le milieu du geste s'écarte de la ligne droite
+      const m = pnTrace[Math.floor(pnTrace.length / 2)];
+      const ecart = ((m.x - a.x) * (b.y - a.y) - (m.y - a.y) * (b.x - a.x)) / Math.max(1, dist);
+      const c = Math.max(-1, Math.min(1, -ecart / (r.width * .18)));
+      const v = cible(b.x, b.y);
+      envoyer({ t: 'tir', x: +v.x.toFixed(3), z: +Math.max(0, v.z).toFixed(3), p: +p.toFixed(3), c: +c.toFixed(3) });
+      vibre(50); $('#pn-m').classList.add('off');
+    };
+    z.addEventListener('pointerup', fin); z.addEventListener('pointercancel', fin);
+  }
+  $('#pn-go').onclick = () => envoyer({ t: 'lancer' });
+  $('#pn-menu').onclick = () => envoyer({ t: 'menu' });
+
+  // ================= COURSE À LA NAGE =================
+  // BRAS GAUCHE, BRAS DROIT en rythme (le premier appui après le sifflet fait plonger), RESPIRER quand la bulle se vide.
+  let ngCote = '', ngMsgT = 0;
+  function majNage(d) {
+    const m = $('#ng-m');
+    $('#ng-long').textContent = d.phase === 'jeu' && d.longueurs ? `${d.longueur || 1}/${d.longueurs}` : '';
+    const enJeu = d.phase === 'jeu';
+    $('#ng-go').style.display = enJeu ? 'none' : '';
+    $('#ng-menu').style.display = enJeu ? 'none' : '';
+    m.classList.toggle('off', !enJeu || !['marques', 'go', 'faux'].includes(d.etape));
+    m.classList.toggle('go', enJeu && d.etape === 'marques');
+    $('#ng-moi').style.setProperty('--c', ST_COUL[monSlot] || '#39d0ff');
+    if (typeof d.avance === 'number') ngAvance(d.avance);
+    if (typeof d.souffle === 'number') ngSouffle(d.souffle);
+    $('#ng-titre').textContent = d.etape === 'pret' ? 'SUR LES PLOTS' : d.etape === 'marques' ? 'À VOS MARQUES…' : d.etape === 'go' ? 'NAGEZ !' : d.etape === 'faux' ? 'FAUX DÉPART !' : d.etape === 'arrive' ? (d.rang === 1 ? 'VICTOIRE !' : `${d.rang}e !`) : 'COURSE À LA NAGE';
+    if (performance.now() > ngMsgT) {
+      const x = $('#ng-texte');
+      if (d.phase === 'salle') x.textContent = 'Tapez BRAS GAUCHE, BRAS DROIT l\'un après l\'autre pour nager, et RESPIREZ quand la bulle se vide.';
+      else if (d.phase === 'fin') x.textContent = 'Fin de la course !';
+      else if (d.etape === 'pret') x.textContent = 'Regardez la télé : trouvez votre nageur (votre couleur).';
+      else if (d.etape === 'marques') x.textContent = 'Attendez le coup de sifflet… puis tapez un bras pour plonger !';
+      else if (d.etape === 'go') x.textContent = 'En rythme : GAUCHE, DROITE, GAUCHE… Pas trop vite !';
+      else if (d.etape === 'faux') x.textContent = 'Parti trop tôt ! Vous perdez un peu de temps.';
+      else if (d.etape === 'arrive') x.textContent = d.temps ? `Votre temps : ${String(d.temps.toFixed(2)).replace('.', ',')} s` : '';
+      else if (d.etape === 'regarde_partie') x.textContent = 'Vous regardez cette course.';
+    }
+    ngSuivant();
+  }
+  function ngAvance(a) {
+    const p = $('#ng-piste'), w = p.clientWidth - 32 - 12;
+    $('#ng-moi').style.left = (6 + Math.max(0, Math.min(1, a)) * w) + 'px';
+  }
+  function ngSouffle(s) {
+    const b = $('#ng-resp'); b.style.setProperty('--s', s); b.classList.toggle('vide', s < .25);
+  }
+  function ngSuivant() {
+    $('#ng-g').classList.toggle('suivant', ngCote !== 'g');
+    $('#ng-d').classList.toggle('suivant', ngCote === 'g');
+  }
+  function retourNage(d) {
+    const x = $('#ng-texte'); const msg = (t) => { x.textContent = t; ngMsgT = performance.now() + 1600; };
+    const m = $('#ng-m');
+    if (d.ev === 'go') { vibre([120]); m.classList.remove('go', 'off'); $('#ng-titre').textContent = 'GO !'; msg('Tapez un bras pour plonger !'); }
+    else if (d.ev === 'faux') { vibre([250, 80, 250]); msg('Faux départ !'); m.classList.remove('faux'); void m.offsetWidth; m.classList.add('faux'); }
+    else if (d.ev === 'tasse') { vibre([60, 40, 60, 40, 60]); msg('Glouglou ! Respirez !'); }
+    else if (d.ev === 'arrive') { vibre([40, 40, 160]); }
+    else if (d.ev === 'etat') { ngSouffle(d.s); ngAvance(d.a); }
+  }
+  for (const [id, c] of [['#ng-g', 'g'], ['#ng-d', 'd']]) {
+    const b = $(id);
+    b.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); envoyer({ t: 'bras', c }); ngCote = c; ngSuivant(); vibre(8);
+      b.classList.add('appui'); setTimeout(() => b.classList.remove('appui'), 90);
+    });
+  }
+  $('#ng-resp').addEventListener('pointerdown', (e) => {
+    e.preventDefault(); envoyer({ t: 'respire' }); vibre(15);
+    const b = $('#ng-resp'); b.classList.add('appui'); setTimeout(() => b.classList.remove('appui'), 120);
+  });
+  $('#ng-go').onclick = () => envoyer({ t: 'lancer' });
+  $('#ng-menu').onclick = () => envoyer({ t: 'menu' });
+
+  // ================= 1, 2, 3… BOOMIX ! =================
+  // GAUCHE, DROITE, GAUCHE… pour courir ; quand le lama se retourne (l'écran devient rouge), on ne touche plus à rien.
+  let stCote = '', stMsgT = 0;
+  const ST_COUL = ['#e8433a', '#2f7de1', '#f2a900', '#8b4fd8'];
+  function majStatues(d) {
+    const m = $('#st-m');
+    $('#st-manches').textContent = d.phase === 'salle' ? '' : `${d.manches || 0}/${d.but} ★`;
+    const enJeu = d.phase === 'jeu';
+    $('#st-go').style.display = enJeu ? 'none' : '';
+    $('#st-menu').style.display = enJeu ? 'none' : '';
+    m.classList.toggle('off', !enJeu || d.etape !== 'jeu');
+    m.classList.toggle('regarde', enJeu && d.etape === 'jeu' && d.lama === 'regarde');
+    $('#st-moi').style.setProperty('--c', ST_COUL[monSlot] || '#ff4fb4');
+    if (typeof d.avance === 'number') stAvance(d.avance);
+    $('#st-titre').textContent = d.etape === 'pret' ? 'PRÊTS ?' : d.etape === 'attrape' ? 'ATTRAPÉ !' : d.etape === 'jeu' ? (d.lama === 'regarde' ? 'STATUE !' : 'COUREZ !') : '1, 2, 3… BOOMIX !';
+    if (performance.now() > stMsgT) {
+      const x = $('#st-texte');
+      if (d.phase === 'salle') x.textContent = 'Tapez GAUCHE, DROITE, l\'une après l\'autre pour courir. Lancez la partie quand tout le monde est là.';
+      else if (d.phase === 'fin') x.textContent = 'Fin de la partie !';
+      else if (d.etape === 'pret') x.textContent = 'Regardez la télé : trouvez votre coureur (votre couleur).';
+      else if (d.etape === 'attrape') x.textContent = 'Vous avez bougé ! Retour au départ…';
+      else if (d.etape === 'jeu') x.textContent = d.lama === 'regarde' ? 'Le lama regarde : ne touchez plus à rien !' : 'Le lama compte : courez ! Arrêtez-vous au mot BOOMIX.';
+      else if (d.etape === 'manche') x.textContent = d.gagnant ? `${d.gagnant} gagne la manche !` : '';
+      else if (d.etape === 'regarde_partie') x.textContent = 'Vous regardez cette partie.';
+    }
+    stSuivant();
+  }
+  function stAvance(a) {
+    const p = $('#st-piste'), w = p.clientWidth - 36 - 12 - 26;
+    $('#st-moi').style.left = (6 + Math.max(0, Math.min(1, a)) * w) + 'px';
+  }
+  function stSuivant() {
+    $('#st-g').classList.toggle('suivant', stCote !== 'g');
+    $('#st-d').classList.toggle('suivant', stCote === 'g');
+  }
+  function retourStatues(d) {
+    const x = $('#st-texte'); const msg = (t) => { x.textContent = t; stMsgT = performance.now() + 1600; };
+    const m = $('#st-m');
+    if (d.ev === 'regarde') { vibre([80, 40, 80]); m.classList.add('regarde'); $('#st-titre').textContent = 'STATUE !'; }
+    else if (d.ev === 'compte') { m.classList.remove('regarde'); $('#st-titre').textContent = 'COUREZ !'; }
+    else if (d.ev === 'attrape') { vibre([250, 80, 250]); msg('Vu ! Vous avez bougé : retour au départ.'); m.classList.remove('attrape'); void m.offsetWidth; m.classList.add('attrape'); }
+    else if (d.ev === 'gagne') { vibre([40, 40, 160]); msg('Manche gagnée !'); }
+    else if (d.ev === 'avance') stAvance(d.a);
+  }
+  for (const [id, c] of [['#st-g', 'g'], ['#st-d', 'd']]) {
+    const b = $(id);
+    b.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); envoyer({ t: 'pas', c }); stCote = c; stSuivant(); vibre(8);
+      b.classList.add('appui'); setTimeout(() => b.classList.remove('appui'), 90);
+    });
+  }
+  $('#st-go').onclick = () => envoyer({ t: 'lancer' });
+  $('#st-menu').onclick = () => envoyer({ t: 'menu' });
 
   // ================= SOL EN LAVE =================
   // Joystick pour courir, SAUT pour passer un trou, POUSSE pour bousculer (se recharge).
