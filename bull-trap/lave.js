@@ -24,7 +24,7 @@ const NIVEAUX = [
   { nom: 'Fort', react: .18, vue: 1.3, agress: .8, erreur: .04 },
 ];
 // les personnages : le pack « lave » (gestes de la bibliothèque) quand il existe ; en attendant, ceux du SUMO
-const PERSO = { jeu: 'sumo', noms: { course: 'glisse', panique: 'chute' }, ppu: 135 };
+const PERSO = { jeu: 'lave', noms: {}, ppu: 120 };
 const dirDe = (a) => [-Math.sin(a), Math.cos(a)];          // angle 0 : vers le fond
 const angleDe = (dx, dy) => Math.atan2(-dx, dy);
 

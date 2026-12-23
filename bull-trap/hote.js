@@ -10,7 +10,7 @@ import { creerLaser } from './laser.js?v=11';
 import { creerRaft } from './raft.js?v=11';
 import { creerSumo } from './sumo.js?v=3';
 import { creerTotem } from './totem.js?v=2';
-import { creerLave } from './lave.js?v=1';
+import { creerLave } from './lave.js?v=2';
 import { creerChamboule } from './chamboule.js?v=1';
 import { chargerMascotte, urlBuste } from './mascotte.js?v=11';
 import { vitrine, chargerMeta, infos, definirPerso, prechargerJeu, oublierJeu } from './perso.js?v=11';
@@ -29,7 +29,7 @@ const JEUX = { pull: creerPull(hote), barillet: creerBarillet(hote), peche: cree
 let jeu = null; // null = menu
 const ANIMES = ['pull', 'tennis', 'laser', 'raft', 'sumo', 'totem', 'lave', 'chamboule'];   // les jeux où le personnage bouge (anim/<jeu>/)
 // SOL EN LAVE emprunte les personnages du SUMO en attendant son pack tiré de la bibliothèque de gestes
-const ANIM_DE = { lave: 'sumo' };
+const ANIM_DE = {};
 const animDe = (id) => ANIM_DE[id] || id;
 
 // ---------- Menu et changement de jeu ----------
