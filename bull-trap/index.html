@@ -439,7 +439,7 @@ body[data-jeu=menu] #aurore{display:block}
       </button>
       <button class="jeu barillet" data-jeu="barillet">
         <img src="vignettes/barillet.webp?v=3" alt="" loading="lazy">
-        <div class="txt"><h2>BARILLET</h2><span class="meta">Autour de la table · 2 à 4 joueurs</span><span class="desc">Faites tourner, appuyez… et priez pour entendre « clic ».</span><span class="jouer">Jouer</span></div>
+        <div class="txt"><h2>BARILLET</h2><span class="meta">Autour de la table · 2 à 4 joueurs</span><span class="desc">Le risque monte à chaque tir. Un seul joker pour tout remettre à zéro !</span><span class="jouer">Jouer</span></div>
       </button>
       <button class="jeu peche" data-jeu="peche">
         <img src="vignettes/peche.webp?v=3" alt="" loading="lazy">
@@ -466,9 +466,9 @@ body[data-jeu=menu] #aurore{display:block}
   <section id="bar-salle" aria-label="BARILLET">
     <h2>BARILLET</h2>
     <ol>
-      <li>Chacun son tour, faites tourner le barillet en le balayant sur votre téléphone.</li>
-      <li>Maintenez la détente… « Clic » : vous êtes sauvé. « PAN ! » : éliminé, sous les confettis.</li>
-      <li>Après chaque tour de table, une balle de plus. Le dernier en lice gagne.</li>
+      <li>Une seule balle, six trous. À chaque tir, le barillet avance d'un cran : le risque monte (1 sur 6, 1 sur 5, 1 sur 4…).</li>
+      <li>Chacun son tour, maintenez la détente. « Clic » : sauvé. « PAN ! » : éliminé, sous les confettis.</li>
+      <li>Votre joker, une fois par partie : faire tourner le barillet avant de tirer, et le risque repart à 1 sur 6. Le dernier en lice gagne.</li>
     </ol>
     <div class="row"><button id="bar-go" disabled>Il faut au moins 2 joueurs</button><button class="sec vers-menu">Menu</button></div>
   </section>
@@ -640,6 +640,6 @@ window.addEventListener('unhandledrejection', (ev) => window.onerror(String(ev.r
 <script src="lib/qrcode.js?v=11"></script>
 <script src="reseau.js?v=11"></script>
 <script src="perso-options.js?v=11"></script>
-<script type="module" src="hote.js?v=17"></script>
+<script type="module" src="hote.js?v=18"></script>
 </body>
 </html>

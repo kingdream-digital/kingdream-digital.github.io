@@ -2,14 +2,14 @@
 // des joueurs, le menu et le passage d'un jeu à l'autre (les téléphones restent connectés).
 import { $, COULEURS, pick, audio, majSon, SON } from './commun.js?v=11';
 import { creerPull } from './pull.js?v=11';
-import { creerBarillet } from './barillet.js?v=11';
-import { creerPeche } from './peche.js?v=11';
-import { creerBowling } from './bowling.js?v=11';
+import { creerBarillet } from './barillet.js?v=12';
+import { creerPeche } from './peche.js?v=12';
+import { creerBowling } from './bowling.js?v=12';
 import { creerTennis } from './tennis.js?v=11';
 import { creerLaser } from './laser.js?v=11';
 import { creerRaft } from './raft.js?v=11';
 import { creerSumo } from './sumo.js?v=3';
-import { creerTotem } from './totem.js?v=2';
+import { creerTotem } from './totem.js?v=3';
 import { creerLave } from './lave.js?v=2';
 import { creerChamboule } from './chamboule.js?v=1';
 import { chargerMascotte, urlBuste } from './mascotte.js?v=11';
@@ -27,7 +27,7 @@ const hote = {
 };
 const JEUX = { pull: creerPull(hote), barillet: creerBarillet(hote), peche: creerPeche(hote), bowling: creerBowling(hote), tennis: creerTennis(hote), laser: creerLaser(hote), raft: creerRaft(hote), sumo: creerSumo(hote), totem: creerTotem(hote), lave: creerLave(hote), chamboule: creerChamboule(hote) };
 let jeu = null; // null = menu
-const ANIMES = ['pull', 'tennis', 'laser', 'raft', 'sumo', 'totem', 'lave', 'chamboule'];   // les jeux où le personnage bouge (anim/<jeu>/)
+const ANIMES = ['pull', 'tennis', 'laser', 'raft', 'sumo', 'totem', 'lave', 'chamboule', 'bowling', 'barillet', 'peche'];   // les jeux où le personnage bouge (anim/<jeu>/)
 // SOL EN LAVE emprunte les personnages du SUMO en attendant son pack tiré de la bibliothèque de gestes
 const ANIM_DE = {};
 const animDe = (id) => ANIM_DE[id] || id;

@@ -1,12 +1,17 @@
-// BARILLET : chacun son tour, on fait tourner le barillet sur son téléphone et on
-// appuie sur la détente. « Clic » : sauvé. « PAN ! » : confettis, peinture, éliminé.
-// Après chaque tour de table complet, une balle de plus. Le dernier en lice gagne.
-// Dessiné en Canvas 2D : marche sur tous les navigateurs, même sans 3D.
-import { $, COULEURS, CHEVEUX, PEAUX, STYLES, rnd, pick, SON, audio, majSon, grand } from './commun.js?v=11';
-import { buste } from './mascotte.js?v=11';
+// BARILLET : le règlement
+//   1. Le barillet a 6 trous et UNE balle. Il avance d'un cran à chaque tir : plus on tire, plus le
+//      risque monte (1 sur 6, puis 1 sur 5, 1 sur 4…). La télé montre les trous déjà essayés.
+//   2. Chacun son tour, on appuie sur la détente (maintenir le bouton). « Clic » : sauvé.
+//      « PAN ! » : confettis, peinture, éliminé.
+//   3. Le joker (une fois par partie) : faire tourner le barillet avant de tirer. Le risque repart
+//      à 1 sur 6.
+//   4. Après un PAN, on recharge une balle et on fait tourner. Le dernier en lice gagne.
+// Les joueurs sont leurs personnages (bibliothèque de gestes) debout derrière la table.
+import { $, COULEURS, rnd, pick, SON, audio, majSon } from './commun.js?v=11';
+import { plancheDe } from './perso.js?v=11';
+const PERSO = { jeu: 'barillet', ppu: 120 };
 
 const TAU = Math.PI * 2, CRAN = TAU / 6;
-const TETE_Y = .48; // hauteur du centre de la tête dans le portrait (fraction)
 // vieux navigateurs (certaines TV) : pas de roundRect
 if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
 const ease = (p) => 1 - Math.pow(1 - p, 3);
@@ -26,8 +31,8 @@ export function creerBarillet(hote) {
   addEventListener('resize', taille); taille();
 
   const S = {
-    phase: 'attente', ordre: [], tour: -1, courant: null, etape: '', balles: new Set(), pos: 0,
-    angle: 0, depart: 0, cible: 0, debut: 0, duree: 0, joues: 0, elimines: [], t: 0,
+    phase: 'attente', ordre: [], tour: -1, courant: null, etape: '', balle: 0, pos: 0, tires: 0, vides: new Set(),
+    angle: 0, depart: 0, cible: 0, debut: 0, duree: 0, elimines: [], t: 0, recharge: false,
     resultat: '', message: '', sous: '', secousse: 0, flash: 0, texte: null, gagnant: null,
   };
   const joueurs = [];
@@ -38,7 +43,7 @@ export function creerBarillet(hote) {
   // ----- joueurs -----
   function ajout(j) {
     if (joueurs.includes(j)) return;
-    j.bar = { elimine: false, survies: 0, taches: [], cligne: rnd(1, 4) };
+    j.bar = { elimine: false, survies: 0, taches: [], joker: true, tChute: 0 };
     joueurs.push(j);
     if (S.phase === 'jeu') S.ordre.push(j);
     majSalle(); majManettes();
@@ -65,7 +70,8 @@ export function creerBarillet(hote) {
   function majSouris() {
     const s = S.courant && S.courant.souris && S.phase === 'jeu';
     boutonsSouris.style.display = s && (S.etape === 'tourner' || S.etape === 'tirer') ? 'flex' : 'none';
-    $('#bar-tourner').style.display = S.etape === 'tourner' ? '' : 'none';
+    $('#bar-tourner').style.display = S.etape === 'tourner' || (S.etape === 'tirer' && S.courant && S.courant.bar.joker) ? '' : 'none';
+    $('#bar-tourner').textContent = S.etape === 'tourner' ? 'Faire tourner' : 'Joker : faire tourner';
     $('#bar-tirer').style.display = S.etape === 'tirer' ? '' : 'none';
   }
   function ecran(j) {
@@ -74,7 +80,7 @@ export function creerBarillet(hote) {
     return {
       t: 'ecran', jeu: 'barillet', phase: S.phase, etape, duree: S.duree, resultat: S.resultat,
       courant: S.courant ? S.courant.nom : '', couleurCourant: S.courant ? COULEURS[S.courant.slot] : '',
-      balles: S.balles.size, vivants: vivants().length, nb: joueurs.length,
+      risque: 6 - S.tires, joker: !!(j.bar && j.bar.joker), vivants: vivants().length, nb: joueurs.length,
     };
   }
   function majManettes() { joueurs.forEach((j) => hote.envoyer(j, ecran(j))); majSouris(); }
@@ -83,52 +89,64 @@ export function creerBarillet(hote) {
   function demarrer() {
     if (joueurs.length < 2) return;
     audio(); majSon(); hote.cacherFin();
-    joueurs.forEach((j) => { j.bar = { elimine: false, survies: 0, taches: [], cligne: rnd(1, 4) }; });
+    joueurs.forEach((j) => { j.bar = { elimine: false, survies: 0, taches: [], joker: true, tChute: 0 }; });
     S.ordre = joueurs.slice().sort((a, b) => a.slot - b.slot);
     S.tour = Math.floor(Math.random() * S.ordre.length) - 1;
-    S.elimines = []; S.gagnant = null; S.joues = 0;
-    S.balles = new Set([Math.floor(Math.random() * 6)]);
+    S.elimines = []; S.gagnant = null;
     S.phase = 'jeu';
     majSalle();
-    S.message = 'Une balle dans le barillet…'; S.sous = '';
+    recharger('Une balle dans le barillet, et on fait tourner…');
+  }
+  // une balle au hasard, puis le barillet tourne tout seul : le risque repart à 1 sur 6
+  function recharger(msg) {
+    S.balle = Math.floor(Math.random() * 6);
+    S.recharge = true; S.courant = null; S.resultat = '';
+    S.message = msg; S.sous = '';
     SON.bip(520);
-    planifier(prochainTour, 1200);
-  }
-  function prochainTour() {
-    const v = vivants();
-    if (v.length <= 1) return terminer();
-    if (S.joues > 0 && S.joues % v.length === 0 && S.balles.size < 3) {
-      // tour de table complet : une balle de plus
-      const libres = [0, 1, 2, 3, 4, 5].filter((c) => !S.balles.has(c));
-      S.balles.add(pick(libres));
-      S.joues = 0;
-      S.message = 'Une balle de plus !'; S.sous = `${S.balles.size} balles dans le barillet`;
-      S.texte = { txt: '+1 BALLE', c: '#f2a900', t: 0 };
-      SON.bip(330);
-      majManettes();
-      return planifier(() => { S.joues = -1; prochainTour(); }, 1800);
-    }
-    if (S.joues < 0) S.joues = 0;
-    let i = S.tour;
-    for (let k = 0; k < S.ordre.length; k++) { i = (i + 1) % S.ordre.length; if (!S.ordre[i].bar.elimine) break; }
-    S.tour = i; S.courant = S.ordre[i];
-    S.etape = 'tourner'; S.resultat = '';
-    S.message = `Au tour de ${S.courant.nom}`;
-    S.sous = S.courant.souris ? 'Cliquez sur « Faire tourner »' : 'Faites tourner le barillet sur votre téléphone';
-    SON.bip(660);
+    lancerRotation(.8);
     majManettes();
-    if (!S.courant.actif && !S.courant.souris) planifier(() => tourner(S.courant, rnd(.3, 1)), 2500); // joueur déconnecté : on joue pour lui
   }
-  function tourner(j, force) {
-    if (S.phase !== 'jeu' || j !== S.courant || S.etape !== 'tourner') return;
-    force = Math.max(.15, Math.min(1, +force || .5));
+  function lancerRotation(force) {
     const fin = Math.floor(Math.random() * 6);
     const tours = 2 + Math.round(force * 4);
     S.depart = S.angle;
     let cible = -fin * CRAN;
     while (cible > S.angle - tours * TAU) cible -= TAU;
     S.cible = cible; S.debut = S.t; S.duree = 1.6 + force * 1.8;
-    S.etape = 'rotation';
+    S.etape = 'rotation'; S.tires = 0; S.vides = new Set();
+  }
+  const risque = () => `Risque : 1 sur ${6 - S.tires}`;
+  function prochainTour() {
+    const v = vivants();
+    if (v.length <= 1) return terminer();
+    let i = S.tour;
+    for (let k = 0; k < S.ordre.length; k++) { i = (i + 1) % S.ordre.length; if (!S.ordre[i].bar.elimine) break; }
+    S.tour = i; S.courant = S.ordre[i];
+    S.etape = 'tirer'; S.resultat = '';
+    S.message = `Au tour de ${S.courant.nom}`;
+    S.sous = risque() + (S.courant.bar.joker ? ' · joker disponible : faire tourner avant de tirer' : '');
+    SON.bip(660);
+    majManettes();
+    if (!S.courant.actif && !S.courant.souris) {   // joueur déconnecté : on joue pour lui
+      const c = S.courant;
+      planifier(() => { if (c.bar.joker && S.tires >= 3) { joker(c); planifier(() => tourner(c, rnd(.4, 1)), 900); } else detente(c); }, 2500);
+    }
+  }
+  function joker(j) {
+    if (S.phase !== 'jeu' || j !== S.courant || S.etape !== 'tirer' || !j.bar.joker) return;
+    j.bar.joker = false;
+    S.etape = 'tourner';
+    S.message = `${j.nom} joue son joker !`;
+    S.sous = j.souris ? 'Cliquez sur « Faire tourner »' : 'Faites tourner le barillet sur votre téléphone';
+    S.texte = { txt: 'JOKER', c: '#36e3ff', t: 0 };
+    SON.bip(880);
+    majManettes();
+    planifier(() => tourner(j, rnd(.4, 1)), 12000);   // s'il ne fait rien, le barillet tourne tout seul
+  }
+  function tourner(j, force) {
+    if (S.phase !== 'jeu' || j !== S.courant || S.etape !== 'tourner') return;
+    force = Math.max(.15, Math.min(1, +force || .5));
+    lancerRotation(force);
     S.message = `${j.nom} fait tourner le barillet…`; S.sous = '';
     majManettes();
   }
@@ -141,26 +159,27 @@ export function creerBarillet(hote) {
   }
   function resoudre() {
     const j = S.courant;
-    if (S.balles.has(S.pos)) {
+    if (S.pos === S.balle) {
       S.resultat = 'pan'; S.etape = 'resultat';
       SON.pan(); S.secousse = 1; S.flash = 1;
       S.texte = { txt: 'PAN !', c: '#e8433a', t: 0, bulle: true };
-      j.bar.elimine = true;
+      j.bar.elimine = true; j.bar.tChute = S.t;
       j.bar.taches = Array.from({ length: 7 }, () => ({ a: rnd(0, TAU), d: rnd(0, .7), r: rnd(.18, .38), c: pick(['#e8433a', '#2f7de1', '#f2a900', '#58c25e', '#ff5fa2', '#8b4fd8']) }));
       S.elimines.push(j);
       for (let i = 0; i < 140; i++) confettis.push({ x: W / 2, y: H * .55, vx: rnd(-900, 900), vy: rnd(-1100, -200), r: rnd(0, TAU), vr: rnd(-12, 12), c: pick(['#e8433a', '#2f7de1', '#f2a900', '#58c25e', '#ff5fa2', '#ffffff']), t: rnd(2, 3.5), s: rnd(6, 13) });
       S.message = `PAN ! ${j.nom} est éliminé`;
-      S.sous = vivants().length > 1 ? 'On recharge : une seule balle pour la manche suivante' : '';
-      S.balles = new Set([Math.floor(Math.random() * 6)]);
-      S.joues = 0;
+      S.sous = vivants().length > 1 ? 'On recharge une balle et on fait tourner' : '';
       majManettes();
-      planifier(prochainTour, 3200);
+      planifier(() => (vivants().length > 1 ? recharger('On recharge…') : terminer()), 3200);
     } else {
       S.resultat = 'clic'; S.etape = 'resultat';
       SON.clic(); setTimeout(() => SON.ouf(), 250);
       S.texte = { txt: 'CLIC', c: '#ffffff', t: 0 };
-      j.bar.survies++; S.joues++;
-      S.message = `Clic… ${j.nom} s'en sort !`; S.sous = '';
+      j.bar.survies++;
+      S.vides.add(S.pos); S.tires++;
+      // le barillet avance d'un cran : le trou suivant passe sous le chien
+      S.depart = S.angle; S.cible = S.angle - CRAN; S.debut = S.t; S.duree = .35; S.avance = true;
+      S.message = `Clic… ${j.nom} s'en sort !`; S.sous = `Prochain tir : ${risque().toLowerCase()}`;
       majManettes();
       planifier(prochainTour, 2200);
     }
@@ -186,7 +205,11 @@ export function creerBarillet(hote) {
 
   // ----- boutons télé -----
   $('#bar-go').onclick = demarrer;
-  $('#bar-tourner').onclick = () => S.courant && tourner(S.courant, rnd(.4, 1));
+  $('#bar-tourner').onclick = () => {
+    if (!S.courant) return;
+    if (S.etape === 'tirer') { joker(S.courant); setTimeout(() => S.courant && tourner(S.courant, rnd(.4, 1)), 700); }
+    else tourner(S.courant, rnd(.4, 1));
+  };
   $('#bar-tirer').onclick = () => S.courant && detente(S.courant);
 
   // ----- dessin -----
@@ -197,7 +220,8 @@ export function creerBarillet(hote) {
       const f = n === 1 ? .5 : i / (n - 1);
       const ecart = Math.min(.82, .3 + n * .14);
       const x = cx + (f - .5) * 2 * rx * ecart;
-      return { j, x, y: cy - ry * 1.18 - Math.sin(f * Math.PI) * ry * .14 - H * .07 };
+      // les pieds sous le bord du fond de la table : on voit le personnage à partir de la taille
+      return { j, x, y: cy - ry * 1.08 + PPM() * .55 - Math.sin(f * Math.PI) * ry * .08 };
     });
   }
   function fond() {
@@ -237,98 +261,71 @@ export function creerBarillet(hote) {
       g.strokeStyle = '#ffffffaa'; g.setLineDash([s * .3, s * .3]); g.lineWidth = s * .12; g.stroke(); g.setLineDash([]);
     }
   }
+  // ----- les personnages, debout derrière la table -----
+  const PPM = () => H * .27;          // pixels par mètre pour les personnages
+  function cadreP(j, d) {
+    const b = j.bar || {}, courant = j === S.courant && S.phase === 'jeu';
+    const nb = (n) => d.nb[n] || 1, boucle = (n, duree, dec = 0) => ((S.t / duree + dec) % 1) * nb(n);
+    let anim = 'attente', fr = boucle('attente', 1.8, j.slot * .27);
+    if (b.elimine) { anim = 'chute_arriere'; fr = Math.min(nb(anim) - 1, (S.t - b.tChute) / .9 * nb(anim)); }
+    else if (j === S.gagnant) { anim = 'danse1'; fr = boucle('danse1', 1.1); }
+    else if (courant && S.etape === 'suspense') { anim = 'panique'; fr = boucle('panique', .55); }
+    else if (courant && S.etape === 'resultat' && S.resultat === 'clic') { anim = 'pouce'; fr = Math.min(nb(anim) - 1, (S.t - S.debut - 1.25) / .6 * nb(anim)); }
+    if (!d.nb[anim]) anim = 'attente';
+    return `${anim}_0_${String(Math.max(0, Math.floor(fr)) % nb(anim)).padStart(2, '0')}`;
+  }
   function avatar(p) {
-    const { j, x } = p, r = H * .085, i = j.slot;
-    let y = p.y;
-    const courant = j === S.courant && S.phase === 'jeu', b = j.bar || {};
+    const { j, x } = p, i = j.slot, b = j.bar || {};
+    // l'éliminé tombe à la renverse, puis disparaît à moitié derrière la table
+    const y = p.y + (b.elimine ? Math.max(0, Math.min(1, (S.t - b.tChute - .9) / .5)) * PPM() * .35 : 0);
+    const courant = j === S.courant && S.phase === 'jeu', k = PPM();
     if (courant) {
-      const halo = g.createRadialGradient(x, y + r, 0, x, y + r, r * 3.2);
+      const halo = g.createRadialGradient(x, y - k * .8, 0, x, y - k * .8, k * 1.1);
       halo.addColorStop(0, COULEURS[i] + 'aa'); halo.addColorStop(1, COULEURS[i] + '00');
-      g.fillStyle = halo; g.beginPath(); g.arc(x, y + r, r * 3.2, 0, TAU); g.fill();
+      g.fillStyle = halo; g.beginPath(); g.arc(x, y - k * .8, k * 1.1, 0, TAU); g.fill();
     }
-    if (j === S.gagnant) y -= Math.abs(Math.sin(S.t * 6)) * r * .3;
-    g.save();
-    if (b.elimine) g.filter = 'grayscale(.75) brightness(.75)';
-    // la mascotte (portrait rendu dans Blender), avec son expression du moment
-    const peur = courant && (S.etape === 'suspense' || S.etape === 'tirer');
-    const ex = b.elimine ? 'ko' : peur ? 'peur' : (j === S.gagnant || (courant && S.resultat === 'clic')) ? 'joie' : 'normal';
-    const hB = r * 4;
-    if (!buste(g, i, ex, x, y + hB * (1 - TETE_Y), hB)) {
-      // corps
-      const corps = g.createLinearGradient(x - r * 1.3, 0, x + r * 1.3, 0);
-      corps.addColorStop(0, COULEURS[i]); corps.addColorStop(.5, COULEURS[i]); corps.addColorStop(1, '#00000066');
-      g.fillStyle = COULEURS[i]; g.beginPath(); g.ellipse(x, y + r * 2.05, r * 1.3, r * 1.05, 0, 0, TAU); g.fill();
-      g.fillStyle = corps; g.fill();
-      g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, y + r * 1.1, r * .45, r * .16, 0, 0, TAU); g.fill();
-      g.fillStyle = PEAUX[i]; g.fillRect(x - r * .22, y + r * .7, r * .44, r * .45);
-      // oreilles et tête
-      for (const s of [-1, 1]) { g.fillStyle = PEAUX[i]; g.beginPath(); g.ellipse(x + s * r * .95, y + r * .1, r * .2, r * .26, 0, 0, TAU); g.fill(); }
-      g.fillStyle = PEAUX[i]; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
-      // cheveux
-      const ch = CHEVEUX[i], st = STYLES[i];
-      g.fillStyle = ch;
-      g.beginPath(); g.ellipse(x, y - r * .25, r * 1.04, r * .82, 0, Math.PI * 1.02, Math.PI * 1.98); g.closePath(); g.fill();
-      if (st === 'pics') for (let k = 0; k < 7; k++) {
-        const a = Math.PI * (1.12 + k * .127), bx = x + Math.cos(a) * r * .9, by = y - r * .2 + Math.sin(a) * r * .9;
-        g.beginPath(); g.moveTo(bx + Math.cos(a + 1.3) * r * .25, by + Math.sin(a + 1.3) * r * .25); g.lineTo(bx + Math.cos(a) * r * .45, by + Math.sin(a) * r * .45); g.lineTo(bx + Math.cos(a - 1.3) * r * .25, by + Math.sin(a - 1.3) * r * .25); g.fill();
+    const pl = plancheDe(PERSO.jeu, i);
+    if (pl) {
+      const d = pl.meta, c = pl.c[cadreP(j, d)];
+      if (c) {
+        const [sx, sy, sw, sh, dx, dy, pg] = c, sc = k / (d.px_par_unite / d.f);
+        g.save();
+        if (b.elimine) { g.filter = 'grayscale(.8) brightness(.8)'; g.globalAlpha = .9; }
+        g.drawImage(pl.pages[pg], sx, sy, sw, sh, x + (dx - d.ax) * sc, y + (dy - d.ay) * sc, sw / pl.f * sc, sh / pl.f * sc);
+        g.restore();
       }
-      if (st === 'meche') { g.beginPath(); g.ellipse(x - r * .25, y - r * .55, r * .75, r * .32, -.35, 0, TAU); g.fill(); }
-      if (st === 'boucles') for (let k = 0; k < 12; k++) { const a = Math.PI * (.95 + k * .1); g.beginPath(); g.arc(x + Math.cos(a) * r, y - r * .1 + Math.sin(a) * r * .95, r * .27, 0, TAU); g.fill(); }
-      if (st === 'chignon') { g.beginPath(); g.arc(x, y - r * 1.05, r * .38, 0, TAU); g.fill(); }
-      // visage
-      const vers = { x: W / 2 - x, y: H * .62 - y }, n_ = Math.hypot(vers.x, vers.y) || 1;
-      const ox = vers.x / n_ * r * .08, oy = vers.y / n_ * r * .07;
-      const cligne = (S.t + b.cligne) % 4 < .12;
-      if (b.elimine) {
-        g.strokeStyle = '#2b2018'; g.lineWidth = r * .09; g.lineCap = 'round';
-        for (const s of [-1, 1]) { const ex = x + s * r * .36, ey = y + r * .05; g.beginPath(); g.moveTo(ex - r * .12, ey - r * .12); g.lineTo(ex + r * .12, ey + r * .12); g.moveTo(ex + r * .12, ey - r * .12); g.lineTo(ex - r * .12, ey + r * .12); g.stroke(); }
-        g.beginPath(); for (let k = 0; k <= 6; k++) g.lineTo(x - r * .3 + k * r * .1, y + r * .5 + (k % 2 ? r * .06 : -r * .02)); g.stroke();
-      } else {
-        for (const s of [-1, 1]) {
-          const ex = x + s * r * .36, ey = y + r * .05;
-          g.fillStyle = '#fff'; g.beginPath(); g.ellipse(ex, ey, r * .19, cligne ? r * .03 : r * .25, 0, 0, TAU); g.fill();
-          if (!cligne) { g.fillStyle = '#2b2018'; g.beginPath(); g.arc(ex + ox, ey + oy, r * .1, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(ex + ox + r * .03, ey + oy - r * .04, r * .035, 0, TAU); g.fill(); }
-          g.strokeStyle = '#2b2018'; g.lineWidth = r * .06; g.lineCap = 'round';
-          const inquiet = courant && (S.etape === 'tirer' || S.etape === 'suspense');
-          g.beginPath(); g.moveTo(ex - r * .15, ey - r * .33 + (inquiet ? s * r * .06 : 0)); g.lineTo(ex + r * .15, ey - r * .33 - (inquiet ? s * r * .06 : 0)); g.stroke();
-        }
-        g.fillStyle = '#ff8a8a66';
-        for (const s of [-1, 1]) { g.beginPath(); g.ellipse(x + s * r * .58, y + r * .38, r * .15, r * .09, 0, 0, TAU); g.fill(); }
-        g.strokeStyle = '#2b2018'; g.lineWidth = r * .07;
-        if (courant && (S.etape === 'suspense' || S.etape === 'tirer')) { g.fillStyle = '#5a1f1f'; g.beginPath(); g.ellipse(x, y + r * .52, r * .11, r * .14, 0, 0, TAU); g.fill(); }
-        else if (courant && S.resultat === 'clic') { g.fillStyle = '#5a1f1f'; g.beginPath(); g.arc(x, y + r * .4, r * .25, 0, Math.PI); g.fill(); }
-        else { g.beginPath(); g.arc(x, y + r * .35, r * .2, .2 * Math.PI, .8 * Math.PI); g.stroke(); }
-        if (courant && (S.etape === 'suspense' || S.etape === 'tirer')) { // goutte de sueur
-          const gy = y - r * .2 + ((S.t * .8) % 1) * r * .4;
-          g.fillStyle = '#9fd8ff'; g.beginPath(); g.moveTo(x + r * .95, gy - r * .2); g.quadraticCurveTo(x + r * 1.1, gy, x + r * .95, gy + r * .08); g.quadraticCurveTo(x + r * .8, gy, x + r * .95, gy - r * .2); g.fill();
-        }
-      }
-}
-    g.restore();
-    // éclaboussures de peinture sur l'éliminé
-    for (const t of b.taches || []) {
-      g.fillStyle = t.c; g.beginPath(); g.arc(x + Math.cos(t.a) * t.d * r, y + Math.sin(t.a) * t.d * r, t.r * r, 0, TAU); g.fill();
-      g.beginPath(); g.arc(x + Math.cos(t.a) * (t.d + .3) * r, y + Math.sin(t.a) * (t.d + .3) * r, t.r * r * .35, 0, TAU); g.fill();
+    }
+    const tete = y - k * 1.05;
+    // éclaboussures de peinture sur l'éliminé (il est tombé derrière la table)
+    if (b.elimine) for (const t of b.taches || []) {
+      const r = k * .3, ty = y - k * .45;
+      g.fillStyle = t.c; g.beginPath(); g.arc(x + Math.cos(t.a) * t.d * r * 2, ty + Math.sin(t.a) * t.d * r, t.r * r, 0, TAU); g.fill();
     }
     if (j === S.gagnant) { // couronne
+      const r = k * .25, cy = tete - k * .3 - Math.abs(Math.sin(S.t * 6)) * k * .05;
       g.fillStyle = '#ffcc33'; g.strokeStyle = '#b8860b'; g.lineWidth = 3;
-      g.beginPath(); g.moveTo(x - r * .6, y - r * .95);
-      [[-.6, -1.55], [-.3, -1.15], [0, -1.65], [.3, -1.15], [.6, -1.55], [.6, -.95]].forEach(([a, c]) => g.lineTo(x + a * r, y + c * r));
+      g.beginPath(); g.moveTo(x - r * .6, cy);
+      [[-.6, -.6], [-.3, -.2], [0, -.7], [.3, -.2], [.6, -.6], [.6, 0]].forEach(([a, c]) => g.lineTo(x + a * r, cy + c * r));
       g.closePath(); g.fill(); g.stroke();
     }
     if (courant && (S.etape === 'tourner' || S.etape === 'tirer')) { // flèche « à vous »
-      const fy = y - r * 1.75 - Math.abs(Math.sin(S.t * 5)) * r * .3;
+      const r = k * .2, fy = tete - k * .25 - Math.abs(Math.sin(S.t * 5)) * r * .5;
       g.fillStyle = COULEURS[i]; g.strokeStyle = '#fff'; g.lineWidth = 4;
-      g.beginPath(); g.moveTo(x - r * .35, fy - r * .4); g.lineTo(x + r * .35, fy - r * .4); g.lineTo(x, fy); g.closePath(); g.stroke(); g.fill();
+      g.beginPath(); g.moveTo(x - r * .5, fy - r * .6); g.lineTo(x + r * .5, fy - r * .6); g.lineTo(x, fy); g.closePath(); g.stroke(); g.fill();
     }
   }
   function etiquette(p) {
-    const { j, x } = p, r = H * .085, y = p.y + r * 1.62;
+    const { j, x } = p, y = TABLE().cy - TABLE().ry * .62;
     g.font = `${Math.round(H * .032)}px 'Lilita One', Impact, sans-serif`;
     const w = g.measureText(j.nom).width + H * .04;
     g.fillStyle = j.bar && j.bar.elimine ? '#6b6258' : COULEURS[j.slot];
     g.beginPath(); g.roundRect(x - w / 2, y - H * .025, w, H * .05, H * .025); g.fill();
     g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(j.nom, x, y + 1);
+    if (S.phase === 'jeu' && j.bar && !j.bar.elimine) {   // le joker encore disponible
+      g.font = `800 ${Math.round(H * .019)}px Nunito, sans-serif`;
+      g.fillStyle = j.bar.joker ? '#36e3ff' : '#ffffff55';
+      g.fillText(j.bar.joker ? '★ JOKER' : 'joker utilisé', x, y + H * .043);
+    }
   }
   function barillet() {
     const { cx, cy, ry } = TABLE(), R = H * .135, x = cx, y = cy + ry * .22;
@@ -353,6 +350,11 @@ export function creerBarillet(hote) {
         const trou = g.createRadialGradient(hx, hy, 0, hx, hy, R * .2);
         trou.addColorStop(0, '#000'); trou.addColorStop(.75, '#1b1e22'); trou.addColorStop(1, '#3a4048');
         g.fillStyle = trou; g.beginPath(); g.arc(hx, hy, R * .2, 0, TAU); g.fill();
+        // les trous déjà essayés depuis le dernier tour de barillet : vides, marqués d'une croix
+        if (S.vides.has(k) && S.phase === 'jeu') {
+          g.strokeStyle = '#7fe0a0'; g.lineWidth = R * .045; g.lineCap = 'round';
+          g.beginPath(); g.moveTo(hx - R * .08, hy - R * .08); g.lineTo(hx + R * .08, hy + R * .08); g.moveTo(hx + R * .08, hy - R * .08); g.lineTo(hx - R * .08, hy + R * .08); g.stroke();
+        }
         // après un PAN, on voit la chambre où était la balle
         if (S.resultat === 'pan' && S.etape === 'resultat' && k === S.pos) { g.fillStyle = '#f0c357'; g.beginPath(); g.arc(hx, hy, R * .14, 0, TAU); g.fill(); g.fillStyle = '#b47a1a'; g.beginPath(); g.arc(hx, hy, R * .06, 0, TAU); g.fill(); }
       }
@@ -360,9 +362,15 @@ export function creerBarillet(hote) {
       g.fillStyle = '#4a525b'; g.beginPath(); g.arc(0, 0, R * .07, 0, TAU); g.fill();
       g.restore();
     }
-    // balles restantes
-    g.font = `${Math.round(H * .026)}px Nunito, sans-serif`; g.fillStyle = '#f5e6c8'; g.textAlign = 'center';
-    if (S.phase === 'jeu') g.fillText(`${S.balles.size} balle${S.balles.size > 1 ? 's' : ''} sur 6`, x, y + R * 1.45);
+    // le risque du prochain tir : 1 sur 6, 1 sur 5… (du vert au rouge)
+    if (S.phase === 'jeu') {
+      const n = 6 - S.tires, c = ['#e8433a', '#ff6a3a', '#ff9a2a', '#f2c200', '#9fd24a', '#58c25e'][n - 1] || '#58c25e';
+      const bw = R * 2.3, bh = H * .05, bx = x - bw / 2, by = y + R * 1.22;
+      g.fillStyle = '#1a0d06dd'; g.beginPath(); g.roundRect(bx, by, bw, bh, bh / 2); g.fill();
+      g.fillStyle = c; g.beginPath(); g.roundRect(bx + 3, by + 3, (bw - 6) / n, bh - 6, (bh - 6) / 2); g.fill();
+      g.font = `${Math.round(H * .03)}px 'Lilita One', Impact, sans-serif`; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(n === 1 ? 'RISQUE : 100 % !' : `RISQUE : 1 SUR ${n}`, x, by + bh / 2 + 1);
+    }
   }
   function titres() {
     g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -412,15 +420,22 @@ export function creerBarillet(hote) {
       const p = Math.min(1, (S.t - S.debut) / S.duree);
       S.angle = S.depart + (S.cible - S.depart) * ease(p);
       if (p >= 1) {
-        S.etape = 'tirer';
-        S.message = `${S.courant.nom}, appuyez sur la détente`;
-        S.sous = S.courant.souris ? 'Cliquez sur « Appuyer sur la détente »' : 'Maintenez le bouton sur votre téléphone';
-        majManettes();
+        if (S.recharge) { S.recharge = false; S.etape = ''; prochainTour(); }
+        else {
+          S.etape = 'tirer';
+          S.message = `${S.courant.nom}, appuyez sur la détente`;
+          S.sous = 'Risque : 1 sur 6 · ' + (S.courant.souris ? 'cliquez sur « Appuyer sur la détente »' : 'maintenez le bouton sur votre téléphone');
+          majManettes();
+        }
       }
+    } else if (S.avance) {
+      const p = Math.min(1, (S.t - S.debut) / S.duree);
+      S.angle = S.depart + (S.cible - S.depart) * ease(p);
+      if (p >= 1) S.avance = false;
     } else if (S.phase !== 'jeu') S.angle -= dt * .25;
     else S.angle += (Math.round(S.angle / CRAN) * CRAN - S.angle) * Math.min(1, dt * 8);
     const pos = ((Math.round(-S.angle / CRAN) % 6) + 6) % 6;
-    if (pos !== S.pos) { S.pos = pos; if (S.etape === 'rotation') SON.cliquet(); }
+    if (pos !== S.pos) { S.pos = pos; if (S.etape === 'rotation' || S.avance) SON.cliquet(); }
     if (S.etape === 'suspense' && S.t - S.debut > 1.25) resoudre();
 
     g.save();
@@ -458,6 +473,7 @@ export function creerBarillet(hote) {
     ajout, retrait, ecran,
     reception(j, d) {
       if (d.t === 'tourne') tourner(j, d.force);
+      else if (d.t === 'joker') joker(j);
       else if (d.t === 'detente') detente(j);
       else if (d.t === 'lancer' && S.phase !== 'jeu') demarrer();
     },

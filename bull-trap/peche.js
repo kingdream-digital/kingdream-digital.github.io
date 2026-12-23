@@ -3,8 +3,10 @@
 // mouline en faisant tourner le doigt. Quand le poisson tire, on arrête de mouliner, sinon la
 // ligne casse. Le plus lourd panier gagne.
 // Dessiné en Canvas 2D : marche sur tous les navigateurs, même sans 3D.
-import { $, COULEURS, CHEVEUX, PEAUX, STYLES, rnd, pick, SON, audio, majSon, grand } from './commun.js?v=11';
-import { deDos } from './mascotte.js?v=11';
+import { $, COULEURS, rnd, pick, SON, audio, majSon, grand } from './commun.js?v=11';
+import { plancheDe } from './perso.js?v=11';
+// les pêcheurs sont les personnages des joueurs, vus de dos (bibliothèque de gestes, anim/peche/)
+const PERSO = { jeu: 'peche', ppu: 120 };
 
 const TAU = Math.PI * 2;
 if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
@@ -435,11 +437,16 @@ export function creerPeche(hote) {
   }
   function canne(j, r) {
     const pe = j.pe, { bas } = LAC();
-    const x = r.x, hy = H * .9, main = { x: x + H * .045, y: hy - H * .02 };
+    // la poignée est tenue devant le ventre, cachée par le dos du pêcheur
+    const x = r.x, main = { x: x + PPM() * .1, y: PIEDS() - PPM() * .62 };
     let tip;
     if (pe.etape === 'lancer' || pe.etape === 'attente' || pe.etape === 'stop') tip = { x: x + H * .05, y: H * .48 };
     else if (pe.etape === 'combat') tip = { x: lerp(x + H * .08, pe.px, .15), y: H * .52 + (pe.tire ? H * .04 : 0) };
     else tip = { x: x + H * .12, y: H * .47 };
+    if (pe.etape === 'vol' && pe.vol && pe.vol.t < .35) {   // la canne fouette pendant le lancer
+      const a = -(1 - pe.vol.t / .35) * .9, dx = tip.x - main.x, dy = tip.y - main.y;
+      tip = { x: main.x + dx * Math.cos(a) - dy * Math.sin(a), y: main.y + dx * Math.sin(a) + dy * Math.cos(a) };
+    }
     // ligne
     let bout = null;
     if (pe.etape === 'vol' && pe.vol) { const v = pe.vol, t = v.t; bout = { x: lerp(tip.x, v.x1, t), y: lerp(tip.y, v.y1, t) - Math.sin(t * Math.PI) * H * .25 }; }
@@ -494,39 +501,48 @@ export function creerPeche(hote) {
     g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 2;
     g.beginPath(); g.ellipse(pe.px, pe.py, l * 1.1, l * .35, 0, 0, TAU); g.stroke();
   }
+  const PPM = () => H * .26, PIEDS = () => H * .995;   // pixels par mètre et ligne des pieds sur le ponton
+  function cadreP(j, d) {
+    const pe = j.pe, nb = (n) => d.nb[n] || 1;
+    const boucle = (n, duree, dec = 0) => ((S.t / duree + dec) % 1) * nb(n);
+    let anim = 'attente', fr = boucle('attente', 2, j.slot * .31);
+    if (pe.etape === 'vol' && pe.vol) { anim = 'lancer'; fr = Math.min(1, pe.vol.t * 1.6) * (nb('lancer') - 1); }
+    else if (pe.etape === 'combat') { anim = 'tirer_corde'; fr = boucle('tirer_corde', pe.tire ? .5 : .9, j.slot * .2); }
+    else if (pe.etape === 'prise') { anim = 'joie'; fr = boucle('joie', .9); }
+    else if (pe.etape === 'rate') { anim = 'defaite'; fr = boucle('defaite', 1.6); }
+    if (!d.nb[anim]) anim = 'attente';
+    return `${anim}_0_${String(Math.max(0, Math.floor(fr)) % nb(anim)).padStart(2, '0')}`;
+  }
+  // l'ombre de studio (noire, semi-transparente) tomberait sur l'eau derrière le pêcheur : on l'ôte
+  // une fois pour toutes de la planche du joueur
+  const propres = new WeakMap();
+  function sansOmbre(pl) {
+    if (!propres.has(pl)) propres.set(pl, pl.pages.map((p) => {
+      const c = document.createElement('canvas'); c.width = p.width; c.height = p.height;
+      const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(p, 0, 0);
+      const d = x.getImageData(0, 0, c.width, c.height), a = d.data;
+      for (let i = 0; i < a.length; i += 4) if (a[i + 3] < 200 && a[i] < 40 && a[i + 1] < 40 && a[i + 2] < 40) a[i + 3] = 0;
+      x.putImageData(d, 0, 0); return c;
+    }));
+    return propres.get(pl);
+  }
   function avatar(j, r) {
-    const i = j.slot, x = r.x, y = H * .88, k = H * .07;
-    // la mascotte de dos, chapeau de pêcheur, la main sur la canne
-    if (!deDos(g, i, x + H * .045, H * .88, k * 3.6)) {
-      // corps de dos
-      g.fillStyle = COULEURS[i]; g.beginPath(); g.ellipse(x, y + k * 1.9, k * 1.25, k * 1.15, 0, 0, TAU); g.fill();
-      g.fillStyle = '#00000022'; g.beginPath(); g.ellipse(x + k * .4, y + k * 1.9, k * .8, k * 1.1, 0, 0, TAU); g.fill();
-      // bras qui tient la canne
-      g.strokeStyle = COULEURS[i]; g.lineWidth = k * .42; g.lineCap = 'round';
-      g.beginPath(); g.moveTo(x + k * .7, y + k * 1.3); g.lineTo(x + H * .045, H * .88 + k * .2); g.stroke();
-      g.fillStyle = PEAUX[i]; g.beginPath(); g.arc(x + H * .045, H * .88 + k * .1, k * .22, 0, TAU); g.fill();
-      g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, y + k * .85, k * .5, k * .2, 0, 0, TAU); g.fill();
-      // tête de dos
-      for (const s of [-1, 1]) { g.fillStyle = PEAUX[i]; g.beginPath(); g.ellipse(x + s * k * .95, y + k * .05, k * .2, k * .27, 0, 0, TAU); g.fill(); }
-      g.fillStyle = PEAUX[i]; g.beginPath(); g.arc(x, y, k, 0, TAU); g.fill();
-      const ch = CHEVEUX[i], st = STYLES[i];
-      g.fillStyle = ch;
-      g.beginPath(); g.arc(x, y - k * .08, k * 1.01, Math.PI * .92, Math.PI * 2.08); g.quadraticCurveTo(x, y + k * .95, x - k * .98, y + k * .2); g.fill();
-      if (st === 'pics') for (let q = 0; q < 7; q++) { const a = Math.PI * (1.1 + q * .13); g.beginPath(); g.moveTo(x + Math.cos(a - .15) * k * .9, y + Math.sin(a - .15) * k * .9); g.lineTo(x + Math.cos(a) * k * 1.4, y + Math.sin(a) * k * 1.4); g.lineTo(x + Math.cos(a + .15) * k * .9, y + Math.sin(a + .15) * k * .9); g.fill(); }
-      if (st === 'boucles') for (let q = 0; q < 13; q++) { const a = Math.PI * (.85 + q * .102); g.beginPath(); g.arc(x + Math.cos(a) * k * .95, y + Math.sin(a) * k * .92, k * .28, 0, TAU); g.fill(); }
-      if (st === 'chignon') { g.beginPath(); g.arc(x, y - k * 1.02, k * .38, 0, TAU); g.fill(); }
-      if (st === 'meche') { g.beginPath(); g.ellipse(x + k * .2, y - k * .7, k * .7, k * .35, .3, 0, TAU); g.fill(); }
-      // chapeau de pêcheur
-      g.fillStyle = '#e9d9a6'; g.beginPath(); g.ellipse(x, y - k * .55, k * 1.25, k * .3, 0, 0, TAU); g.fill();
-      g.fillStyle = '#d8c48a'; g.beginPath(); g.ellipse(x, y - k * .75, k * .78, k * .45, 0, Math.PI, TAU); g.fill();
-      g.fillStyle = COULEURS[i]; g.fillRect(x - k * .78, y - k * .78, k * 1.56, k * .16);
-}
+    const i = j.slot, x = r.x, k = PPM(), pied = PIEDS();
+    g.fillStyle = 'rgba(40,20,5,.35)'; g.beginPath(); g.ellipse(x, pied - k * .02, k * .3, k * .06, 0, 0, TAU); g.fill();
+    const pl = plancheDe(PERSO.jeu, i);
+    if (pl) {
+      const d = pl.meta, c = pl.c[cadreP(j, d)];
+      if (c) {
+        const [sx, sy, sw, sh, dx, dy, pg] = c, sc = k / (d.px_par_unite / d.f);
+        g.drawImage(sansOmbre(pl)[pg], sx, sy, sw, sh, x + (dx - d.ax) * sc, pied + (dy - d.ay) * sc, sw / pl.f * sc, sh / pl.f * sc);
+      }
+    }
     // prénom et poids
     g.font = `${Math.round(H * .028)}px 'Lilita One', Impact, sans-serif`;
     const t = `${j.nom} · ${kg(j.pe.score)}`, w = g.measureText(t).width + H * .03;
     g.fillStyle = COULEURS[i]; g.beginPath(); g.roundRect(x - w / 2, H - H * .055, w, H * .045, H * .022); g.fill();
     g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, H - H * .032);
-    if (!j.actif && !j.souris) { g.font = `800 ${Math.round(H * .02)}px Nunito, sans-serif`; g.fillStyle = '#fff'; g.fillText('(reconnexion…)', x, H * .79); }
+    if (!j.actif && !j.souris) { g.font = `800 ${Math.round(H * .02)}px Nunito, sans-serif`; g.fillStyle = '#fff'; g.fillText('(reconnexion…)', x, PIEDS() - PPM() * 1.25); }
   }
   function jauge(j, r) {
     const pe = j.pe; if (pe.etape !== 'combat') return;
@@ -594,7 +610,7 @@ export function creerPeche(hote) {
   }
   function bulles(j, r) {
     const b = j.pe.bulle; if (!b) return;
-    const a = Math.min(1, (1.6 - b.t) * 3), y = H * .7 - b.t * H * .06;
+    const a = Math.min(1, (1.6 - b.t) * 3), y = PIEDS() - PPM() * 1.42 - b.t * H * .06;
     g.save(); g.globalAlpha = a;
     g.font = `${Math.round(H * .055)}px 'Lilita One', Impact, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.lineWidth = H * .012; g.strokeStyle = '#14202b'; g.fillStyle = b.c;

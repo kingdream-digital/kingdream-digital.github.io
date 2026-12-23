@@ -394,6 +394,7 @@
     const k = d.etape + '|' + d.resultat + '|' + d.courant;
     const nouveau = k !== cle; cle = k;
     $('#b-tourner').style.display = d.etape === 'tourner' ? '' : 'none';
+    $('#b-joker').style.display = d.etape === 'tirer' && d.joker ? '' : 'none';
     $('#b-detente').style.display = d.etape === 'tirer' ? '' : 'none';
     $('#b-lancer').style.display = d.phase === 'attente' ? '' : 'none';
     $('#b-lancer').disabled = d.nb < 2;
@@ -401,9 +402,13 @@
     cyl.classList.toggle('actif', d.etape === 'tourner');
     if (d.phase === 'attente') { t.textContent = 'BARILLET'; x.textContent = d.nb < 2 ? 'Il faut au moins 2 joueurs.' : 'Prêts ? Lancez la partie.'; }
     else if (d.phase === 'fin') { t.textContent = 'Fin de la partie'; x.textContent = 'Les résultats arrivent sur la télé.'; }
-    else if (d.etape === 'tourner') { t.textContent = 'À vous !'; x.textContent = 'Balayez le barillet pour le faire tourner'; if (nouveau) vibre([30, 60, 30]); }
+    else if (d.etape === 'tourner') { t.textContent = 'Joker !'; x.textContent = 'Balayez le barillet pour le faire tourner : le risque repart à 1 sur 6'; if (nouveau) vibre([30, 60, 30]); }
     else if (d.etape === 'rotation') { t.textContent = 'Ça tourne…'; x.textContent = ''; if (nouveau) { angle += 360 * (3 + Math.random() * 3) + Math.random() * 360; tourneCyl(angle, d.duree || 2.5); } }
-    else if (d.etape === 'tirer') { t.textContent = 'Appuyez sur la détente'; x.textContent = 'Maintenez le bouton jusqu\'au bout…'; if (nouveau) vibre(40); }
+    else if (d.etape === 'tirer') {
+      t.textContent = 'À vous !';
+      x.textContent = `Risque : ${d.risque === 1 ? '100 %' : '1 sur ' + d.risque}. Maintenez la détente jusqu'au bout` + (d.joker ? ', ou jouez votre joker (une fois par partie).' : '.');
+      if (nouveau) vibre([30, 60, 30]);
+    }
     else if (d.etape === 'suspense') { t.textContent = '…'; x.textContent = ''; }
     else if (d.etape === 'resultat') {
       t.textContent = d.resultat === 'clic' ? 'Clic… ouf !' : 'PAN !'; x.textContent = d.resultat === 'clic' ? 'Vous êtes sauvé pour ce tour.' : '';
@@ -413,7 +418,7 @@
       if (nouveau && d.resultat === 'pan') { flash('pan'); vibre([300, 100, 500]); }
     } else { // regarde
       t.textContent = d.courant ? `Au tour de ${d.courant}` : 'BARILLET';
-      x.textContent = d.resultat === 'clic' ? `Clic… ${d.courant} s'en sort.` : d.resultat === 'pan' ? `PAN ! ${d.courant} est éliminé.` : `${d.balles} balle${d.balles > 1 ? 's' : ''} sur 6 · croisez les doigts…`;
+      x.textContent = d.resultat === 'clic' ? `Clic… ${d.courant} s'en sort.` : d.resultat === 'pan' ? `PAN ! ${d.courant} est éliminé.` : `Risque : ${d.risque === 1 ? '100 %' : '1 sur ' + d.risque} · croisez les doigts…`;
       if (nouveau && d.resultat === 'pan') vibre(80);
     }
   }
@@ -446,6 +451,7 @@
   }
   function lancerRotation(force) { if (bEtat !== 'tourner') return; bEtat = 'envoye'; vibre(30); envoyer({ t: 'tourne', force }); }
   $('#b-tourner').onclick = () => lancerRotation(.5 + Math.random() * .5);
+  $('#b-joker').onclick = () => { if (bEtat !== 'tirer') return; bEtat = 'tourner'; vibre(40); envoyer({ t: 'joker' }); };
   // maintenir la détente
   {
     const b = $('#b-detente'); let debut = 0, raf = 0;
@@ -712,7 +718,10 @@
       const G = geoPiste(), x = e.clientX - G.r.left, y = e.clientY - G.r.top, t = performance.now();
       if (!lanceEnCours) {
         if (boMode === 'doigt' && dep.y - y > 22) { lanceEnCours = true; trace = [{ x: G.cx + bx * (G.L / 2 - G.br), y: G.by, t }]; }
-        else bx = Math.max(-1, Math.min(1, (x - G.cx) / (G.L / 2 - G.br)));
+        else {
+          bx = Math.max(-1, Math.min(1, (x - G.cx) / (G.L / 2 - G.br)));
+          if (t - (dep.envoi || 0) > 90) { dep.envoi = t; envoyer({ t: 'place', x: +bx.toFixed(3) }); }   // la télé déplace le joueur
+        }
       }
       if (lanceEnCours) trace.push({ x, y, t });
       dessinePiste();

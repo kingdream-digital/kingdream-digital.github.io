@@ -394,6 +394,7 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
 #feu,#b-detente,#pe-ferrer{background:#e8433a;color:#fff;box-shadow:0 6px 0 #a52a23}
 #feu:active,#b-detente:active,#pe-ferrer:active{box-shadow:0 2px 0 #a52a23}
 #b-tourner{background:linear-gradient(135deg,#ff3fb4,#8b3dff);color:#fff;box-shadow:0 6px 0 #4a1a8f}
+#b-joker{background:#14202b;color:#36e3ff;border:3px solid #36e3ff;box-shadow:0 4px 0 #0b5a6a;font-size:17px}
 /* menu et vote */
 #menu-m{background:radial-gradient(ellipse 90% 40% at 50% 0,#5a22b0,transparent 75%),linear-gradient(170deg,#1c0b3d,#0d0622 65%,#22093a)}
 #menu-m h2{color:var(--jaune);text-shadow:0 0 16px #ffb21a77}
@@ -506,6 +507,7 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
   <div id="b-actions">
     <button id="b-tourner">Faire tourner</button>
     <button id="b-detente"><i></i>MAINTENIR LA DÉTENTE</button>
+    <button id="b-joker">★ JOKER : faire tourner le barillet</button>
     <div class="modes"><button class="sec" id="b-lancer">Lancer la partie</button><button class="sec" id="b-menu">Menu</button></div>
   </div>
 </section>
@@ -622,7 +624,7 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
 <script src="perso-options.js?v=11"></script>
 <script src="boomix/lama.js?v=2"></script>
 <script>BoomixLama.creer(document.getElementById('logo-mini'));</script>
-<script src="manette.js?v=15"></script>
+<script src="manette.js?v=16"></script>
 <script>
 // L'intro de la manette : bienvenue, chargement (tac, tac…), BOUM ! puis le prénom.
 (() => {

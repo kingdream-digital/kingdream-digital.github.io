@@ -170,9 +170,13 @@ function teinterAtlas(b, R, c1, c2, motif) {
 const LARG = 2048, HMAX = 4096;
 // -> { pages: [canvas…], c: { image: [sx, sy, w, h, dx, dy, page] }, meta } ; dx, dy en pixels du rendu
 // en pleine résolution (comme ax, ay de la méta), w, h en pixels de la planche (= rendu × meta.f)
-export async function composerPlanche(jeu, cfg) {
+const BOULES = ['#e8433a', '#2f7de1', '#f2a900', '#8b4fd8'];   // la boule de bowling, à la couleur du joueur
+export async function composerPlanche(jeu, cfg, slot = 0) {
   const m = await metaAnim(jeu);
   const L = pieces_anim(cfg, m).filter((l) => m.pieces[l.id]);
+  if (m.pieces.obj_boule) L.push({ id: 'obj_boule', r: BOULES[slot % 4] });
+  const OBJ = { totem: 'obj_marteau' }[jeu];   // l'objet tenu en main dans ce jeu
+  if (OBJ && m.pieces[OBJ]) L.push({ id: OBJ, r: '#8a5a2b' });
   const f = m.f || 1;
   const U = {};
   for (const nom of m.images) {
@@ -231,7 +235,7 @@ export function plancheDe(jeu, slot) {
   if (!e) planches.set(k, (e = { cle: null, pl: null, enCours: null }));
   if (e.cle !== cle && e.enCours !== cle) {
     e.enCours = cle;
-    file = file.then(() => (e.enCours === cle ? composerPlanche(jeu, cfg) : null))
+    file = file.then(() => (e.enCours === cle ? composerPlanche(jeu, cfg, slot) : null))
       .then((pl) => { if (pl && e.enCours === cle) { e.pl = pl; e.cle = cle; e.enCours = null; } })
       .catch((err) => { console.warn('planche', jeu, err); if (e.enCours === cle) e.enCours = null; e.cle = cle; });
   }

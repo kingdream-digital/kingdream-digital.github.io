@@ -244,7 +244,7 @@ export function creerTotem(hote) {
     S.phase = 'fin'; S.etape = '';
     const moy = (P) => P.st.places.length ? P.st.places.reduce((a, b) => a + b, 0) / P.st.places.length : 9;
     const classe = [...P_].sort((a, b) => b.pts - a.pts || moy(a) - moy(b) || a.st.rates - b.st.rates);
-    const champion = classe[0];
+    const champion = classe[0]; S.champion = champion;
     SON.fanfare(); SON.bravo();
     for (let i = 0; i < 180; i++) confettis.push({ x: W / 2, y: H * .45, vx: rnd(-900, 900), vy: rnd(-1100, -250), r: rnd(0, TAU), vr: rnd(-12, 12), c: pick(['#36e3ff', '#ff3fb4', '#ffc21a', '#8b3dff', COULEURS[champion.slot], '#fff']), t: rnd(2, 3.4), s: rnd(6, 13) });
     S.texte = { txt: 'VICTOIRE !', c: '#ffc21a', t: 0 };
@@ -423,7 +423,8 @@ export function creerTotem(hote) {
     // les boucles : un tour en tant de secondes, quel que soit le nombre d'images rendues
     const boucle = (a, duree, dec = 0) => ((S.t / duree + dec) % 1) * d.nb[a];
     let anim = 'attente', fr = boucle('attente', 2, P.slot * .27);
-    if (P.joie) { anim = 'joie'; fr = boucle('joie', .9, P.slot * .13); }
+    if (S.phase === 'fin' && d.nb.danse1) { const champ = S.champion === P; anim = champ ? 'danse1' : 'defaite'; fr = boucle(anim, champ ? 1.1 : 1.8, P.slot * .2); }
+    else if (P.joie) { anim = 'joie'; fr = boucle('joie', .9, P.slot * .13); }
     else if (P.etourdi > 0) { anim = 'etourdi'; fr = boucle('etourdi', .75); }
     else if (P.anim.startsWith('frappe') && P.tA < T_FRAPPE) { anim = P.anim; fr = Math.min(d.nb[anim] - 1, P.tA / T_FRAPPE * d.nb[anim]); }
     return `${anim}_0_${String(Math.floor(fr) % d.nb[anim]).padStart(2, '0')}`;
