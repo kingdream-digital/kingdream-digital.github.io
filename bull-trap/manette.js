@@ -127,13 +127,19 @@
       info(d.pts === 2 ? 'DOUBLÉ ! +2' : d.pts ? 'Touché ! +1' : 'Touché !');
     }
     if (d.t === 'soiree') {
-      if (d.etape === 'debut') { voile('SOIRÉE !', (d.texte || '') + '. Regardez la télé !'); vibre([30, 60, 30, 60, 120]); return; }
+      const prog = (pr, k) => { $('#vProg').innerHTML = (pr || []).map((id, i) => `<span class="${i < k ? 'fait' : i === k ? 'ici' : ''}"><img alt="" src="vignettes/petites/${id}.webp"></span>`).join(''); };
+      if (d.etape === 'debut') {
+        voile('SOIRÉE !', 'Au programme ce soir. Regardez la télé !'); $('#voile').classList.add('soiree'); prog(d.prog, 0);
+        vibre([30, 60, 30, 60, 120]); return;
+      }
       if (d.etape === 'jeu') {
-        voile(d.rang === 1 ? '1er' : d.rang + 'e', `Soirée, jeu ${d.k} sur ${d.n} : +${d.gain} points, ${d.pts} au total.`, true);
+        voile(d.rang === 1 ? '1er' : d.rang + 'e', `Jeu ${d.k} sur ${d.n} de la soirée`, true);
+        $('#voile').classList.add('soiree'); $('#vPts').innerHTML = `<i>+${d.gain}</i>${d.pts} pts`; prog(d.prog, d.k);
         $('#vRejouer').textContent = d.dernier ? 'Le champion !' : 'Jeu suivant'; $('#vMenu').textContent = 'Arrêter la soirée';
       }
       if (d.etape === 'fin') {
-        voile(d.rang === 1 ? 'CHAMPION !' : d.rang + 'e', d.texte || '', true);
+        voile(d.rang === 1 ? 'CHAMPION !' : d.rang + 'e', d.rang === 1 ? 'Vous gagnez la soirée !' : 'de la soirée', true);
+        $('#voile').classList.add('soiree'); $('#vPts').textContent = `${d.pts} pts`; prog(d.prog, d.k);
         $('#vRejouer').textContent = 'Nouvelle soirée'; $('#vMenu').textContent = 'Menu';
         if (d.rang === 1) vibre([60, 60, 60, 60, 200]);
       }
@@ -185,6 +191,8 @@
       const n = (d.compte && d.compte[b.dataset.choix]) || 0;
       b.classList.toggle('mien', d.mien === b.dataset.choix);
       const i = b.querySelector('.nbv'); i.textContent = n ? n + (n > 1 ? ' voix' : ' voix') : ''; i.style.display = n ? '' : 'none';
+      b.classList.toggle('top', !!(d.ideal && d.ideal.includes(b.dataset.choix)));
+      b.classList.toggle('peu', !!(d.peu && d.peu.includes(b.dataset.choix)));
     });
     $('#vote-info').textContent = d.total ? `${d.n}/${d.total} vote${d.total > 1 ? 's' : ''}` + (d.reste ? ` · ${d.reste} s` : '') : '';
   }
@@ -195,6 +203,7 @@
     $('#vTexte').textContent = texte || '';
     $('#vRejouer').style.display = boutons ? '' : 'none';
     $('#vRejouer').textContent = 'Rejouer'; $('#vMenu').textContent = 'Menu';
+    $('#voile').classList.remove('soiree');
     $('#vMenu').style.display = boutons ? '' : 'none';
   }
   $('#vRejouer').onclick = () => { envoyer({ t: 'lancer' }); voile(''); };

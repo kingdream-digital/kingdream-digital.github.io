@@ -176,7 +176,7 @@ function lancerSoiree(nb = nbSoiree) {
   soiree = { prog: programme(nb), k: 0, pts: new Map(), gain: new Map(), compte: -1, etape: 'debut' };
   joueurs.forEach((j) => soiree.pts.set(j, 0));
   ecranSoiree();
-  hote.diffuser({ t: 'soiree', etape: 'debut', texte: 'Au programme : ' + soiree.prog.map((id) => NOMS_JEUX[id]).join(', ') });
+  hote.diffuser({ t: 'soiree', etape: 'debut', prog: soiree.prog, k: 0, texte: 'Au programme : ' + soiree.prog.map((id) => NOMS_JEUX[id]).join(', ') });
   SON.fanfare();
   compteSoiree(4 + soiree.prog.length * .4, () => rideau(() => { $('#soiree').classList.remove('on'); choisirMaintenant(soiree.prog[0]); soiree.etape = 'jeu'; }));
 }
@@ -208,7 +208,7 @@ function compterSoiree(lignes) {
   });
   const cl = classementSoiree(), dernier = soiree.k + 1 >= soiree.prog.length;
   $('#fin .s-bande').textContent = `Soirée · jeu ${soiree.k + 1}/${soiree.prog.length} · ` + cl.map((x) => `${x.j.nom} +${x.gain}`).join(' · ');
-  setTimeout(() => cl.forEach((x) => hote.envoyer(x.j, { t: 'soiree', etape: 'jeu', rang: x.rang, gain: x.gain, pts: x.pts, k: soiree.k + 1, n: soiree.prog.length, dernier })), 120);
+  setTimeout(() => cl.forEach((x) => hote.envoyer(x.j, { t: 'soiree', etape: 'jeu', prog: soiree.prog, rang: x.rang, gain: x.gain, pts: x.pts, k: soiree.k + 1, n: soiree.prog.length, dernier })), 120);
 }
 function boutonSoiree() {
   if (!soiree) return;
@@ -230,7 +230,7 @@ function finSoiree() {
   ecranSoiree();
   SON.fanfare();
   const cl = classementSoiree();
-  cl.forEach((x) => hote.envoyer(x.j, { t: 'soiree', etape: 'fin', rang: x.rang, pts: x.pts, texte: x.rang === 1 ? `Champion de la soirée avec ${x.pts} points !` : `${x.rang}e de la soirée avec ${x.pts} points` }));
+  cl.forEach((x) => hote.envoyer(x.j, { t: 'soiree', etape: 'fin', prog: soiree.prog, k: soiree.prog.length, rang: x.rang, pts: x.pts, texte: x.rang === 1 ? `Champion de la soirée avec ${x.pts} points !` : `${x.rang}e de la soirée avec ${x.pts} points` }));
 }
 function ecranSoiree() {
   const S = soiree, el = $('#soiree'), fin = S.etape === 'fin', cl = classementSoiree();
@@ -381,7 +381,8 @@ function majVotes() {
     ban.classList.add('on');
     ban.innerHTML = `<b>VOTEZ</b> sur votre téléphone · ${votes.size}/${V.length} vote${V.length > 1 ? 's' : ''}` + (finChrono ? ` · <span class="chrono">${reste} s</span>` : habille ? ' · on attend ceux qui s\'habillent' : '');
   }
-  joueurs.forEach((j) => hote.envoyer(j, { t: 'votes', mien: votes.get(j) || null, compte, reste, n: votes.size, total: V.length }));
+  const nj = joueurs.length, ideal = Object.keys(INFO).filter((id) => nj && INFO[id].top.includes(nj)), peu = Object.keys(INFO).filter((id) => nj && nj < INFO[id].min);
+  joueurs.forEach((j) => hote.envoyer(j, { t: 'votes', mien: votes.get(j) || null, compte, reste, n: votes.size, total: V.length, ideal, peu }));
   const tete = Object.keys(compte).filter((id) => JEUX[id]).sort((a, b) => compte[b] - compte[a])[0];
   vedetteVote(tete ? { id: tete, n: compte[tete] } : null);
 }
