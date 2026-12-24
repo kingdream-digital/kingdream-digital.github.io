@@ -1802,9 +1802,11 @@
   addEventListener('resize', dessineRadeau);
 
   // ================= TENNIS =================
-  // On balance le téléphone comme une raquette : la vitesse de rotation donne la force.
-  // Le bouton FRAPPER marche toujours (force moyenne).
-  let teD = null, teMode = 'geste', teDernier = 0, teFlash = 0;
+  // On vise vraiment : glisser le doigt vers la gauche ou la droite envoie la balle de ce côté de
+  // l'écran, un tap la joue au centre, la vitesse du glissé donne la force. En mode « Balancer le
+  // téléphone », on vise en penchant le téléphone et on frappe d'un coup de poignet.
+  let teD = null, teMode = 'doigt', teDernier = 0, teFlash = 0, teVise = 0, teZero = null, teTouche = null;
+  const teZone = $('#te-zone');
   function majTennis(d) {
     teD = d;
     $('#te-jeux').textContent = d.jeux || '0 - 0';
@@ -1812,21 +1814,26 @@
     $('#te-pts').textContent = enJeu && d.etape !== 'regarde' ? d.points : '';
     $('#te-go').style.display = enJeu ? 'none' : '';
     $('#te-menu').style.display = enJeu ? 'none' : '';
-    const x = $('#te-texte');
-    if (d.phase === 'salle') x.textContent = 'Entraînez-vous : balancez le téléphone comme une raquette. Puis « Lancer le match ».';
+    const x = $('#te-texte'), geste = teMode === 'geste';
+    if (d.phase === 'salle') x.textContent = geste ? 'Entraînez-vous : penchez le téléphone pour viser, puis un coup de poignet pour frapper.' : 'Entraînez-vous : glissez le doigt vers la gauche ou la droite pour frapper de ce côté.';
     else if (d.phase === 'fin') x.textContent = 'Fin du match !';
-    else if (d.etape === 'servir') x.textContent = 'À vous de servir : un grand coup de raquette !';
+    else if (d.etape === 'servir') x.textContent = 'À vous de servir : visez à gauche ou à droite et frappez !';
     else if (d.etape === 'regarde') x.textContent = 'Vous regardez ce match.';
-    else x.textContent = (d.equipe ? 'Vous jouez ' + d.equipe + (d.partenaire ? ' avec ' + d.partenaire : '') + '. ' : '') + 'Frappez quand la balle arrive : tôt = croisé, tard = le long de la ligne.';
-    $('#te-frapper').disabled = d.phase === 'jeu' && d.etape === 'regarde';
+    else x.textContent = (d.equipe ? 'Vous jouez ' + d.equipe + (d.partenaire ? ' avec ' + d.partenaire : '') + '. ' : '') + 'Frappez quand la balle arrive sur vous, du côté où vous voulez l\'envoyer.';
+    teZone.classList.toggle('off', d.phase === 'jeu' && d.etape === 'regarde');
   }
-  function frapperTennis(p) {
+  function frapperTennis(p, dir) {
     const t = performance.now();
-    if (t - teDernier < 450) return;
+    if (t - teDernier < 380) return;
     teDernier = t;
+    dir = Math.max(-1, Math.min(1, dir));
     vibre(25);
-    envoyer({ t: 'frappe', p: +Math.max(.15, Math.min(1, p)).toFixed(2) });
-    const b = $('#te-frapper'); b.classList.add('flash'); clearTimeout(teFlash); teFlash = setTimeout(() => b.classList.remove('flash'), 180);
+    envoyer({ t: 'frappe', p: +Math.max(.15, Math.min(1, p)).toFixed(2), dir: +dir.toFixed(2) });
+    teZone.classList.add('flash'); clearTimeout(teFlash); teFlash = setTimeout(() => teZone.classList.remove('flash'), 200);
+    $('#te-raq').style.transform = `rotate(${dir * 35}deg) scale(1.08)`; setTimeout(() => { $('#te-raq').style.transform = ''; }, 220);
+    const f = $('#te-fleche'); f.style.transform = `rotate(${-90 + dir * 62}deg)`; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+    $('#te-mot').textContent = Math.abs(dir) < .25 ? 'AU CENTRE !' : dir < 0 ? '◀ À GAUCHE !' : 'À DROITE ▶';
+    clearTimeout(frapperTennis.t); frapperTennis.t = setTimeout(() => { $('#te-mot').textContent = teMode === 'geste' ? 'VISEZ… ET FRAPPEZ' : 'GLISSEZ POUR FRAPPER'; }, 900);
   }
   function retourTennis(ev) {
     const x = $('#te-texte');
@@ -1837,24 +1844,52 @@
     else if (ev === 'tot') { vibre(15); x.textContent = 'Trop tôt ! Attendez que la balle arrive sur vous.'; }
     else if (ev === 'tard') { vibre(15); x.textContent = 'Trop tard ! Frappez un peu avant.'; }
   }
-  $('#te-frapper').addEventListener('pointerdown', (e) => { e.preventDefault(); frapperTennis(.7); });
+  // le glissé : on frappe dès que le doigt a assez bougé (pas besoin de lever le doigt), sinon au lâcher = au centre
+  teZone.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); try { teZone.setPointerCapture(e.pointerId); } catch {}
+    teTouche = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), fait: false, pts: [[e.clientX, e.clientY, performance.now()]] };
+  });
+  teZone.addEventListener('pointermove', (e) => {
+    const T = teTouche; if (!T || T.id !== e.pointerId || T.fait) return;
+    const now = performance.now(); T.pts.push([e.clientX, e.clientY, now]); while (T.pts.length > 2 && now - T.pts[0][2] > 120) T.pts.shift();
+    const dx = e.clientX - T.x, dy = e.clientY - T.y, d = Math.hypot(dx, dy), larg = teZone.clientWidth;
+    if (d < Math.max(34, larg * .1)) return;
+    const a = T.pts[0], v = Math.hypot(e.clientX - a[0], e.clientY - a[1]) / Math.max(16, now - a[2]); // px par ms
+    T.fait = true;
+    // la direction vient de l'angle du glissé : vers le haut = au centre, en biais = sur le côté, à plat = le long de la ligne
+    frapperTennis(.25 + v * .45, Math.sign(dx) * Math.min(1, Math.max(0, Math.abs(dx) / d - .12) * 1.45));
+  });
+  const teLache = (e) => { const T = teTouche; if (!T || T.id !== e.pointerId) return; teTouche = null; if (!T.fait && performance.now() - T.t < 600) frapperTennis(teMode === 'geste' ? .6 : .55, teMode === 'geste' ? teVise : 0); };
+  teZone.addEventListener('pointerup', teLache); teZone.addEventListener('pointercancel', (e) => { teTouche = null; });
   function choisirTeMode(m) {
-    teMode = m;
-    $('#te-mGeste').classList.toggle('on', m === 'geste'); $('#te-mBouton').classList.toggle('on', m === 'bouton');
-    $('#te-frapper small').textContent = m === 'geste' ? 'ou balancez le téléphone' : 'appuyez au bon moment';
+    teMode = m; teZero = null;
+    $('#te-mGeste').classList.toggle('on', m === 'geste'); $('#te-mBouton').classList.toggle('on', m === 'doigt');
+    $('#te-m').classList.toggle('geste', m === 'geste');
+    $('#te-mot').textContent = m === 'geste' ? 'VISEZ… ET FRAPPEZ' : 'GLISSEZ POUR FRAPPER';
+    $('#te-aide').textContent = m === 'geste' ? 'penchez le téléphone pour viser, un coup de poignet pour frapper' : 'vers la gauche ou la droite · un tap = au centre';
+    if (teD) majTennis(teD);
   }
   $('#te-mGeste').onclick = async () => {
     try { if (typeof DeviceMotionEvent?.requestPermission === 'function') await DeviceMotionEvent.requestPermission(); } catch {}
+    try { if (typeof DeviceOrientationEvent?.requestPermission === 'function') await DeviceOrientationEvent.requestPermission(); } catch {}
     choisirTeMode('geste');
   };
-  $('#te-mBouton').onclick = () => choisirTeMode('bouton');
+  $('#te-mBouton').onclick = () => choisirTeMode('doigt');
   $('#te-go').onclick = () => envoyer({ t: 'lancer' });
   $('#te-menu').onclick = () => envoyer({ t: 'menu' });
+  // viser en penchant : la position du téléphone quand on choisit ce mode sert de « tout droit »
+  addEventListener('deviceorientation', (e) => {
+    if (jeu !== 'tennis' || teMode !== 'geste' || e.gamma === null) return;
+    if (teZero === null) teZero = e.gamma;
+    const g = e.gamma - teZero;
+    teVise = Math.max(-1, Math.min(1, Math.abs(g) < 4 ? 0 : (g - Math.sign(g) * 4) / 22));
+    $('#te-vise i').style.setProperty('--v', teVise.toFixed(2));
+  });
   addEventListener('devicemotion', (e) => {
     if (jeu !== 'tennis' || teMode !== 'geste' || !teD || (teD.phase === 'jeu' && teD.etape === 'regarde')) return;
     const r = e.rotationRate; if (!r) return;
     const m = Math.hypot(r.alpha || 0, r.beta || 0, r.gamma || 0);
-    if (m > 280) frapperTennis(.25 + (m - 280) / 650);
+    if (m > 280) frapperTennis(.25 + (m - 280) / 650, teVise);
   });
 
   // ----- Écran toujours allumé -----

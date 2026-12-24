@@ -1,6 +1,6 @@
 // TENNIS : un vrai match sur un court de stade rendu en 3D (Blender, Cycles), joué depuis les
-// téléphones. On balance le téléphone comme une raquette : le moment de la frappe donne la
-// direction (tôt = croisé, tard = le long de la ligne), la force du geste donne la vitesse.
+// téléphones. On vise sur le téléphone (glisser le doigt à gauche ou à droite, ou pencher le
+// téléphone en le balançant), la vitesse du geste donne la force, le bon moment donne la précision.
 // Les joueurs se placent seuls. Simple, double, et l'ordinateur complète les équipes.
 // Les images (stade, filet, joueurs animés) sont pré-rendues : le jeu tourne en Canvas 2D partout.
 import { $, COULEURS, rnd, pick, SON, audio, majSon } from './commun.js?v=11';
@@ -184,13 +184,13 @@ export function creerTennis(hote) {
     majManettes();
     if (!humain(P)) planifier(() => servir(P, rnd(...NIVEAUX[S.niveau].p)), premier ? 2200 : 1300);
   }
-  function servir(P, p) {
+  function servir(P, p, dir = null) {
     if (S.phase !== 'jeu' || S.etape !== 'service' || P !== S.serveur) return;
     clearTimeout(minuteur);
     S.etape = 'lancer'; S.tEtape = 0;
     P.seq = [{ nom: 'service', de: 0, a: 7.8, dur: .75 }, { nom: 'service', de: 7.8, a: 13, dur: .5 }];
     S.balle = { x: P.x + P.f * .15 + .25 * P.f, y: P.y + P.f * .35, z: 1.25, vx: 0, vy: 0, vz: 5.8, g: 0, rebonds: 0, frappeur: P, service: true, trace: [], lance: true, mort: false };
-    S.pServ = borne(p, 0, 1);
+    S.pServ = borne(p, 0, 1); S.dServ = dir;
     SON.lance();
     majManettes();
   }
@@ -198,7 +198,9 @@ export function creerTennis(hote) {
     const b = S.balle, p = S.pServ;
     const cote = (S.pts[0] + S.pts[1]) % 2 === 0 ? 1 : -1;
     const sgn = -cote * P.f; // la diagonale
-    let tx = sgn * (Math.random() < .5 ? rnd(.35, 1.4) : rnd(2.6, 3.7));
+    // le joueur vise : du côté de la diagonale = service extérieur, de l'autre côté = au centre (le T)
+    const large = S.dServ === null || S.dServ === undefined || Math.abs(S.dServ) < .25 ? Math.random() < .5 : Math.sign(S.dServ) === Math.sign(sgn);
+    let tx = sgn * (large ? rnd(2.6, 3.7) : rnd(.35, 1.4));
     let ty = P.f * (4.5 + 1.5 * p);
     const err = .12 + .8 * p * p + (S.faute ? 0 : .1);
     tx += rnd(-err, err); ty += P.f * rnd(-err, err * 1.2);
@@ -240,16 +242,17 @@ export function creerTennis(hote) {
       vh *= .9;
     }
   }
-  function frappe(P, p, tau) {
+  // dir (-1 = gauche de l'écran, 1 = droite) : la direction choisie sur le téléphone ; sinon le moment de la frappe décide
+  function frappe(P, p, tau, dir = null) {
     const b = S.balle; if (!b || b.mort) return;
     const nv = NIVEAUX[S.niveau];
     const coup = P.cote;
     p = borne(p, 0, 1);
     const pull = borne(-tau / .3, -1.25, 1.25) * (coup === 'revers' ? -1 : 1);
     const L = largeur() / XS;
-    let tx = -P.f * pull * 3.3 * L - b.x * .2;
+    let tx = dir === null ? -P.f * pull * 3.3 * L - b.x * .2 : dir * .8 * largeur() - b.x * .06;   // à fond sur le côté : près de la ligne, un peu risqué
     let ty = P.f * (7.6 + 3.2 * p);
-    const err = .25 + 3.5 * Math.max(0, Math.abs(tau) - .16) + (P.j ? 0 : nv.prec * 2);
+    const err = (dir === null ? .25 : .18) + (dir === null ? 3.5 : 2.4) * Math.max(0, Math.abs(tau) - .16) + (P.j ? 0 : nv.prec * 2);
     tx += rnd(-err, err); ty += P.f * rnd(-err, err);
     b.n = (b.n || 0) + 1;                                                 // l'échange s'accélère
     let vh = (14 + 20 * p) * (1 + Math.min(.3, b.n * .02)), spin = 3 + 7 * p;
@@ -258,6 +261,7 @@ export function creerTennis(hote) {
     if (smash) { vh = 27 + 10 * p; spin = 2; ty = P.f * rnd(6, 9); } // smash
     const corriger = Math.abs(tau) < .22 || Math.random() < .6;
     tirer(b, tx, ty, vh, spin, corriger);
+    if (P.j) S.journal.push(`frappe ${P.nom} dir ${dir} tx ${tx.toFixed(1)}`);
     b.frappeur = P; b.service = false; b.rebonds = 0; b.tente = false;
     b.smash = smash; b.amorti = amorti;
     prevoirRebond();
@@ -351,9 +355,9 @@ export function creerTennis(hote) {
   const frappable = (P) => { const b = S.balle; return b && !b.mort && !b.lance && S.etape === 'echange' && b.frappeur.eq !== P.eq && b.rebonds < 2 && Math.sign(b.y) === -P.f && !b.filet; };
 
   // un humain balance son téléphone
-  function tenter(P, p) {
+  function tenter(P, p, dir = null) {
     if (S.phase !== 'jeu') return;
-    if (S.etape === 'service' && P === S.serveur) return servir(P, p);
+    if (S.etape === 'service' && P === S.serveur) return servir(P, p, dir);
     if (S.etape !== 'echange' || P.cd > 0 || P.seq.length && P.seq[0].nom === 'service') return;
     P.cd = .5;
     const b = S.balle;
@@ -367,16 +371,16 @@ export function creerTennis(hote) {
       // balle déjà passée : un peu de retard est permis
       const retard = Math.abs(b.y - P.y) / Math.max(1, Math.abs(b.vy)) / TS;
       if (retard > AR || Math.abs(b.x - P.x) > 1.8) { S.journal.push(`tard ${P.nom} ${retard.toFixed(2)}`); coupDansLeVide(P, Math.abs(b.x - P.x) > 1.8 ? 'loin' : 'tard'); return; }
-      lancerCoup(P, p, retard, 0);
+      lancerCoup(P, p, retard, 0, dir);
       return;
     }
     if (dtR > AV || Math.abs(A.x - P.x) > 1.8 || A.z > 3) { S.journal.push(`vide ${P.nom} dtR ${dtR.toFixed(2)} dx ${(A.x - P.x).toFixed(2)} z ${A.z.toFixed(2)} P ${P.x.toFixed(1)},${P.y.toFixed(1)} cible ${P.cx.toFixed(1)},${P.cy.toFixed(1)}`); coupDansLeVide(P, dtR > AV ? 'tot' : A.z > 3 ? 'haut' : 'loin'); return; }
-    lancerCoup(P, p, -dtR, dtR);
+    lancerCoup(P, p, -dtR, dtR, dir);
   }
-  function lancerCoup(P, p, tau, dans) {
+  function lancerCoup(P, p, tau, dans, dir = null) {
     const de = P.seq.length && P.seq[0].nom === P.cote ? P.fr : 2.5;
     P.seq = [{ nom: P.cote, de, a: 5, dur: Math.max(.06, dans) }, { nom: P.cote, de: 5, a: 10, dur: .4 }];
-    P.coup = { p, tau, t: S.t + dans };
+    P.coup = { p, tau, t: S.t + dans, dir };
   }
   function coupDansLeVide(P, pourquoi) {
     P.seq = [{ nom: P.cote, de: 1, a: 10, dur: .55 }];
@@ -497,9 +501,13 @@ export function creerTennis(hote) {
     S.niveau = +b.dataset.niv;
     document.querySelectorAll('#te-salle [data-niv]').forEach((x) => x.classList.toggle('on', x === b));
   });
-  const frappeSouris = () => { const P = tous().find((Q) => Q.j && Q.j.souris); if (P) tenter(P, .7); };
-  $('#te-s-frapper').onclick = frappeSouris;
-  addEventListener('keydown', (e) => { if (actif && e.code === 'Space') { e.preventDefault(); frappeSouris(); } });
+  const frappeSouris = (dir = 0) => { const P = tous().find((Q) => Q.j && Q.j.souris); if (P) tenter(P, .7, dir); };
+  $('#te-s-frapper').onclick = () => frappeSouris(0);
+  addEventListener('keydown', (e) => {
+    if (!actif) return;
+    const dir = { Space: 0, ArrowUp: 0, ArrowLeft: -.85, ArrowRight: .85 }[e.code];
+    if (dir !== undefined) { e.preventDefault(); frappeSouris(dir); }
+  });
 
   // ----- mise à jour -----
   function ordi(P, dt) {
@@ -555,7 +563,7 @@ export function creerTennis(hote) {
       if (P.coup && S.t >= P.coup.t) {
         const c = P.coup; P.coup = null;
         const b = S.balle;
-        if (frappable(P) && b && Math.abs(b.x - P.x) < 2 && Math.abs(b.y - P.y) < 2.2 && b.z < 3.2) frappe(P, c.p, c.tau);
+        if (frappable(P) && b && Math.abs(b.x - P.x) < 2 && Math.abs(b.y - P.y) < 2.2 && b.z < 3.2) frappe(P, c.p, c.tau, c.dir);
         else S.journal.push(`contact raté ${P.nom} ${b && (b.x - P.x).toFixed(2)} ${b && (b.y - P.y).toFixed(2)} z ${b && b.z.toFixed(2)} fr ${frappable(P)}`);
       }
       if (!humain(P)) ordi(P, dt);
@@ -847,7 +855,7 @@ export function creerTennis(hote) {
     peutQuitter: () => S.phase !== 'jeu',
     ajout, retrait, ecran,
     reception(j, d) {
-      if (d.t === 'frappe') { const P = pDe(j); if (P) tenter(P, +d.p || .6); }
+      if (d.t === 'frappe') { const P = pDe(j); if (P) tenter(P, +d.p || .6, Number.isFinite(+d.dir) && d.dir !== null && d.dir !== undefined ? borne(+d.dir, -1, 1) : null); }
       else if (d.t === 'lancer' && S.phase !== 'jeu') demarrer();
     },
   };
