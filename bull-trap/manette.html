@@ -501,6 +501,8 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
 .m-tete h2{margin:0!important;font-size:28px!important;line-height:1.05}
 .m-tete p{font-size:14px}
 #menu-m .choix{display:block;overflow-y:auto;margin:0 -16px -14px;padding:2px 16px 24px;-webkit-overflow-scrolling:touch}
+#menu-m .choix,#menu-m .choix *{touch-action:pan-y}
+#menu-m .choix{overscroll-behavior:contain}
 #menu-m .choix h3{margin:16px 0 8px;font:400 17px 'Lilita One',sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#fff;display:flex;align-items:center;gap:8px}
 #menu-m .choix h3::before{content:'';width:5px;height:16px;border-radius:3px;background:var(--jaune)}
 #menu-m .grille{display:grid;grid-template-columns:1fr 1fr;gap:10px}
