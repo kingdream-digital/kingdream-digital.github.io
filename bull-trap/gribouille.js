@@ -4,8 +4,8 @@
 // Plus on trouve vite, plus on marque ; le dessinateur marque pour chaque joueur qui trouve.
 // Les accents, les majuscules, les articles et le pluriel ne comptent pas ; « Presque ! » quand on y est presque.
 import { $, COULEURS, rnd, pick, SON, audio, habiller } from './commun.js?v=12';
-import { medaillon } from './mascotte.js?v=12';
-import { plancheDe } from './perso.js?v=13';
+import { medaillon } from './mascotte.js?v=13';
+import { plancheDe } from './perso.js?v=14';
 import { MOTS } from './gribouille_mots.js?v=1';
 
 const TAU = Math.PI * 2;

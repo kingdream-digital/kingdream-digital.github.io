@@ -8,7 +8,7 @@
 // (plus bas = plus loin), on vise à gauche ou à droite, et on relâche.
 // Le lanceur vient du paquet de gestes du bowling (lancer par en dessous, vu de dos).
 import { $, COULEURS, rnd, pick, SON, audio, habiller } from './commun.js?v=12';
-import { plancheDe, metaAnim } from './perso.js?v=13';
+import { plancheDe, metaAnim } from './perso.js?v=14';
 
 const TAU = Math.PI * 2;
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));

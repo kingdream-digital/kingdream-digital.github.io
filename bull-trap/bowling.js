@@ -6,8 +6,8 @@
 // par deux caméras : « elan » derrière le joueur (son personnage, de dos, fait le vrai geste du
 // lancer), puis « quilles » quand la boule arrive. Le jeu ne fait que poser les images en perspective.
 import { $, COULEURS, rnd, pick, SON, audio, majSon } from './commun.js?v=12';
-import { medaillon } from './mascotte.js?v=12';
-import { plancheDe, metaAnim } from './perso.js?v=13';
+import { medaillon } from './mascotte.js?v=13';
+import { plancheDe, metaAnim } from './perso.js?v=14';
 
 const TAU = Math.PI * 2, V = '?v=1';
 if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };

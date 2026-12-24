@@ -6,7 +6,7 @@
 // dernier produit (et les points qui vont avec), que tout le monde peut ramasser. Quand le temps est
 // écoulé, le magasin ferme : le plus gros total gagne.
 import { $, COULEURS, rnd, pick, SON, audio, habiller } from './commun.js?v=12';
-import { plancheDe } from './perso.js?v=13';
+import { plancheDe } from './perso.js?v=14';
 
 const TAU = Math.PI * 2;
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));

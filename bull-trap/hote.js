@@ -1,29 +1,33 @@
 // BOOMIX : la télé est l'hôte. Elle gère la connexion des téléphones, la liste
 // des joueurs, le menu et le passage d'un jeu à l'autre (les téléphones restent connectés).
 import { $, COULEURS, pick, audio, majSon, SON, musique, prechargerSons, basculerMusique } from './commun.js?v=12';
-import { creerPull } from './pull.js?v=12';
-import { creerBarillet } from './barillet.js?v=13';
-import { creerPeche } from './peche.js?v=13';
-import { creerBowling } from './bowling.js?v=13';
-import { creerTennis } from './tennis.js?v=13';
-import { creerLaser } from './laser.js?v=12';
-import { creerRaft } from './raft.js?v=12';
-import { creerSumo } from './sumo.js?v=4';
-import { creerTotem } from './totem.js?v=4';
-import { creerLave } from './lave.js?v=3';
-import { creerChamboule } from './chamboule.js?v=2';
-import { creerStatues } from './statues.js?v=3';
-import { creerNage } from './nage.js?v=3';
-import { creerPenalty } from './penalty.js?v=3';
-import { creerGribouille } from './gribouille.js?v=2';
-import { creerRodeo } from './rodeo.js?v=3';
-import { creerMenteur } from './menteur.js?v=1';
-import { creerFantomes } from './fantomes.js?v=1';
-import { creerPetanque } from './petanque.js?v=1';
-import { creerEncheres } from './encheres.js?v=2';
-import { creerSoldes } from './soldes.js?v=2';
-import { chargerMascotte, urlBuste } from './mascotte.js?v=12';
-import { vitrine, chargerMeta, infos, definirPerso, prechargerJeu, oublierJeu } from './perso.js?v=13';
+import { creerPull } from './pull.js?v=13';
+import { creerBarillet } from './barillet.js?v=14';
+import { creerPeche } from './peche.js?v=14';
+import { creerBowling } from './bowling.js?v=14';
+import { creerTennis } from './tennis.js?v=14';
+import { creerLaser } from './laser.js?v=13';
+import { creerRaft } from './raft.js?v=13';
+import { creerSumo } from './sumo.js?v=5';
+import { creerTotem } from './totem.js?v=5';
+import { creerLave } from './lave.js?v=4';
+import { creerChamboule } from './chamboule.js?v=3';
+import { creerStatues } from './statues.js?v=4';
+import { creerNage } from './nage.js?v=4';
+import { creerPenalty } from './penalty.js?v=4';
+import { creerGribouille } from './gribouille.js?v=3';
+import { creerRodeo } from './rodeo.js?v=4';
+import { creerMenteur } from './menteur.js?v=2';
+import { creerFantomes } from './fantomes.js?v=2';
+import { creerPetanque } from './petanque.js?v=2';
+import { creerEncheres } from './encheres.js?v=3';
+import { creerSoldes } from './soldes.js?v=3';
+import { creerPeinture } from './peinture.js?v=1';
+import { creerCrepes } from './crepes.js?v=1';
+import { creerPizza } from './pizza.js?v=1';
+import { creerCaisses } from './caisses.js?v=1';
+import { chargerMascotte, urlBuste } from './mascotte.js?v=13';
+import { vitrine, chargerMeta, infos, definirPerso, prechargerJeu, oublierJeu } from './perso.js?v=15';
 chargerMascotte();
 chargerMeta().then((m) => { $('#vestiaire').style.setProperty('--pied', ((m.h - m.sol) / m.h).toFixed(4)); }).catch(() => {});
 const PERSO = window.PERSO;
@@ -35,10 +39,10 @@ const hote = {
   diffuser(msg) { joueurs.forEach((j) => hote.envoyer(j, msg)); },
   afficherFin, cacherFin,
 };
-const JEUX = { pull: creerPull(hote), barillet: creerBarillet(hote), peche: creerPeche(hote), bowling: creerBowling(hote), tennis: creerTennis(hote), laser: creerLaser(hote), raft: creerRaft(hote), sumo: creerSumo(hote), totem: creerTotem(hote), lave: creerLave(hote), chamboule: creerChamboule(hote), statues: creerStatues(hote), penalty: creerPenalty(hote), nage: creerNage(hote), gribouille: creerGribouille(hote), rodeo: creerRodeo(hote), menteur: creerMenteur(hote), fantomes: creerFantomes(hote), petanque: creerPetanque(hote), encheres: creerEncheres(hote), soldes: creerSoldes(hote) };
+const JEUX = { pull: creerPull(hote), barillet: creerBarillet(hote), peche: creerPeche(hote), bowling: creerBowling(hote), tennis: creerTennis(hote), laser: creerLaser(hote), raft: creerRaft(hote), sumo: creerSumo(hote), totem: creerTotem(hote), lave: creerLave(hote), chamboule: creerChamboule(hote), statues: creerStatues(hote), penalty: creerPenalty(hote), nage: creerNage(hote), gribouille: creerGribouille(hote), rodeo: creerRodeo(hote), menteur: creerMenteur(hote), fantomes: creerFantomes(hote), petanque: creerPetanque(hote), encheres: creerEncheres(hote), soldes: creerSoldes(hote), peinture: creerPeinture(hote), crepes: creerCrepes(hote), pizza: creerPizza(hote), caisses: creerCaisses(hote) };
 let jeu = null; // null = menu
 let soiree = null, tSoiree = 0, nbSoiree = 3;   // le mode soirée (plus bas)
-const ANIMES = ['pull', 'tennis', 'laser', 'raft', 'sumo', 'totem', 'lave', 'chamboule', 'bowling', 'barillet', 'peche', 'statues', 'penalty', 'nage', 'gribouille', 'rodeo', 'menteur', 'fantomes', 'petanque', 'encheres', 'soldes'];   // les jeux où le personnage bouge (anim/<jeu>/)
+const ANIMES = ['pull', 'tennis', 'laser', 'raft', 'sumo', 'totem', 'lave', 'chamboule', 'bowling', 'barillet', 'peche', 'statues', 'penalty', 'nage', 'gribouille', 'rodeo', 'menteur', 'fantomes', 'petanque', 'encheres', 'soldes', 'peinture', 'crepes', 'pizza', 'caisses'];   // les jeux où le personnage bouge (anim/<jeu>/)
 // SOL EN LAVE emprunte les personnages du SUMO en attendant son pack tiré de la bibliothèque de gestes
 const ANIM_DE = {};
 const animDe = (id) => ANIM_DE[id] || id;
@@ -110,7 +114,7 @@ const INFO = {
   penalty: { min: 1, top: [2, 3] }, chamboule: { min: 1, top: [1, 3] }, bowling: { min: 1, top: [1, 2] }, pull: { min: 1, top: [1] }, tennis: { min: 1, top: [2, 4] },
   sumo: { min: 1, top: [3] }, laser: { min: 1, top: [4] }, barillet: { min: 2, top: [3, 4] }, peche: { min: 1, top: [1] },
   gribouille: { min: 2, top: [3, 4] }, rodeo: { min: 1, top: [3, 4] }, menteur: { min: 3, top: [4] }, fantomes: { min: 1, top: [2, 3, 4] },
-  petanque: { min: 1, top: [2, 3, 4] }, encheres: { min: 2, top: [3, 4] }, soldes: { min: 1, top: [3, 4] },
+  petanque: { min: 1, top: [2, 3, 4] }, encheres: { min: 2, top: [3, 4] }, soldes: { min: 1, top: [3, 4] }, peinture: { min: 1, top: [2, 3, 4] }, crepes: { min: 1, top: [2, 3, 4] }, pizza: { min: 1, top: [2, 3, 4] }, caisses: { min: 1, top: [2, 3, 4] },
 };
 const carte = (id) => document.querySelector(`.cartes button[data-jeu="${id}"]`);
 function majFiltre() {
@@ -134,7 +138,7 @@ function majFiltre() {
     : `${n === 1 ? 'Seul' : n + ' joueurs'} : les <b>★ ${nt} jeux idéaux</b> passent en tête`;
 }
 // l'affiche à la une : les nouveautés défilent ; pendant le vote, c'est le jeu en tête qui s'affiche
-const UNE = ['soldes', 'petanque', 'encheres', 'fantomes'];
+const UNE = ['caisses', 'pizza', 'crepes', 'peinture'];
 const vedette = { id: UNE[0], k: 0, vote: null };
 function montrerVedette(id, tag) {
   const v = $('#vedette'), b = carte(id); if (!b) return;

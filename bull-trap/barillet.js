@@ -8,7 +8,7 @@
 //   4. Après un PAN, on recharge une balle et on fait tourner. Le dernier en lice gagne.
 // Les joueurs sont leurs personnages (bibliothèque de gestes) debout derrière la table.
 import { $, COULEURS, rnd, pick, SON, audio, majSon } from './commun.js?v=12';
-import { plancheDe } from './perso.js?v=13';
+import { plancheDe } from './perso.js?v=14';
 const PERSO = { jeu: 'barillet', ppu: 120 };
 
 const TAU = Math.PI * 2, CRAN = TAU / 6;

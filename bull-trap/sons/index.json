@@ -4,6 +4,15 @@
 "bip": 1,
 "boum": 2,
 "bravo": 3,
+"caisses.arrivee": 1,
+"caisses.bip": 1,
+"caisses.botte": 2,
+"caisses.choc": 3,
+"caisses.frein": 3,
+"caisses.paille": 3,
+"caisses.partez": 1,
+"caisses.plouf": 2,
+"caisses.poule": 4,
 "casse": 3,
 "chamboule.balle": 2,
 "chamboule.fonte": 2,
@@ -15,6 +24,14 @@
 "clic": 2,
 "cliquet": 3,
 "coin": 1,
+"crepes.colle": 2,
+"crepes.gresille": 2,
+"crepes.parfait": 2,
+"crepes.pose": 3,
+"crepes.rate": 3,
+"crepes.saute": 4,
+"crepes.tic": 1,
+"crepes.zone": 1,
 "encheres.bricole": 2,
 "encheres.coffre": 2,
 "encheres.fois": 2,
@@ -68,9 +85,17 @@
 0.5,
 29.09091
 ],
+"caisses": [
+0.5,
+26.30136
+],
 "chamboule": [
 0.5,
 25.6
+],
+"crepes": [
+0.5,
+29.09091
 ],
 "encheres": [
 0.5,
@@ -108,6 +133,10 @@
 0.5,
 41.73914
 ],
+"peinture": [
+0.5,
+31.47542
+],
 "penalty": [
 0.5,
 30.0
@@ -115,6 +144,10 @@
 "petanque": [
 0.5,
 27.82608
+],
+"pizza": [
+0.5,
+26.66667
 ],
 "pull": [
 0.5,
@@ -160,6 +193,13 @@
 "nage.sifflet": 1,
 "ouf": 1,
 "pan": 2,
+"peinture.annonce": 1,
+"peinture.bonus": 2,
+"peinture.choc": 3,
+"peinture.depasse": 2,
+"peinture.fonce": 3,
+"peinture.splash": 3,
+"peinture.tic": 1,
 "penalty.arret": 3,
 "penalty.filet": 3,
 "penalty.foule": 2,
@@ -177,6 +217,14 @@
 "petanque.tac": 2,
 "petanque.terre": 3,
 "petanque.tic": 1,
+"pizza.brule": 2,
+"pizza.four": 2,
+"pizza.parti": 1,
+"pizza.passe": 3,
+"pizza.poser": 4,
+"pizza.sert": 2,
+"pizza.tic": 1,
+"pizza.ticket": 2,
 "plouf": 3,
 "prout": 10,
 "pschit": 2,

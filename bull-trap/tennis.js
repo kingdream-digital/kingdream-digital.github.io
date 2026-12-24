@@ -4,7 +4,7 @@
 // Les joueurs se placent seuls. Simple, double, et l'ordinateur complète les équipes.
 // Les images (stade, filet, joueurs animés) sont pré-rendues : le jeu tourne en Canvas 2D partout.
 import { $, COULEURS, rnd, pick, SON, audio, majSon } from './commun.js?v=12';
-import { plancheDe } from './perso.js?v=13';
+import { plancheDe } from './perso.js?v=14';
 
 const TAU = Math.PI * 2;
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));

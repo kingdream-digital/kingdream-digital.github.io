@@ -6,8 +6,8 @@
 // Décor, bouée, mascottes et fumée pré-rendus dans Blender (caméra orthographique basse, 32°) :
 // Canvas 2D, sans 3D.
 import { $, COULEURS, rnd, pick, SON, jouer } from './commun.js?v=12';
-import { medaillon } from './mascotte.js?v=12';
-import { plancheDe } from './perso.js?v=13';
+import { medaillon } from './mascotte.js?v=13';
+import { plancheDe } from './perso.js?v=14';
 
 const TAU = Math.PI * 2;
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));

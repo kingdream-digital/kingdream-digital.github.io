@@ -212,6 +212,92 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
 #lv-m.off #lv-cmd{opacity:.35;pointer-events:none}
 #lv-m.alerte{animation:lvAlerte .25s 4}
 @keyframes lvAlerte{50%{box-shadow:inset 0 0 0 10px #ff4a0a}}
+/* pizzeria panique */
+#pz-m{background:radial-gradient(circle at 50% 0,#3a8a5a,#1f5a3a 50%,#0f2a1c);color:#fff;gap:8px}
+#pz-m .nom{color:#fff}
+#pz-m .score{color:#ffd21a;font-size:24px}
+#pz-onglets{display:flex;gap:6px}
+#pz-onglets button{flex:1;padding:8px 4px;font-size:14px;border-radius:14px;background:#ffffff26;color:#fff;box-shadow:none;position:relative}
+#pz-onglets button.on{background:#ffd21a;color:#1f3a2a}
+#pz-onglets button b{position:absolute;top:-6px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#e8433a;color:#fff;font-size:12px;line-height:20px}
+#pz-ticket{background:#fffdf6;color:#2a1a10;border-radius:14px;padding:6px 10px;font-weight:800;font-size:14px;min-height:42px;border-top:6px solid #c8282e}
+#pz-ticket strong{font:400 18px/1.1 'Lilita One',sans-serif;margin-right:6px}
+#pz-ticket .ok{color:#2a9a4a}#pz-ticket .manque{color:#c8282e}
+#pz-plan{flex:1;min-height:0;width:100%;touch-action:none;border-radius:22px;background:radial-gradient(circle,#c8a070 0 58%,#a87a4a 59%)}
+#pz-aide{margin:0;text-align:center;font-weight:800;font-size:14px;color:#d8f0e0;min-height:20px}
+#pz-outils{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#pz-outils button{flex:1 1 22%;min-width:0;padding:6px 2px;border-radius:14px;font-size:13px;background:#fffdf6;color:#2a1a10;box-shadow:0 4px 0 #0005;display:flex;flex-direction:column;align-items:center;gap:2px}
+#pz-outils button img{width:34px;height:34px;object-fit:contain}
+#pz-outils button.voulu{background:#ffe27a;box-shadow:0 4px 0 #a88a20,0 0 0 3px #ffd21a}
+#pz-outils button.on{background:#ffd21a}
+#pz-outils .slot{flex:1 1 100%;flex-direction:row;justify-content:space-between;padding:8px 12px;font-size:15px}
+#pz-outils .slot i{flex:1;height:12px;margin:0 10px;border-radius:6px;background:#0002;overflow:hidden;position:relative}
+#pz-outils .slot i u{position:absolute;inset:0 auto 0 0;background:#f2a91a}
+#pz-actions{display:flex;gap:8px}
+#pz-passer{flex:3;font-size:24px;border-radius:22px;background:radial-gradient(circle at 45% 35%,#ffe27a,#ffb000);color:#1f3a2a;box-shadow:0 7px 0 #a86a00}
+#pz-passer:disabled{opacity:.35}
+#pz-jeter{flex:1;font-size:14px;border-radius:22px;background:#ffffff26;color:#fff;box-shadow:none}
+/* crêpes en l'air */
+#cr-m{background:radial-gradient(circle at 50% 0,#f6dca0,#e8a858 50%,#b8543a);color:#2a1a10}
+#cr-m .nom{color:#2a1a10}
+#cr-m .score{color:#2f5f9a;font-size:26px}
+#cr-titre{margin:0;text-align:center;font-size:30px;line-height:1.05;color:#fff;text-shadow:0 3px 0 #7a3418}
+#cr-texte{margin:0;text-align:center;font-weight:800;font-size:15px;color:#3a1a08;min-height:40px}
+#cr-zone{flex:1;min-height:0;position:relative;border-radius:26px;background:#ffffff26;box-shadow:inset 0 0 0 3px #ffffff55;touch-action:none;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#cr-poele{position:relative;width:min(62vw,250px);aspect-ratio:1.9;pointer-events:none;transition:transform .15s}
+#cr-poele .fond{position:absolute;left:0;top:0;width:52%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 45% 40%,#4a4a50,#1c1c20 70%);box-shadow:0 6px 0 #0006,inset 0 0 0 5px #2e2e34}
+#cr-poele .manche{position:absolute;left:49%;top:38%;width:51%;height:22%;border-radius:0 40px 40px 0;background:linear-gradient(#c8945a,#8a5a32);box-shadow:0 4px 0 #0005}
+#cr-crepe{position:absolute;left:5%;top:9%;width:42%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f4d08a,#e0a450 60%,#b8722a);box-shadow:inset 0 0 0 3px #d8a04c;transition:transform .35s,opacity .2s}
+#cr-m.vol #cr-crepe{transform:translateY(-120%) rotate(200deg) scale(.7);opacity:.25}
+#cr-m.vol #cr-poele{transform:translateY(8%)}
+#cr-fleche{position:absolute;top:8%;left:50%;transform:translateX(-50%);font:400 22px/1 'Lilita One',sans-serif;color:#fff;text-shadow:0 2px 0 #7a3418;animation:crMonte 1s ease-in-out infinite;pointer-events:none}
+@keyframes crMonte{50%{transform:translate(-50%,-8px)}}
+#cr-jauge{position:absolute;left:10px;bottom:10px;top:10px;width:14px;border-radius:7px;background:#0002;overflow:hidden;pointer-events:none}
+#cr-jauge i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#e8433a,#f2b81a 40%,#ffe27a);transition:height .1s}
+#cr-attrape{height:min(22vh,150px);border-radius:28px;font-size:34px;background:radial-gradient(circle at 45% 35%,#7ab0ff,#2f5f9a);color:#fff;box-shadow:0 8px 0 #1a3a6a,0 0 0 #fff0}
+#cr-m.vol #cr-attrape{animation:crPret .45s infinite alternate}
+@keyframes crPret{to{box-shadow:0 8px 0 #1a3a6a,0 0 34px #ffe27a}}
+#cr-attrape:disabled{opacity:.35}
+#cr-mode{display:flex;gap:8px;justify-content:center}
+#cr-mode button{padding:6px 12px;font-size:13px;border-radius:14px;background:#ffffff40;color:#3a1a08;box-shadow:none}
+#cr-mode button.on{background:#2f5f9a;color:#fff}
+/* caisses à savon */
+#cs-m{background:radial-gradient(circle at 50% 0,#8ac85a,#4a8a2a 45%,#1f4a14);color:#fff}
+#cs-m .nom{color:#fff}
+#cs-m .score{color:#ffd21a;font-size:26px}
+#cs-titre{margin:0;text-align:center;font-size:34px;line-height:1.05;color:#ffd21a;text-shadow:0 3px 0 #1f4a14}
+#cs-texte{margin:0;text-align:center;font-weight:800;font-size:15px;color:#eaffd8;min-height:40px}
+#cs-modes{display:flex;gap:8px;justify-content:center}
+#cs-modes button{font-size:15px;padding:8px 12px;min-height:0}
+#cs-modes button.on{background:#ffd21a;color:#1f4a14}
+#cs-zone{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none}
+#cs-volant{width:min(40vh,72vw);aspect-ratio:1;border-radius:50%;position:relative;background:radial-gradient(circle,transparent 62%,#5a3a1e 63% 76%,#3a2410 77% 80%,transparent 81%);transition:transform .06s linear;pointer-events:none}
+#cs-volant:before{content:'';position:absolute;left:12%;right:12%;top:46%;height:9%;border-radius:6px;background:linear-gradient(#6a4a2a,#4a3018)}
+#cs-volant:after{content:'';position:absolute;left:45.5%;top:50%;width:9%;height:36%;border-radius:6px;background:linear-gradient(90deg,#6a4a2a,#4a3018)}
+#cs-volant i{position:absolute;left:34%;top:34%;width:32%;height:32%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,var(--c,#e8433a) 45%,color-mix(in srgb,var(--c,#e8433a) 55%,#000) 100%);box-shadow:0 4px 0 #0004;z-index:1}
+#cs-volant b{position:absolute;left:47%;top:3%;width:6%;height:11%;border-radius:3px;background:#ffd21a;z-index:1}
+#cs-frein{min-height:min(18vh,120px);border-radius:30px;padding:0;font-size:34px;letter-spacing:1px;color:#fff;background:radial-gradient(circle at 45% 35%,#ff8a7a,#d8342a);box-shadow:0 9px 0 #7a1a12,0 0 0 4px #fff;touch-action:none;user-select:none;-webkit-user-select:none}
+#cs-frein.appui{transform:translateY(6px);box-shadow:0 3px 0 #7a1a12,0 0 0 4px #ffd21a}
+#cs-m.off #cs-zone,#cs-m.off #cs-frein{opacity:.4;pointer-events:none}
+#cs-m.aie{animation:stAie .2s 5}
+/* peinture en folie */
+#pt-m{background:radial-gradient(circle at 50% 0,#4a9cff,#1f5fd0 45%,#0f2f7a);color:#fff}
+#pt-m .nom{color:#fff}
+#pt-m .score{color:#ffd21a;font-size:26px}
+#pt-titre{margin:0;text-align:center;font-size:34px;line-height:1.05;color:#ffd21a;text-shadow:0 3px 0 #0f2f7a}
+#pt-m.vite #pt-titre{color:#fff;animation:soVite .5s infinite alternate}
+#pt-texte{margin:0;text-align:center;font-weight:800;font-size:15px;color:#e0ecff;min-height:40px}
+#pt-pot{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:16px}
+#pt-tache{width:min(26vh,150px);aspect-ratio:1;border-radius:46% 54% 42% 58%/55% 45% 55% 45%;background:var(--c,#f03a30);box-shadow:inset -10px -12px 0 #0002,0 6px 0 #0004;display:grid;place-items:center;font:400 40px/1 'Lilita One',sans-serif;color:#fff;text-shadow:0 3px 0 #0005;animation:ptTache 3s ease-in-out infinite alternate}
+@keyframes ptTache{to{border-radius:56% 44% 52% 48%/45% 58% 42% 55%}}
+#pt-rang{font:400 22px/1.1 'Lilita One',sans-serif;color:#fff;text-align:center;max-width:42%}
+#pt-cmd{display:flex;gap:14px;height:min(38vh,290px);align-items:stretch}
+#pt-joy{flex:1.15;position:relative;border-radius:50%;aspect-ratio:1;align-self:center;max-height:100%;background:radial-gradient(circle,#ffffff1a 0 55%,#ffffff33 56% 58%,#ffffff0d 59%);box-shadow:inset 0 0 0 3px #ffd21a88}
+#pt-bouton{position:absolute;left:31%;top:31%;width:38%;height:38%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#d8e6ff);box-shadow:0 6px 0 #0f2f7a,0 0 18px #ffd21a88;pointer-events:none}
+#pt-fonce{position:relative;flex:1;border-radius:28px;padding:0;font-size:30px;background:radial-gradient(circle at 45% 35%,#ffe27a,#ffb000);color:#0f2f7a;box-shadow:0 8px 0 #a86a00,0 0 24px #ffd21a88;overflow:hidden}
+#pt-fonce i{position:absolute;inset:0;background:#0a1a40cc;transform-origin:bottom;transform:scaleY(0);pointer-events:none}
+#pt-fonce.flash{background:radial-gradient(circle,#fff,#ffe27a)}
+#pt-m.off #pt-cmd{opacity:.35;pointer-events:none}
 /* soldes monstres */
 #so-m{background:radial-gradient(circle at 50% 0,#ff5a4a,#c81e2a 45%,#7a0f1a);color:#fff}
 #so-m .nom{color:#fff}
@@ -805,17 +891,20 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
     <button class="soiree" data-choix="soiree"><span class="pile"><img alt="" src="vignettes/petites/soldes.webp"><img alt="" src="vignettes/petites/petanque.webp"><img alt="" src="vignettes/petites/encheres.webp"></span><b>MODE SOIRÉE</b><span>Plusieurs jeux d'affilée et un champion !</span></button>
     <h3>Courses et défis</h3>
     <div class="grille">
+      <button class="tuile" data-choix="caisses" aria-label="CAISSES À SAVON"><img alt="" src="vignettes/petites/caisses.webp" loading="lazy"><em>NOUVEAU</em><i class="etoile">★</i></button>
       <button class="tuile" data-choix="rodeo" aria-label="RODÉO MÉCANIQUE"><img alt="" src="vignettes/petites/rodeo.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="statues" aria-label="1, 2, 3… BOOMIX !"><img alt="" src="vignettes/petites/statues.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="nage" aria-label="COURSE À LA NAGE"><img alt="" src="vignettes/petites/nage.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="totem" aria-label="TOTEM VIKING"><img alt="" src="vignettes/petites/totem.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="raft" aria-label="PROUT-RAFTING"><img alt="" src="vignettes/petites/raft.webp" loading="lazy"><i class="etoile">★</i></button>
-      <button class="tuile" data-choix="soldes" aria-label="SOLDES MONSTRES"><img alt="" src="vignettes/petites/soldes.webp" loading="lazy"><em>NOUVEAU</em><i class="etoile">★</i></button>
+      <button class="tuile" data-choix="peinture" aria-label="PEINTURE EN FOLIE"><img alt="" src="vignettes/petites/peinture.webp" loading="lazy"><em>NOUVEAU</em><i class="etoile">★</i></button>
+      <button class="tuile" data-choix="soldes" aria-label="SOLDES MONSTRES"><img alt="" src="vignettes/petites/soldes.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="lave" aria-label="SOL EN LAVE"><img alt="" src="vignettes/petites/lave.webp" loading="lazy"><i class="etoile">★</i></button>
     </div>
     <h3>Adresse</h3>
     <div class="grille">
-      <button class="tuile" data-choix="petanque" aria-label="PÉTANQUE DE CHAMPIONS"><img alt="" src="vignettes/petites/petanque.webp" loading="lazy"><em>NOUVEAU</em><i class="etoile">★</i></button>
+      <button class="tuile" data-choix="crepes" aria-label="CRÊPES EN L'AIR"><img alt="" src="vignettes/petites/crepes.webp" loading="lazy"><em>NOUVEAU</em><i class="etoile">★</i></button>
+      <button class="tuile" data-choix="petanque" aria-label="PÉTANQUE DE CHAMPIONS"><img alt="" src="vignettes/petites/petanque.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="fantomes" aria-label="CHASSE AUX FANTÔMES"><img alt="" src="vignettes/petites/fantomes.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="penalty" aria-label="PENALTYS FOUS"><img alt="" src="vignettes/petites/penalty.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="chamboule" aria-label="CHAMBOULE-TOUT"><img alt="" src="vignettes/petites/chamboule.webp" loading="lazy"><i class="etoile">★</i></button>
@@ -825,7 +914,8 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
     </div>
     <h3>Duels et fous rires</h3>
     <div class="grille">
-      <button class="tuile" data-choix="encheres" aria-label="ENCHÈRES FOLLES"><img alt="" src="vignettes/petites/encheres.webp" loading="lazy"><em>NOUVEAU</em><i class="etoile">★</i></button>
+      <button class="tuile" data-choix="pizza" aria-label="PIZZERIA PANIQUE"><img alt="" src="vignettes/petites/pizza.webp" loading="lazy"><em>NOUVEAU</em><i class="etoile">★</i></button>
+      <button class="tuile" data-choix="encheres" aria-label="ENCHÈRES FOLLES"><img alt="" src="vignettes/petites/encheres.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="menteur" aria-label="QUI EST LE MENTEUR ?"><img alt="" src="vignettes/petites/menteur.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="sumo" aria-label="SUMO BANQUISE"><img alt="" src="vignettes/petites/sumo.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="laser" aria-label="ZONE LASER"><img alt="" src="vignettes/petites/laser.webp" loading="lazy"><i class="etoile">★</i></button>
@@ -1056,6 +1146,42 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
   <div id="st-cmd"><button id="st-g"><svg viewBox="0 0 40 56" aria-hidden="true"><ellipse cx="20" cy="34" rx="13" ry="20" fill="currentColor"/><circle cx="9" cy="8" r="4.5" fill="currentColor"/><circle cx="17" cy="5" r="4" fill="currentColor"/><circle cx="25" cy="6" r="3.6" fill="currentColor"/><circle cx="31" cy="10" r="3.2" fill="currentColor"/></svg>GAUCHE</button><button id="st-d"><span style="transform:scaleX(-1);display:flex"><svg viewBox="0 0 40 56" aria-hidden="true"><ellipse cx="20" cy="34" rx="13" ry="20" fill="currentColor"/><circle cx="9" cy="8" r="4.5" fill="currentColor"/><circle cx="17" cy="5" r="4" fill="currentColor"/><circle cx="25" cy="6" r="3.6" fill="currentColor"/><circle cx="31" cy="10" r="3.2" fill="currentColor"/></svg></span>DROITE</button></div>
   <div class="modes"><button class="sec" id="st-go">Lancer la partie</button><button class="sec" id="st-menu">Menu</button></div>
 </section>
+<section id="pz-m" class="ecran">
+  <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="pz-caisse"></div></div>
+  <div id="pz-onglets"></div>
+  <div id="pz-ticket"></div>
+  <canvas id="pz-plan"></canvas>
+  <p id="pz-aide"></p>
+  <div id="pz-outils"></div>
+  <div id="pz-actions"><button id="pz-passer" disabled>PASSER →</button><button id="pz-jeter">Jeter</button></div>
+  <div class="modes"><button class="sec" id="pz-go">Ouvrir la pizzeria</button><button class="sec" id="pz-menu">Menu</button></div>
+</section>
+<section id="cr-m" class="ecran">
+  <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="cr-pts"></div></div>
+  <h2 id="cr-titre">CRÊPES EN L'AIR</h2>
+  <p id="cr-texte"></p>
+  <div id="cr-mode"><button id="cr-mGeste" class="on">Coup de poignet</button><button id="cr-mDoigt">Au doigt</button></div>
+  <div id="cr-zone"><div id="cr-jauge"><i></i></div><div id="cr-fleche">↑</div><div id="cr-poele"><div class="manche"></div><div class="fond"></div><div id="cr-crepe"></div></div></div>
+  <button id="cr-attrape" disabled>RATTRAPER</button>
+  <div class="modes"><button class="sec" id="cr-go">Lancer la partie</button><button class="sec" id="cr-menu">Menu</button></div>
+</section>
+<section id="cs-m" class="ecran">
+  <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="cs-rang"></div></div>
+  <h2 id="cs-titre">CAISSES À SAVON</h2>
+  <p id="cs-texte"></p>
+  <div id="cs-modes"><button class="sec" id="cs-mpenche">Pencher le téléphone</button><button class="sec on" id="cs-mdoigt">Volant au doigt</button></div>
+  <div id="cs-zone" aria-label="Volant"><div id="cs-volant"><i></i><b></b></div></div>
+  <button id="cs-frein">FREIN</button>
+  <div class="modes"><button class="sec" id="cs-go">Lancer la partie</button><button class="sec" id="cs-menu">Menu</button></div>
+</section>
+<section id="pt-m" class="ecran">
+  <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="pt-pts"></div></div>
+  <h2 id="pt-titre">PEINTURE EN FOLIE</h2>
+  <p id="pt-texte"></p>
+  <div id="pt-pot"><div id="pt-tache">0%</div><div id="pt-rang"></div></div>
+  <div id="pt-cmd"><div id="pt-joy"><div id="pt-bouton"></div></div><button id="pt-fonce">FONCER<i></i></button></div>
+  <div class="modes"><button class="sec" id="pt-go">Lancer la partie</button><button class="sec" id="pt-menu">Menu</button></div>
+</section>
 <section id="so-m" class="ecran">
   <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="so-pts">0</div></div>
   <h2 id="so-titre">SOLDES MONSTRES</h2>
@@ -1106,7 +1232,7 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
 <script src="perso-options.js?v=11"></script>
 <script src="boomix/lama.js?v=2"></script>
 <script>BoomixLama.creer(document.getElementById('logo-mini'));</script>
-<script src="manette.js?v=29"></script>
+<script src="manette.js?v=31"></script>
 <script>
 // L'intro de la manette : bienvenue, chargement (tac, tac…), BOUM ! puis le prénom.
 (() => {

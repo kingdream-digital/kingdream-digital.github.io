@@ -1,7 +1,7 @@
 // Le personnage de chaque joueur en portrait : rendu dans Blender (4 expressions et une vue de dos),
 // avec SA tenue, SES couleurs et SES accessoires (voir perso.js, planche « portraits »).
 // Tant que la planche du joueur n'est pas prête, chaque jeu garde son dessin de secours.
-import { plancheDe, prechargerJeu, dessinerImage, persoDe } from './perso.js?v=13';
+import { plancheDe, prechargerJeu, dessinerImage, persoDe } from './perso.js?v=14';
 
 const J = 'portraits';
 export function chargerMascotte() { prechargerJeu(J); }

@@ -4,7 +4,7 @@
 // ligne casse. Le plus lourd panier gagne.
 // Dessiné en Canvas 2D : marche sur tous les navigateurs, même sans 3D.
 import { $, COULEURS, rnd, pick, SON, audio, majSon, grand } from './commun.js?v=12';
-import { plancheDe } from './perso.js?v=13';
+import { plancheDe } from './perso.js?v=14';
 // les pêcheurs sont les personnages des joueurs, vus de dos (bibliothèque de gestes, anim/peche/)
 const PERSO = { jeu: 'peche', ppu: 120 };
 

@@ -123,6 +123,10 @@
     if (d.t === 'pq') { retourPetanque(d); return; }
     if (d.t === 'en') { retourEncheres(d); return; }
     if (d.t === 'so') { retourSoldes(d); return; }
+    if (d.t === 'pt') { retourPeinture(d); return; }
+    if (d.t === 'cs') { retourCaisses(d); return; }
+    if (d.t === 'cr') { retourCrepes(d); return; }
+    if (d.t === 'pz') { retourPizza(d); return; }
     if (d.t === 'ro') { retourRodeo(d); return; }
     if (d.t === 'pn') { retourPenalty(d); return; }
     if (d.t === 'ct') { retourChamboule(d); return; }
@@ -189,6 +193,10 @@
     if (jeu === 'petanque') { ecran('pq-m'); majPetanque(d); }
     if (jeu === 'encheres') { ecran('en-m'); majEncheres(d); }
     if (jeu === 'soldes') { ecran('so-m'); majSoldes(d); }
+    if (jeu === 'crepes') { ecran('cr-m'); majCrepes(d); }
+    if (jeu === 'pizza') { ecran('pz-m'); majPizza(d); }
+    if (jeu === 'peinture') { ecran('pt-m'); majPeinture(d); }
+    if (jeu === 'caisses') { ecran('cs-m'); majCaisses(d); }
   }
 
   // ----- Menu -----
@@ -1887,6 +1895,419 @@
   lvBouton('#lv-saut', 'saut', 20); lvBouton('#lv-pousse', 'pousse', 30);
   $('#lv-go').onclick = () => envoyer({ t: 'lancer' });
   $('#lv-menu').onclick = () => envoyer({ t: 'menu' });
+
+  // ================= PIZZERIA PANIQUE =================
+  // Chaque joueur tient un ou plusieurs postes. La pizza du poste est dessinée vue de dessus ; on la travaille au doigt.
+  const PZ_POSTES = ['PÂTE', 'SAUCE', 'GARNITURE', 'FOUR'];
+  const PZ_G = ['basilic', 'jambon', 'champignon', 'poivron', 'olive', 'chorizo', 'oignon', 'ananas'];
+  const PZ_NOMS = { basilic: 'Basilic', jambon: 'Jambon', champignon: 'Champi', poivron: 'Poivron', olive: 'Olive', chorizo: 'Chorizo', oignon: 'Oignon', ananas: 'Ananas' };
+  const PZ_PIECES = 3, PZ_R = .3;
+  let pzD = null, pzPoste = 0, pzImgs = null, pzInfo = null, pzMsgT = 0;
+  let pzPate = { id: 0, v: 0, acc: 0 }, pzSauce = { id: 0, s: 'tomate', c: 0, cases: null, toile: null }, pzTEnvoi = 0;
+  function pzCharger() {
+    if (pzImgs) return;
+    pzImgs = {};
+    fetch('pizza/objets.json?v=1').then((r) => r.json()).then((o) => {
+      pzInfo = o;
+      ['pate_boule', 'pate', 'croute', 'sauce_tomate', 'sauce_creme', 'fromage', ...PZ_G.map((n) => 'g_' + n)].forEach((n) => {
+        const i = new Image(); i.onload = () => pzDessiner(); i.src = `pizza/${n}.webp?v=1`; pzImgs[n] = i;
+      });
+    }).catch(() => { pzImgs = null; });
+  }
+  const pzPizza = () => pzD && pzD.pz && pzD.pz[pzPoste];
+  function pzPeutPasser(pz) {
+    if (!pz) return false;
+    if (pzPoste === 0) return Math.max(pz.pate, pzPate.id === pz.id ? pzPate.v : 0) >= 1;
+    if (pzPoste === 1) return !!pz.sauce && pz.couv >= .75 && pz.fromage >= 1;
+    if (pzPoste === 2) return pz.g.length > 0;
+    return false;
+  }
+  function majPizza(d) {
+    pzD = d; pzCharger();
+    const enJeu = d.phase === 'jeu';
+    $('#pz-go').style.display = enJeu ? 'none' : '';
+    $('#pz-menu').style.display = enJeu ? 'none' : '';
+    $('#pz-caisse').textContent = d.phase === 'salle' ? '' : `${d.caisse} €`;
+    const postes = d.postes || [];
+    if (!postes.includes(pzPoste)) pzPoste = postes[0] ?? 0;
+    // on passe tout seul au poste où une pizza attend, si le poste affiché est vide
+    if (enJeu && !pzPizza() && pzPoste !== 3) { const p = postes.find((q) => (q === 3 ? false : d.pz[q])); if (p !== undefined) pzPoste = p; else if (postes.includes(3) && (d.file[3] || (d.four || []).some(Boolean))) pzPoste = 3; }
+    $('#pz-onglets').innerHTML = postes.length > 1 ? postes.map((p) => `<button data-p="${p}" class="${p === pzPoste ? 'on' : ''}">${PZ_POSTES[p]}${d.file && d.file[p] ? `<b>${d.file[p]}</b>` : ''}</button>`).join('') : '';
+    $('#pz-onglets').querySelectorAll('button').forEach((b) => b.onclick = () => { pzPoste = +b.dataset.p; majPizza(pzD); });
+    const pz = pzPizza();
+    // le ticket de la pizza en cours, avec ce qui manque
+    const tk = $('#pz-ticket');
+    if (!enJeu) tk.innerHTML = d.phase === 'fin' ? '<strong>Service terminé !</strong>' : `<strong>Votre poste : ${postes.map((p) => PZ_POSTES[p]).join(' + ') || '…'}</strong>`;
+    else if (pz && pz.r) {
+      const nb = (n) => pz.g.filter((q) => q[0] === n).length;
+      tk.innerHTML = `<strong>${pz.r.nom}</strong>${pz.r.sauce === 'tomate' ? 'Sauce tomate' : 'Crème'} · ` + pz.r.g.map((n) => `<span class="${nb(n) >= PZ_PIECES ? 'ok' : 'manque'}">${PZ_NOMS[n]} ${Math.min(nb(n), PZ_PIECES)}/${PZ_PIECES}</span>`).join(' · ');
+    } else if (pzPoste === 3) tk.innerHTML = `<strong>FOUR</strong>Sortez les pizzas quand elles sont dorées (barre verte)`;
+    else tk.innerHTML = `<strong>${PZ_POSTES[pzPoste]}</strong>${pzPoste === 0 ? 'La pâte arrive dès qu\'un client commande…' : 'En attente d\'une pizza…'}`;
+    // les outils du poste
+    const o = $('#pz-outils');
+    let h = '';
+    if (enJeu && pzPoste === 1) h = ['tomate', 'creme'].map((x) => `<button data-sauce="${x}" class="${pzSauce.s === x ? 'on' : ''} ${pz && pz.r && pz.r.sauce === x ? 'voulu' : ''}"><img alt="" src="pizza/sauce_${x}.webp?v=1">${x === 'tomate' ? 'Tomate' : 'Crème'}</button>`).join('') + `<button data-fromage="1"><img alt="" src="pizza/fromage.webp?v=1">Fromage ${pz ? Math.round(pz.fromage * 5) : 0}/5</button>`;
+    else if (enJeu && pzPoste === 2) h = PZ_G.map((n) => `<button data-g="${n}" class="${pz && pz.r && pz.r.g.includes(n) ? 'voulu' : ''}"><img alt="" src="pizza/g_${n}.webp?v=1">${PZ_NOMS[n]}</button>`).join('');
+    else if (enJeu && pzPoste === 3) {
+      h = (d.four || []).map((f, k) => f ? `<button class="slot" data-sortir="${k}"><span>${f.nom}</span><i><u style="width:${Math.min(100, f.c / 1.35 * 100)}%;background:${f.c < .9 ? '#f2a91a' : f.c < 1.15 ? '#2ab05a' : '#e8433a'}"></u></i><span>${f.c < .45 ? '…' : f.c < .9 ? 'SORTIR' : f.c < 1.15 ? 'PRÊTE !' : 'VITE !'}</span></button>` : `<button class="slot" disabled><span>Place ${k + 1}</span><i></i><span>vide</span></button>`).join('');
+    }
+    if (o.dataset.h !== h) { o.innerHTML = h; o.dataset.h = h; pzBrancherOutils(); }
+    const pass = $('#pz-passer');
+    if (pzPoste === 3) { pass.textContent = 'ENFOURNER'; pass.disabled = !enJeu || !d.file || !d.file[3] || !(d.four || []).includes(null); }
+    else { pass.textContent = 'PASSER →'; pass.disabled = !enJeu || !pzPeutPasser(pz); }
+    $('#pz-jeter').style.display = enJeu && pz && pzPoste !== 3 ? '' : 'none';
+    if (performance.now() > pzMsgT) {
+      const a = $('#pz-aide');
+      if (!enJeu) a.textContent = d.phase === 'salle' ? 'Les postes sont répartis entre les cuisiniers. Ouvrez la pizzeria quand tout le monde est là !' : '';
+      else if (pzPoste === 0) a.textContent = pz ? (pzPeutPasser(pz) ? 'Pâte étalée : passez-la !' : 'Roulez : glissez le doigt de haut en bas sur la pâte') : '';
+      else if (pzPoste === 1) a.textContent = pz ? (!pz.sauce || pz.couv < .75 ? 'Choisissez la sauce et étalez-la du doigt' : pz.fromage < 1 ? 'Ajoutez le fromage (5 fois)' : 'Parfait : passez-la !') : '';
+      else if (pzPoste === 2) a.textContent = pz ? 'Touchez les ingrédients de la commande (3 de chaque)' : '';
+      else a.textContent = d.file && d.file[3] ? `${d.file[3]} pizza${d.file[3] > 1 ? 's' : ''} à enfourner` : '';
+    }
+    pzDessiner();
+  }
+  function pzBrancherOutils() {
+    const o = $('#pz-outils');
+    o.querySelectorAll('[data-sauce]').forEach((b) => b.onclick = () => { pzSauce.s = b.dataset.sauce; pzSauce.id = 0; vibre(15); majPizza(pzD); });
+    o.querySelectorAll('[data-fromage]').forEach((b) => b.onclick = () => { envoyer({ t: 'fromage' }); vibre(15); });
+    o.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); envoyer({ t: 'garni', g: b.dataset.g }); vibre(12); }));
+    o.querySelectorAll('[data-sortir]').forEach((b) => b.onclick = () => { envoyer({ t: 'sortir', k: +b.dataset.sortir }); vibre(40); });
+  }
+  function retourPizza(d) {
+    const a = $('#pz-aide'); const msg = (t) => { a.textContent = t; pzMsgT = performance.now() + 1800; };
+    if (d.ev === 'arrive') { vibre([30, 40, 30]); if (pzD && !pzPizza()) { pzPoste = d.p; majPizza(pzD); } msg('Une pizza arrive à votre poste !'); }
+    else if (d.ev === 'servi') { vibre(d.parfaite ? [40, 40, 90] : 40); msg(`${d.parfaite ? 'PARFAITE ! ' : 'Servie ! '}+${d.pourboire} €`); }
+    else if (d.ev === 'dore') { vibre([60, 40, 60]); msg('Une pizza est dorée : sortez-la !'); }
+    else if (d.ev === 'attention') { vibre([200, 80, 200]); msg('VITE ! Elle va brûler !'); }
+    else if (d.ev === 'brule') { vibre([300, 100, 300]); msg('Pizza brûlée…'); }
+  }
+  // le dessin de la pizza, vue de dessus
+  function pzDessiner() {
+    const cv = $('#pz-plan'); if (!cv || !cv.offsetWidth) return;
+    const r0 = Math.min(devicePixelRatio || 1, 2), w = cv.offsetWidth, h = cv.offsetHeight;
+    if (cv.width !== Math.round(w * r0) || cv.height !== Math.round(h * r0)) { cv.width = Math.round(w * r0); cv.height = Math.round(h * r0); }
+    const g = cv.getContext('2d'); g.setTransform(r0, 0, 0, r0, 0, 0); g.clearRect(0, 0, w, h);
+    const pz = pzPizza(); if (!pz || !pzImgs || !pzInfo) return;
+    const R = Math.min(w, h) * .44, cx = w / 2, cy = h / 2;
+    const img = (nom, k = 1, alpha = 1) => {
+      const im = pzImgs[nom], inf = pzInfo[nom]; if (!im || !im.complete || !inf) return;
+      const s = R / PZ_R / inf.ppu * k;
+      g.globalAlpha = alpha; g.drawImage(im, cx - inf.ax * s, cy - inf.ay * s, im.width * s, im.height * s); g.globalAlpha = 1;
+    };
+    const pate = pzPate.id === pz.id ? Math.max(pz.pate, pzPate.v) : pz.pate;
+    if (pate < 1) { img('pate_boule', 1.25 * (1 - pate), 1 - pate * .7); if (pate > .05) img('pate', .35 + .65 * pate, Math.min(1, pate * 2)); }
+    else img('pate');
+    if (pzPoste === 1 && pzSauce.id === pz.id && pzSauce.toile) g.drawImage(pzSauce.toile, cx - R, cy - R, R * 2, R * 2);
+    else if (pz.sauce) img('sauce_' + pz.sauce, .4 + .6 * Math.sqrt(pz.couv), Math.min(1, .3 + pz.couv));
+    if (pz.fromage > 0) img('fromage', .5 + .5 * pz.fromage, Math.min(1, pz.fromage * 1.2));
+    for (const p of pz.g) {
+      const im = pzImgs['g_' + p[0]], inf = pzInfo['g_' + p[0]]; if (!im || !im.complete || !inf) continue;
+      const s = R / PZ_R / inf.ppu;
+      g.save(); g.translate(cx + p[1] * R / PZ_R, cy + p[2] * R / PZ_R); g.rotate(p[3]);
+      g.drawImage(im, -inf.ax * s, -inf.ay * s, im.width * s, im.height * s); g.restore();
+    }
+  }
+  // au doigt : rouler la pâte (PÂTE) ou étaler la sauce (SAUCE)
+  {
+    const cv = $('#pz-plan'); let prec = null;
+    const envoyerSauce = (force) => {
+      if (!force && performance.now() - pzTEnvoi < 120) return;
+      pzTEnvoi = performance.now(); envoyer({ t: 'sauce', s: pzSauce.s, c: +pzSauce.c.toFixed(3) });
+    };
+    const geste = (e) => {
+      const pz = pzPizza(); if (!pz || !pzD || pzD.phase !== 'jeu') return;
+      const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      if (pzPoste === 0 && prec) {
+        if (pzPate.id !== pz.id) pzPate = { id: pz.id, v: pz.pate, acc: 0 };
+        const d = Math.abs(y - prec.y) / r.height * .09;
+        pzPate.v = Math.min(1, pzPate.v + d); pzPate.acc += d;
+        if (pzPate.acc > .04 || pzPate.v >= 1) { envoyer({ t: 'rouler', d: +pzPate.acc.toFixed(3) }); pzPate.acc = 0; }
+        if (pzPate.v >= 1 && !pzPate.fini) { pzPate.fini = true; vibre([30, 30, 60]); majPizza(pzD); }
+        pzDessiner();
+      } else if (pzPoste === 1) {
+        // la sauce : on peint une toile ronde et on compte les cases couvertes
+        if (pzSauce.id !== pz.id || !pzSauce.toile) {
+          pzSauce = { id: pz.id, s: pzSauce.s, c: pz.sauce === pzSauce.s ? pz.couv : 0, cases: new Uint8Array(24 * 24), toile: document.createElement('canvas') };
+          pzSauce.toile.width = pzSauce.toile.height = 256;
+        }
+        const R = Math.min(r.width, r.height) * .44, u = (x - r.width / 2) / R, v = (y - r.height / 2) / R;
+        const t = pzSauce.toile.getContext('2d'), rs = .85;
+        t.save(); t.beginPath(); t.arc(128, 128, 128 * rs, 0, Math.PI * 2); t.clip();
+        t.fillStyle = pzSauce.s === 'tomate' ? '#c42a18' : '#f2ead6'; t.globalAlpha = .9;
+        const pts = prec ? [[prec.u, prec.v], [u, v]] : [[u, v], [u, v]];
+        t.lineWidth = 256 * .2; t.lineCap = 'round'; t.strokeStyle = t.fillStyle;
+        t.beginPath(); t.moveTo(128 + pts[0][0] * 128, 128 + pts[0][1] * 128); t.lineTo(128 + pts[1][0] * 128, 128 + pts[1][1] * 128); t.stroke(); t.restore();
+        // les cases du disque touchées par le pinceau
+        let tot = 0, peint = 0;
+        for (let i = 0; i < 24; i++) for (let j = 0; j < 24; j++) {
+          const cu = (i + .5) / 12 - 1, cvv = (j + .5) / 12 - 1; if (Math.hypot(cu, cvv) > rs) continue;
+          tot++;
+          if (!pzSauce.cases[i * 24 + j]) {
+            const [ax, ay] = pts[0], [bx, by] = pts[1], dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+            const k = L2 ? Math.max(0, Math.min(1, ((cu - ax) * dx + (cvv - ay) * dy) / L2)) : 0;
+            if (Math.hypot(cu - ax - k * dx, cvv - ay - k * dy) < .2) pzSauce.cases[i * 24 + j] = 1;
+          }
+          peint += pzSauce.cases[i * 24 + j];
+        }
+        const avant = pzSauce.c; pzSauce.c = Math.max(pzSauce.c, peint / tot);
+        envoyerSauce(pzSauce.c >= .75 && avant < .75);
+        if (pzSauce.c >= .75 && avant < .75) vibre([30, 30, 60]);
+        pzDessiner();
+        prec = { x, y, u, v }; return;
+      }
+      prec = { x, y };
+    };
+    cv.addEventListener('pointerdown', (e) => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch {} prec = null; geste(e); });
+    cv.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'touch') geste(e); });
+    const fin = () => { prec = null; if (pzPoste === 1 && pzSauce.id) envoyerSauce(true); if (pzPoste === 0 && pzPate.acc > 0) { envoyer({ t: 'rouler', d: +pzPate.acc.toFixed(3) }); pzPate.acc = 0; } };
+    cv.addEventListener('pointerup', fin); cv.addEventListener('pointercancel', fin);
+    addEventListener('resize', () => { if (jeu === 'pizza') pzDessiner(); });
+  }
+  $('#pz-passer').onclick = () => {
+    if (!pzD) return;
+    vibre(30);
+    if (pzPoste === 3) envoyer({ t: 'enfourner' }); else envoyer({ t: 'passer', p: pzPoste });
+  };
+  $('#pz-jeter').onclick = () => { if (pzPizza() && confirm('Jeter cette pizza ?')) envoyer({ t: 'jeter', p: pzPoste }); };
+  $('#pz-go').onclick = () => envoyer({ t: 'lancer' });
+  $('#pz-menu').onclick = () => envoyer({ t: 'menu' });
+
+  // ================= CRÊPES EN L'AIR =================
+  // Coup de poignet (gyroscope) ou glissé du doigt vers le haut pour faire sauter ; RATTRAPER quand elle retombe.
+  let crD = null, crMode = 'geste', crMsgT = 0, crEnvoye = false;
+  const crPeutLancer = () => crD && crD.phase === 'jeu' && crD.etape === 'lancer' && crD.crepe === 'poele' && !crD.res && !crEnvoye;
+  function majCrepes(d) {
+    crD = d;
+    const m = $('#cr-m'), enJeu = d.phase === 'jeu';
+    if (d.crepe !== 'poele' || d.etape !== 'lancer') crEnvoye = false;
+    $('#cr-go').style.display = enJeu ? 'none' : '';
+    $('#cr-menu').style.display = enJeu ? 'none' : '';
+    $('#cr-mode').style.display = enJeu && d.etape !== 'lancer' ? 'none' : '';
+    $('#cr-pts').textContent = d.phase === 'salle' ? '' : `${d.pts} pts`;
+    $('#cr-titre').textContent = d.phase === 'salle' ? "CRÊPES EN L'AIR" : d.phase === 'fin' ? 'FIN !' : `MANCHE ${d.manche}/${d.manches} · ${d.nomZone}`;
+    const vol = d.crepe === 'vol' || d.crepe === 'part';
+    m.classList.toggle('vol', vol);
+    $('#cr-attrape').disabled = !vol;
+    $('#cr-fleche').style.display = crPeutLancer() ? '' : 'none';
+    if (performance.now() > crMsgT) {
+      const x = $('#cr-texte');
+      if (d.phase === 'salle') x.textContent = "Tenez le téléphone comme le manche d'une poêle. Lancez la partie quand tout le monde est là.";
+      else if (d.phase === 'fin') x.textContent = 'La crêperie ferme !';
+      else if (d.res) x.textContent = d.res.pts ? `${d.res.txt} +${d.res.pts}` : d.res.txt;
+      else if (d.etape === 'annonce') x.textContent = 'Regardez la zone dorée sur la télé…';
+      else if (d.etape === 'lancer' && d.crepe === 'poele') x.textContent = crMode === 'geste' ? `Coup de poignet vers le haut ! (${d.reste} s)` : `Glissez vers le haut, plus ou moins fort (${d.reste} s)`;
+      else if (vol) x.textContent = 'Regardez la télé et RATTRAPEZ quand elle retombe !';
+      else x.textContent = '';
+    }
+  }
+  function retourCrepes(d) {
+    const x = $('#cr-texte'); const msg = (t) => { x.textContent = t; crMsgT = performance.now() + 1800; };
+    if (d.ev === 'vol') vibre(25);
+    else if (d.ev === 'pose') { vibre(d.parfait ? [40, 40, 90] : 50); msg(d.parfait && d.zone ? `PARFAIT ! +${d.pts}` : `Rattrapée ! +${d.pts}`); }
+    else if (d.ev === 'rate') { vibre([150, 60, 150]); msg('Ratée… par terre !'); }
+    else if (d.ev === 'colle') { vibre([200, 80, 200]); msg('Trop fort : collée au plafond !'); }
+  }
+  function sauter(f) {
+    if (!crPeutLancer()) return;
+    crEnvoye = true; vibre(40);
+    envoyer({ t: 'saute', f: +Math.max(0, Math.min(1, f)).toFixed(3) });
+    $('#cr-jauge i').style.height = Math.round(f * 100) + '%';
+    setTimeout(() => { $('#cr-jauge i').style.height = '0'; }, 900);
+  }
+  function choisirCrMode(m) {
+    crMode = m;
+    $('#cr-mGeste').classList.toggle('on', m === 'geste'); $('#cr-mDoigt').classList.toggle('on', m === 'doigt');
+    if (crD) majCrepes(crD);
+  }
+  $('#cr-mDoigt').onclick = () => choisirCrMode('doigt');
+  $('#cr-mGeste').onclick = async () => {
+    try { if (typeof DeviceMotionEvent?.requestPermission === 'function') await DeviceMotionEvent.requestPermission(); } catch {}
+    choisirCrMode('geste');
+  };
+  // le coup de poignet : on mesure la vitesse de rotation (et l'accélération) sur un court instant, la force vient du pic
+  {
+    let debut = 0, pic = 0;
+    addEventListener('devicemotion', (e) => {
+      if (jeu !== 'crepes' || crMode !== 'geste' || !crPeutLancer()) { debut = 0; return; }
+      const r = e.rotationRate || {}, a = e.acceleration || {};
+      const rot = Math.hypot(r.alpha || 0, r.beta || 0, r.gamma || 0), acc = Math.hypot(a.x || 0, a.y || 0, a.z || 0);
+      const m = Math.max(rot, acc * 28);
+      if (!debut && m > 240) { debut = performance.now(); pic = m; }
+      if (debut) {
+        pic = Math.max(pic, m);
+        $('#cr-jauge i').style.height = Math.round(Math.min(1, (pic - 200) / 950) * 100) + '%';
+        if (performance.now() - debut > 220) { debut = 0; sauter((pic - 200) / 950); }
+      }
+    });
+  }
+  // au doigt : glisser vers le haut, la force vient de la vitesse et de la longueur du geste
+  {
+    const z = $('#cr-zone'); let dep = null;
+    z.addEventListener('pointerdown', (e) => { if (!crPeutLancer()) return; e.preventDefault(); dep = { y: e.clientY, t: performance.now() }; try { z.setPointerCapture(e.pointerId); } catch {} });
+    z.addEventListener('pointermove', (e) => {
+      if (!dep) return;
+      const dy = dep.y - e.clientY, r = z.getBoundingClientRect();
+      $('#cr-jauge i').style.height = Math.round(Math.max(0, Math.min(1, dy / r.height)) * 100) + '%';
+    });
+    const fin = (e) => {
+      if (!dep) return;
+      const dy = dep.y - e.clientY, dt = Math.max(40, performance.now() - dep.t), r = z.getBoundingClientRect(); dep = null;
+      if (e.type !== 'pointerup' || dy < 30) { $('#cr-jauge i').style.height = '0'; return; }
+      sauter(dy / r.height * .55 + Math.min(1, (dy / dt) / 3) * .55 - .05);
+    };
+    z.addEventListener('pointerup', fin); z.addEventListener('pointercancel', fin);
+  }
+  $('#cr-attrape').addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (!crD || !['vol', 'part'].includes(crD.crepe)) return;
+    envoyer({ t: 'attrape' }); vibre(30);
+    $('#cr-attrape').disabled = true;
+  });
+  $('#cr-go').onclick = () => envoyer({ t: 'lancer' });
+  $('#cr-menu').onclick = () => envoyer({ t: 'menu' });
+
+  // ================= PEINTURE EN FOLIE =================
+  // Joystick pour pousser son rouleau, FONCER pour un coup d'accélérateur ; la tache montre sa part de la bâche.
+  let ptJoy = { x: 0, y: 0 }, ptEnvoi = 0, ptDernier = '', ptT = 0, ptMsgT = 0, ptCd = 0, ptCdFin = 0;
+  function majPeinture(d) {
+    const m = $('#pt-m'), enJeu = d.phase === 'jeu';
+    $('#pt-go').style.display = enJeu ? 'none' : '';
+    $('#pt-menu').style.display = enJeu ? 'none' : '';
+    m.classList.toggle('off', !enJeu || d.etape !== 'jeu');
+    const r = d.reste || 0;
+    $('#pt-titre').textContent = d.etape === 'pret' ? 'À VOS ROULEAUX !' : enJeu ? `${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}` : 'PEINTURE EN FOLIE';
+    m.classList.toggle('vite', enJeu && r <= 10);
+    const t = $('#pt-tache'); t.style.setProperty('--c', d.couleur || '#f03a30');
+    t.textContent = d.phase === 'salle' ? '' : `${d.part || 0}%`;
+    $('#pt-pts').textContent = d.phase === 'salle' || !d.rang ? '' : `${d.rang}${d.rang === 1 ? 'er' : 'e'}`;
+    const cl = d.classement || [];
+    $('#pt-rang').textContent = d.phase === 'salle' ? 'Votre couleur' : d.rang === 1 && cl.length > 1 ? 'Vous menez !' : d.rang > 1 ? `${cl[0].nom} mène avec ${cl[0].part} %` : '';
+    if (performance.now() > ptMsgT) {
+      const x = $('#pt-texte');
+      if (d.phase === 'salle') x.textContent = 'Le joystick pour pousser votre rouleau, FONCER pour accélérer. Lancez la partie quand tout le monde est là.';
+      else if (d.phase === 'fin') x.textContent = 'Pinceaux en bas !';
+      else if (d.etape === 'pret') x.textContent = 'Regardez la télé : trouvez votre rouleau (votre couleur).';
+      else x.textContent = 'Couvrez la bâche de votre couleur ! Les pots donnent des bonus.';
+    }
+  }
+  function retourPeinture(d) {
+    const x = $('#pt-texte'); const msg = (t) => { x.textContent = t; ptMsgT = performance.now() + 1600; };
+    if (d.ev === 'bonus') { vibre([30, 30, 60]); msg(d.sorte === 'large' ? 'Rouleau géant !' : d.sorte === 'turbo' ? 'Turbo !' : 'SPLASH ! Tout autour de vous est à vous.'); }
+    else if (d.ev === 'choc') { vibre([120, 60, 120]); msg('Aïe ! Vous êtes éclaboussé…'); }
+    else if (d.ev === 'touche') { vibre([30, 30, 30]); msg('SPLATCH ! Bien visé.'); }
+    else if (d.ev === 'fonce') { ptCd = d.cd || 2; ptCdFin = performance.now() + ptCd * 1000; rechargePeinture(); }
+  }
+  function rechargePeinture() {
+    const k = Math.max(0, (ptCdFin - performance.now()) / (ptCd * 1000));
+    $('#pt-fonce i').style.transform = `scaleY(${k})`;
+    if (k > 0) requestAnimationFrame(rechargePeinture);
+  }
+  function envoyerPt(force) {
+    const t = performance.now(), cle = ptJoy.x.toFixed(2) + ',' + ptJoy.y.toFixed(2);
+    if (cle === ptDernier) return;
+    if (!force && t - ptEnvoi < 50) { clearTimeout(ptT); ptT = setTimeout(() => envoyerPt(true), 55); return; }
+    ptEnvoi = t; ptDernier = cle;
+    envoyer({ t: 'joy', x: +ptJoy.x.toFixed(2), y: +ptJoy.y.toFixed(2) });
+  }
+  {
+    const joy = $('#pt-joy'), bt = $('#pt-bouton'); let jid = null;
+    const suivre = (e) => {
+      const r = joy.getBoundingClientRect(), R = r.width * .36;
+      let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      const m = Math.hypot(dx, dy); if (m > R) { dx *= R / m; dy *= R / m; }
+      bt.style.transform = `translate(${dx}px,${dy}px)`;
+      ptJoy = { x: dx / R, y: -dy / R }; envoyerPt();
+    };
+    joy.addEventListener('pointerdown', (e) => { e.preventDefault(); jid = e.pointerId; try { joy.setPointerCapture(jid); } catch {} suivre(e); });
+    joy.addEventListener('pointermove', (e) => { if (e.pointerId === jid) suivre(e); });
+    const fin = (e) => { if (e.pointerId !== jid) return; jid = null; bt.style.transform = ''; ptJoy = { x: 0, y: 0 }; envoyerPt(true); };
+    joy.addEventListener('pointerup', fin); joy.addEventListener('pointercancel', fin);
+  }
+  $('#pt-fonce').addEventListener('pointerdown', (e) => {
+    e.preventDefault(); envoyer({ t: 'fonce' }); vibre(30);
+    const b = $('#pt-fonce'); b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 120);
+  });
+  $('#pt-go').onclick = () => envoyer({ t: 'lancer' });
+  $('#pt-menu').onclick = () => envoyer({ t: 'menu' });
+
+  // ================= CAISSES À SAVON =================
+  // Le téléphone est un volant : on le tourne comme un volant (ou on glisse le doigt sur le volant), FREIN pour ralentir.
+  let csMode = null, csZero = null, csS = 0, csEnv = 0, csTEnv = 0, csFrein = false, csMsgT = 0, csPointeur = null, csCle = '';
+  function majCaisses(d) {
+    const m = $('#cs-m'), enJeu = d.phase === 'jeu';
+    $('#cs-go').style.display = enJeu ? 'none' : '';
+    $('#cs-menu').style.display = enJeu ? 'none' : '';
+    m.classList.toggle('off', !enJeu || d.etape !== 'course' || d.fini);
+    $('#cs-volant').style.setProperty('--c', d.couleur || '#e8433a');
+    $('#cs-rang').textContent = d.phase === 'salle' || !d.rang ? '' : `${d.rang}${d.rang === 1 ? 'er' : 'e'}`;
+    $('#cs-titre').textContent = d.phase === 'salle' ? 'CAISSES À SAVON' : d.etape === 'pret' ? (d.compte ? String(d.compte) : 'PARTEZ !') : d.fini ? `${String(d.temps).replace('.', ',')} s` : enJeu ? `${d.reste} m` : 'CAISSES À SAVON';
+    if (performance.now() > csMsgT) {
+      const x = $('#cs-texte');
+      if (d.phase === 'salle') x.textContent = 'Tournez le téléphone comme un volant et freinez dans les virages. Lancez la partie quand tout le monde est là.';
+      else if (d.phase === 'fin') x.textContent = 'Tout le monde en bas ! Regardez la télé.';
+      else if (d.etape === 'pret') x.textContent = 'Tenez le téléphone droit devant vous, comme un volant.';
+      else if (d.fini) x.textContent = d.rang === 1 ? 'Vous avez gagné la descente !' : `Arrivé ${d.rang}e !`;
+      else x.textContent = 'Freinez avant les virages : trop vite, la caisse ne tourne plus !';
+    }
+    if (!enJeu) { csFrein = false; $('#cs-frein').classList.remove('appui'); }
+    const cle = d.phase + d.etape;
+    if (cle !== csCle) { csCle = cle; if (d.etape === 'pret') csZero = null; }
+    if (csMode === null) modeCaisses(typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission !== 'function' && 'ondevicemotion' in window && /Android|iPhone|iPad/i.test(navigator.userAgent) ? 'penche' : 'doigt');
+  }
+  function retourCaisses(d) {
+    const x = $('#cs-texte'); const msg = (t) => { x.textContent = t; csMsgT = performance.now() + 1800; };
+    const aie = () => { const m = $('#cs-m'); m.classList.remove('aie'); void m.offsetWidth; m.classList.add('aie'); };
+    if (d.ev === 'paille') { vibre([90, 40, 90]); msg('Dans la paille ! Freinez avant le virage.'); aie(); }
+    else if (d.ev === 'botte') { vibre([200, 60, 200]); msg('BOUM ! En plein dans la botte de foin…'); aie(); }
+    else if (d.ev === 'poule') { vibre([40, 30, 40]); msg('Cot cot ! Attention aux poules.'); }
+    else if (d.ev === 'arrivee') { vibre([60, 40, 60, 40, 200]); msg(d.rang === 1 ? 'Premier en bas ! Bravo !' : `Arrivé ${d.rang}e !`); }
+  }
+  function csAfficher() { $('#cs-volant').style.transform = `rotate(${csS * 100}deg)`; }
+  function csEnvoyer(force) {
+    const t = performance.now();
+    if (!force && (Math.abs(csS - csEnv) < .03 || t - csTEnv < 50)) return;
+    csEnv = csS; csTEnv = t; envoyer({ t: 'vol', s: +csS.toFixed(2) });
+  }
+  function modeCaisses(m) {
+    csMode = m; csZero = null;
+    $('#cs-mpenche').classList.toggle('on', m === 'penche'); $('#cs-mdoigt').classList.toggle('on', m !== 'penche');
+    csS = 0; csAfficher(); csEnvoyer(true);
+  }
+  // l'angle du téléphone dans le plan de l'écran, d'après la gravité (marche que le téléphone soit droit ou penché)
+  addEventListener('devicemotion', (e) => {
+    if (jeu !== 'caisses' || csMode !== 'penche') return;
+    const a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
+    if (Math.hypot(a.x, a.y) < 3.5) return;           // téléphone à plat : on garde le dernier angle
+    const ang = Math.atan2(a.x, a.y);
+    if (csZero === null) csZero = ang;
+    let dA = ang - csZero; if (dA > Math.PI) dA -= 2 * Math.PI; if (dA < -Math.PI) dA += 2 * Math.PI;
+    let v = -dA / (38 * Math.PI / 180);
+    if (Math.abs(v) < .05) v = 0;
+    csS = Math.max(-1, Math.min(1, v)); csAfficher(); csEnvoyer();
+  });
+  $('#cs-mpenche').onclick = async () => {
+    try { if (typeof DeviceMotionEvent?.requestPermission === 'function') await DeviceMotionEvent.requestPermission(); } catch {}
+    modeCaisses('penche'); vibre(20);
+    const x = $('#cs-texte'); x.textContent = 'Tenez le téléphone droit et tournez-le comme un volant. Touchez encore ce bouton pour recentrer.'; csMsgT = performance.now() + 3500;
+  };
+  $('#cs-mdoigt').onclick = () => { modeCaisses('doigt'); vibre(20); const x = $('#cs-texte'); x.textContent = 'Glissez le doigt à gauche ou à droite sur le volant.'; csMsgT = performance.now() + 2500; };
+  {
+    const z = $('#cs-zone');
+    const suivre = (e) => { const r = z.getBoundingClientRect(); csS = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - .5) / .36)); csAfficher(); csEnvoyer(); };
+    z.addEventListener('pointerdown', (e) => { e.preventDefault(); if (csMode !== 'doigt') modeCaisses('doigt'); csPointeur = e.pointerId; try { z.setPointerCapture(csPointeur); } catch {} suivre(e); });
+    z.addEventListener('pointermove', (e) => { if (e.pointerId === csPointeur) suivre(e); });
+    const fin = (e) => { if (e.pointerId !== csPointeur) return; csPointeur = null; csS = 0; csAfficher(); csEnvoyer(true); };
+    z.addEventListener('pointerup', fin); z.addEventListener('pointercancel', fin);
+  }
+  {
+    const b = $('#cs-frein');
+    const freiner = (v) => { if (csFrein === v) return; csFrein = v; b.classList.toggle('appui', v); envoyer({ t: 'frein', on: v }); if (v) vibre(15); };
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} freiner(true); });
+    b.addEventListener('pointerup', () => freiner(false)); b.addEventListener('pointercancel', () => freiner(false));
+    b.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+  $('#cs-go').onclick = () => envoyer({ t: 'lancer' });
+  $('#cs-menu').onclick = () => envoyer({ t: 'menu' });
 
   // ================= SOLDES MONSTRES =================
   // Joystick pour pousser son chariot, FONCER pour un coup d'accélérateur ; la liste de courses en haut.

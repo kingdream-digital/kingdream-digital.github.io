@@ -5,8 +5,8 @@
 // Une, deux ou quatre longueurs, avec virage au mur. Le premier qui touche le mur d'arrivée gagne.
 // Les nageurs viennent de la bibliothèque de gestes (même caméra orthographique que le décor).
 import { $, COULEURS, rnd, pick, SON, audio, habiller } from './commun.js?v=12';
-import { medaillon } from './mascotte.js?v=12';
-import { plancheDe } from './perso.js?v=13';
+import { medaillon } from './mascotte.js?v=13';
+import { plancheDe } from './perso.js?v=14';
 
 const TAU = Math.PI * 2;
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));
