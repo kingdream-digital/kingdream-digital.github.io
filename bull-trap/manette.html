@@ -425,6 +425,16 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
 #indice{font-weight:800;font-size:14px;color:#8a8475;text-align:center;min-height:20px}
 #feu{min-height:26vh;font-size:64px;border-radius:28px}
 #feu.vide{background:#c9c2b3;box-shadow:0 10px 0 #9b9586}
+/* PULL : fond clair, donc des boutons secondaires foncés sur clair (sinon texte blanc sur blanc) ; arme plus compacte pour que tout tienne */
+#pull{gap:10px}
+#pull button.sec:not(.on){background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99}
+#pull #pave{min-height:80px}
+#pull #arme{flex:0 0 auto;min-height:0;gap:8px}
+#pull #chambre{padding:10px 22px}
+#pull .trou{width:56px;height:56px}
+#pull #plateau{height:76px}
+#pull .cart{width:28px;height:72px}
+#pull #feu{flex:none;min-height:20vh}
 
 /* barillet */
 #bar-m{background:radial-gradient(circle at 50% 30%,#5a3522,#1a0d07 75%);color:#fff}
@@ -767,7 +777,7 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
 <script src="perso-options.js?v=11"></script>
 <script src="boomix/lama.js?v=2"></script>
 <script>BoomixLama.creer(document.getElementById('logo-mini'));</script>
-<script src="manette.js?v=21"></script>
+<script src="manette.js?v=22"></script>
 <script>
 // L'intro de la manette : bienvenue, chargement (tac, tac…), BOUM ! puis le prénom.
 (() => {
