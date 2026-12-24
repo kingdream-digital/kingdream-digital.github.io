@@ -30,6 +30,7 @@ const hote = {
 };
 const JEUX = { pull: creerPull(hote), barillet: creerBarillet(hote), peche: creerPeche(hote), bowling: creerBowling(hote), tennis: creerTennis(hote), laser: creerLaser(hote), raft: creerRaft(hote), sumo: creerSumo(hote), totem: creerTotem(hote), lave: creerLave(hote), chamboule: creerChamboule(hote), statues: creerStatues(hote), penalty: creerPenalty(hote), nage: creerNage(hote) };
 let jeu = null; // null = menu
+let soiree = null, tSoiree = 0, nbSoiree = 3;   // le mode soirée (plus bas)
 const ANIMES = ['pull', 'tennis', 'laser', 'raft', 'sumo', 'totem', 'lave', 'chamboule', 'bowling', 'barillet', 'peche', 'statues', 'penalty', 'nage'];   // les jeux où le personnage bouge (anim/<jeu>/)
 // SOL EN LAVE emprunte les personnages du SUMO en attendant son pack tiré de la bibliothèque de gestes
 const ANIM_DE = {};
@@ -58,7 +59,7 @@ function rideau(fait) {
     }
   }, 560);
 }
-function choisir(id) { if (JEUX[id]) rideau(() => choisirMaintenant(id)); }
+function choisir(id) { if (id === 'soiree') { lancerSoiree(); return; } if (JEUX[id]) rideau(() => choisirMaintenant(id)); }
 function choisirMaintenant(id) {
   if (!JEUX[id]) return;
   finVote();
@@ -75,6 +76,7 @@ function choisirMaintenant(id) {
 }
 function menu() { rideau(menuMaintenant); }
 function menuMaintenant() {
+  soiree = null; $('#soiree').classList.remove('on', 'fin'); clearTimeout(tSoiree);
   if (jeu) jeu.sortir();
   jeu = null;
   cacherFin();
@@ -83,13 +85,189 @@ function menuMaintenant() {
   finVote(); majVotes();
 }
 document.querySelectorAll('button[data-jeu]').forEach((b) => b.onclick = () => choisir(b.dataset.jeu));
+$('#vedette').onclick = () => choisir(vedette.id);
+document.querySelectorAll('.soiree .nbj b').forEach((b) => b.onclick = (e) => { e.stopPropagation(); nbSoiree = +b.dataset.n; document.querySelectorAll('.soiree .nbj b').forEach((x) => x.classList.toggle('on', x === b)); });
 document.querySelectorAll('.vers-menu').forEach((b) => b.onclick = () => { if (!jeu || jeu.peutQuitter()) menu(); });
 $('#plein').onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {}); };
+
+// ---------- Le menu : qui joue à quoi ----------
+// combien de joueurs il faut au minimum, et à combien le jeu est le plus drôle
+const INFO = {
+  statues: { min: 1, top: [3, 4] }, nage: { min: 1, top: [2, 4] }, totem: { min: 1, top: [2] }, raft: { min: 1, top: [3, 4] }, lave: { min: 1, top: [4] },
+  penalty: { min: 1, top: [2, 3] }, chamboule: { min: 1, top: [1, 3] }, bowling: { min: 1, top: [1, 2] }, pull: { min: 1, top: [1] }, tennis: { min: 1, top: [2, 4] },
+  sumo: { min: 1, top: [3] }, laser: { min: 1, top: [4] }, barillet: { min: 2, top: [3, 4] }, peche: { min: 1, top: [1] },
+};
+const carte = (id) => document.querySelector(`.cartes button[data-jeu="${id}"]`);
+function majFiltre() {
+  const n = joueurs.length;
+  document.querySelectorAll('.cartes').forEach((c) => {
+    const bs = [...c.children];
+    bs.forEach((b) => {
+      const I = INFO[b.dataset.jeu]; if (!I) return;
+      let e = b.querySelector('.ideal'); if (!e) { e = document.createElement('span'); e.className = 'ideal'; b.appendChild(e); }
+      const top = n > 0 && I.top.includes(n), peu = n > 0 && n < I.min;
+      b.classList.toggle('top', top); b.classList.toggle('trop-peu', peu);
+      e.textContent = peu ? `${I.min} joueurs min.` : '★';
+      e.title = n === 1 ? 'Idéal en solo' : `Idéal à ${n}`;
+    });
+    // les jeux parfaits pour le nombre de joueurs passent en tête de leur rangée
+    const rang = (b) => (b.classList.contains('top') ? 0 : b.classList.contains('trop-peu') ? 200 : 100) + +b.dataset.ordre;
+    bs.sort((a, b) => rang(a) - rang(b)).forEach((b) => c.appendChild(b));
+  });
+  const nt = document.querySelectorAll('.cartes .jeu.top').length;
+  $('#filtre-info').innerHTML = !n ? 'La télé pour regarder, les téléphones pour jouer'
+    : `${n === 1 ? 'Seul' : n + ' joueurs'} : les <b>★ ${nt} jeux idéaux</b> passent en tête`;
+}
+// l'affiche à la une : les nouveautés défilent ; pendant le vote, c'est le jeu en tête qui s'affiche
+const UNE = ['nage', 'penalty', 'statues'];
+const vedette = { id: UNE[0], k: 0, vote: null };
+function montrerVedette(id, tag) {
+  const v = $('#vedette'), b = carte(id); if (!b) return;
+  const changer = () => {
+    vedette.id = id;
+    const src = b.querySelector('img').getAttribute('src');
+    v.querySelectorAll('img').forEach((i) => { i.src = src; });
+    v.querySelector('.tag').textContent = tag;
+    v.querySelector('.meta').textContent = b.querySelector('.meta').textContent;
+    v.querySelector('.desc').textContent = b.querySelector('.desc').textContent;
+    v.setAttribute('aria-label', 'À la une : ' + NOMS_JEUX[id]);
+    v.classList.remove('change');
+  };
+  if (vedette.id === id && v.querySelector('.tag').textContent === tag) return;
+  if (vedette.id === id) { changer(); return; }
+  v.classList.add('change'); setTimeout(changer, 420);
+}
+function vedetteVote(t) {
+  vedette.vote = t;
+  $('#vedette').classList.toggle('vote-une', !!t);
+  if (t) montrerVedette(t.id, `EN TÊTE DU VOTE · ${t.n} VOIX`);
+  else montrerVedette(UNE[vedette.k % UNE.length], 'NOUVEAU');
+  majPoints();
+}
+function majPoints() {
+  $('#vedette .points').innerHTML = vedette.vote ? '' : UNE.map((_, i) => `<i class="${i === vedette.k % UNE.length ? 'on' : ''}"></i>`).join('');
+}
+setInterval(() => {
+  if (jeu || vedette.vote || $('#vedette').matches(':hover')) return;
+  vedette.k++; montrerVedette(UNE[vedette.k % UNE.length], 'NOUVEAU'); majPoints();
+}, 7000);
+
+// ---------- Le mode soirée : plusieurs jeux d'affilée, des points, un champion ----------
+const POINTS = [10, 6, 4, 2];
+const melange = (t) => { for (let i = t.length - 1; i > 0; i--) { const k = (Math.random() * (i + 1)) | 0; [t[i], t[k]] = [t[k], t[i]]; } return t; };
+function programme(nb) {
+  const n = Math.max(1, joueurs.length);
+  const ok = Object.keys(INFO).filter((id) => n >= INFO[id].min);
+  const top = melange(ok.filter((id) => INFO[id].top.includes(n))), autres = melange(ok.filter((id) => !INFO[id].top.includes(n)));
+  // les jeux idéaux d'abord, en variant les familles
+  const fam = (id) => carte(id).closest('.rangee').classList[1];
+  const pris = [];
+  for (const liste of [top, autres]) for (const id of liste) {
+    if (pris.length >= nb) break;
+    if (pris.filter((p) => fam(p) === fam(id)).length < Math.ceil(nb / 3)) pris.push(id);
+  }
+  for (const id of [...top, ...autres]) if (pris.length < nb && !pris.includes(id)) pris.push(id);
+  return melange(pris);
+}
+function lancerSoiree(nb = nbSoiree) {
+  finVote(); majVotes();
+  if (jeu) jeu.sortir();
+  jeu = null; cacherFin(); montrer(null);
+  soiree = { prog: programme(nb), k: 0, pts: new Map(), gain: new Map(), compte: -1, etape: 'debut' };
+  joueurs.forEach((j) => soiree.pts.set(j, 0));
+  ecranSoiree();
+  hote.diffuser({ t: 'soiree', etape: 'debut', texte: 'Au programme : ' + soiree.prog.map((id) => NOMS_JEUX[id]).join(', ') });
+  SON.fanfare();
+  compteSoiree(4 + soiree.prog.length * .4, () => rideau(() => { $('#soiree').classList.remove('on'); choisirMaintenant(soiree.prog[0]); soiree.etape = 'jeu'; }));
+}
+function compteSoiree(s, fait) {
+  clearTimeout(tSoiree);
+  let n = Math.ceil(s);
+  const tic = () => {
+    const p = $('#soiree .pied .n'); if (p) p.textContent = n;
+    if (n <= 0) { fait(); return; }
+    n--; tSoiree = setTimeout(tic, 1000);
+  };
+  soiree.apres = fait;
+  tic();
+}
+function classementSoiree() {
+  const l = joueurs.map((j) => ({ j, pts: soiree.pts.get(j) || 0, gain: soiree.gain.get(j) || 0 })).sort((a, b) => b.pts - a.pts);
+  l.forEach((x, i) => { x.rang = i && x.pts === l[i - 1].pts ? l[i - 1].rang : i + 1; });
+  return l;
+}
+function compterSoiree(lignes) {
+  if (soiree.compte === soiree.k) return;   // une seule fois par jeu
+  soiree.compte = soiree.k; soiree.gain = new Map();
+  let r = 0;
+  lignes.forEach((l, i) => {
+    if (!(i && l.valeur === lignes[i - 1].valeur)) r = i;
+    const j = joueurs.find((x) => x === l.j); if (!j) return;
+    const g = POINTS[r] || 1;
+    soiree.gain.set(j, g); soiree.pts.set(j, (soiree.pts.get(j) || 0) + g);
+  });
+  const cl = classementSoiree(), dernier = soiree.k + 1 >= soiree.prog.length;
+  $('#fin .s-bande').textContent = `Soirée · jeu ${soiree.k + 1}/${soiree.prog.length} · ` + cl.map((x) => `${x.j.nom} +${x.gain}`).join(' · ');
+  setTimeout(() => cl.forEach((x) => hote.envoyer(x.j, { t: 'soiree', etape: 'jeu', rang: x.rang, gain: x.gain, pts: x.pts, k: soiree.k + 1, n: soiree.prog.length, dernier })), 120);
+}
+function boutonSoiree() {
+  if (!soiree) return;
+  if (soiree.etape === 'fin') { lancerSoiree(soiree.prog.length); return; }
+  if (soiree.etape === 'entre' || soiree.etape === 'debut') { clearTimeout(tSoiree); soiree.apres && soiree.apres(); return; }   // on passe le décompte
+  suiteSoiree();
+}
+function suiteSoiree() {
+  if (!soiree || soiree.etape !== 'jeu') return;
+  cacherFin();
+  soiree.k++;
+  if (soiree.k >= soiree.prog.length) { finSoiree(); return; }
+  soiree.etape = 'entre';
+  ecranSoiree();
+  compteSoiree(8, () => rideau(() => { $('#soiree').classList.remove('on'); choisirMaintenant(soiree.prog[soiree.k]); soiree.etape = 'jeu'; }));
+}
+function finSoiree() {
+  soiree.etape = 'fin';
+  ecranSoiree();
+  SON.fanfare();
+  const cl = classementSoiree();
+  cl.forEach((x) => hote.envoyer(x.j, { t: 'soiree', etape: 'fin', rang: x.rang, pts: x.pts, texte: x.rang === 1 ? `Champion de la soirée avec ${x.pts} points !` : `${x.rang}e de la soirée avec ${x.pts} points` }));
+}
+function ecranSoiree() {
+  const S = soiree, el = $('#soiree'), fin = S.etape === 'fin', cl = classementSoiree();
+  el.classList.add('on'); el.classList.toggle('fin', fin);
+  const max = Math.max(1, ...cl.map((x) => x.pts));
+  if (fin) {
+    const champs = cl.filter((x) => x.rang === 1);
+    el.querySelector('.petit').textContent = 'Fin de la soirée';
+    el.querySelector('h2').textContent = !champs.length ? 'Merci d\'avoir joué !' : champs.length > 1 ? `Égalité ! ${champs.map((x) => x.j.nom).join(' et ')}` : `${champs[0].j.nom}, champion de la soirée !`;
+    el.querySelector('.champion img').src = champs.length ? (urlBuste(champs[0].j.slot, 'joie') || champs[0].j.portrait || '') : '';
+  } else {
+    el.querySelector('.petit').textContent = S.etape === 'debut' ? 'La soirée BOOMIX' : `Après le jeu ${S.k} sur ${S.prog.length}`;
+    el.querySelector('h2').textContent = S.etape === 'debut' ? 'Au programme ce soir' : 'Classement de la soirée';
+  }
+  el.querySelector('.prog').innerHTML = fin ? '' : S.prog.map((id, i) => `<div style="--i:${S.etape === 'debut' ? i : 0}" class="${i < S.k ? 'fait' : i === S.k ? 'ici' : ''}"><img alt="" src="${carte(id).querySelector('img').getAttribute('src')}"><b>${i + 1}</b></div>`).join('');
+  el.querySelector('.classe').innerHTML = cl.map((x) => `<div class="ligne${x.rang === 1 && x.pts ? ' premier' : ''}" style="--c:${COULEURS[x.j.slot]};--l:0%"><span class="r">${S.etape === 'debut' ? '' : x.rang === 1 ? '1er' : x.rang + 'e'}</span><img alt="" src="${urlBuste(x.j.slot, x.rang === 1 && x.pts ? 'joie' : 'normal') || x.j.portrait || ''}"><span class="n"><span></span>${S.etape === 'entre' && x.gain ? `<i>+${x.gain}</i>` : ''}</span><div class="barre"></div><span class="pts">${x.pts}<small> pts</small></span></div>`).join('');
+  [...el.querySelectorAll('.ligne')].forEach((d, i) => { d.querySelector('.n span').textContent = cl[i].j.nom; requestAnimationFrame(() => requestAnimationFrame(() => d.style.setProperty('--l', (cl[i].pts / max * 100) + '%'))); });
+  const suivant = S.prog[S.k];
+  el.querySelector('.pied').innerHTML = fin ? `${S.prog.length} jeux joués · 10 points au 1er, 6 au 2e, 4 au 3e, 2 au 4e`
+    : `${S.etape === 'debut' ? 'Premier jeu' : 'Prochain jeu'} : <b></b> dans <span class="n"></span> s<br><small>10 points au 1er, 6 au 2e, 4 au 3e, 2 au 4e</small>`;
+  if (!fin) el.querySelector('.pied b').textContent = NOMS_JEUX[suivant];
+  el.querySelector('.boutons').style.display = fin ? '' : 'none';
+  const cf = el.querySelector('.confettis');
+  cf.innerHTML = fin ? Array.from({ length: 60 }, (_, i) => `<i style="--x:${(Math.random() * 100).toFixed(1)}%;--c:${['#ff3fb4', '#36e3ff', '#ffc21a', '#8b3dff', '#7dff5a', '#fff'][i % 6]};--d:${(2.6 + Math.random() * 2.4).toFixed(2)}s;--t:${(-Math.random() * 5).toFixed(2)}s;--r:${Math.round(Math.random() * 900)}deg"></i>`).join('') : '';
+}
+$('#s-encore').onclick = () => soiree && lancerSoiree(soiree.prog.length);
+$('#s-menu').onclick = () => menu();
 
 // ---------- Écran de fin (commun aux jeux) ----------
 let rejouer = null;
 function afficherFin(titre, lignes, fnRejouer, sansBarre) {
   rejouer = fnRejouer;
+  const enSoiree = soiree && jeu === JEUX[soiree.prog[soiree.k]];
+  $('#fin').classList.toggle('soiree', !!enSoiree);
+  $('#rejouer').textContent = enSoiree ? (soiree.k + 1 < soiree.prog.length ? 'Jeu suivant' : 'Le champion !') : 'Rejouer';
+  $('#fin-menu').textContent = enSoiree ? 'Arrêter la soirée' : 'Menu';
+  if (enSoiree) { rejouer = suiteSoiree; compterSoiree(lignes); }
   $('#fin h2').textContent = titre;
   const max = Math.max(1, ...lignes.map((l) => l.valeur));
   $('#podium').innerHTML = lignes.map((l, i) => {
@@ -180,6 +358,7 @@ let finChrono = 0, tChrono = 0, tirage = null;
 const NOMS_JEUX = {};
 document.querySelectorAll('button[data-jeu]').forEach((b) => {
   NOMS_JEUX[b.dataset.jeu] = b.querySelector('h2').firstChild.textContent.trim();
+  b.dataset.ordre = [...b.parentNode.children].indexOf(b);
   const v = document.createElement('div'); v.className = 'votes'; b.appendChild(v);
 });
 const votants = () => joueurs.filter((j) => j.actif && !j.souris);
@@ -203,9 +382,11 @@ function majVotes() {
     ban.innerHTML = `<b>VOTEZ</b> sur votre téléphone · ${votes.size}/${V.length} vote${V.length > 1 ? 's' : ''}` + (finChrono ? ` · <span class="chrono">${reste} s</span>` : habille ? ' · on attend ceux qui s\'habillent' : '');
   }
   joueurs.forEach((j) => hote.envoyer(j, { t: 'votes', mien: votes.get(j) || null, compte, reste, n: votes.size, total: V.length }));
+  const tete = Object.keys(compte).filter((id) => JEUX[id]).sort((a, b) => compte[b] - compte[a])[0];
+  vedetteVote(tete ? { id: tete, n: compte[tete] } : null);
 }
 function voter(j, id) {
-  if (jeu || tirage || !JEUX[id]) return;
+  if (jeu || tirage || soiree || (!JEUX[id] && id !== 'soiree')) return;
   votes.set(j, id);
   verifierVote();
 }
@@ -245,7 +426,7 @@ function lancerTirage() {
     const carte = document.querySelector(`button[data-jeu="${gagnant}"]`);
     const a = $('#annonce');
     const vis = a.querySelector('.vis'); vis.innerHTML = ''; vis.className = 'vis ' + gagnant;
-    const img = carte.querySelector('img,svg'); if (img) vis.appendChild(img.cloneNode(true));
+    const img = carte.querySelector('.eventail') || carte.querySelector('img,svg'); if (img) vis.appendChild(img.cloneNode(true));
     a.querySelector('h2').textContent = NOMS_JEUX[gagnant];
     a.querySelector('h2').className = gagnant;
     a.querySelector('.fans').innerHTML = fans.map((j) => `<span style="--c:${COULEURS[j.slot]}"><img alt="" src="${urlBuste(j.slot, 'joie') || j.portrait || ''}"><b></b></span>`).join('');
@@ -291,6 +472,7 @@ function majJoueurs() {
   $('#souris').classList.toggle('on', joueurs.some((j) => j.souris));
   $('#coin .n').textContent = joueurs.length ? `${joueurs.length} joueur${joueurs.length > 1 ? 's' : ''}` : '';
   if (jeu && jeu.majScores) jeu.majScores();
+  majFiltre();
 }
 $('#souris').onclick = () => {
   const s = joueurs.find((j) => j.souris);
@@ -356,6 +538,8 @@ function reception(conn, d) {
   }
   if (d.t === 'vote' && !jeu) { voter(j, d.jeu); return; }
   if (d.t === 'choisir' && !jeu) { voter(j, d.jeu); return; }
+  if (soiree && d.t === 'lancer' && (soiree.etape === 'entre' || soiree.etape === 'fin' || $('#fin').style.display === 'flex')) { boutonSoiree(); return; }
+  if (soiree && d.t === 'menu' && (soiree.etape === 'fin' || $('#fin').style.display === 'flex')) { menu(); return; }
   else if (d.t === 'menu') { if (jeu && jeu.peutQuitter()) menu(); }
   else if (jeu) jeu.reception(j, d);
 }
@@ -368,8 +552,9 @@ function perte(conn) {
   setTimeout(() => { if (!j.actif && joueurs.includes(j)) retirer(j); }, 60000);
 }
 
-window.PULL.debug = { hote, JEUX, choisir, menu, get jeu() { return jeu; } };
+window.PULL.debug = { hote, JEUX, choisir, menu, lancerSoiree, get jeu() { return jeu; }, get soiree() { return soiree; } };
 montrer(null);
 majJoueurs();
+vedetteVote(null);
 ouvrir();
 majSon();

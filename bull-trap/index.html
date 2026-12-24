@@ -49,24 +49,24 @@ button.sec.on{background:var(--sky);box-shadow:0 .7vh 0 #1c5aa0}
 .row{display:flex;gap:1vw;flex-wrap:wrap;align-items:center}
 
 /* ----- menu ----- */
-#menu{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,32fr) minmax(0,68fr);grid-template-rows:minmax(0,1fr) auto;gap:2vh 2.4vw;padding:3vh 3vw 2.4vh}
+#menu{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,28fr) minmax(0,72fr);grid-template-rows:minmax(0,1fr) auto;gap:2vh 2.4vw;padding:3vh 3vw 2.4vh}
 .cote{display:flex;flex-direction:column;gap:1.6vh;min-height:0}
-.marque{position:relative;flex:none;display:flex;justify-content:center;height:36vh}
+.marque{position:relative;flex:none;display:flex;justify-content:center;height:33vh}
 .marque::before{content:"";position:absolute;inset:-4vh -2vw;background:radial-gradient(closest-side,#a44dff66,#ff3fb422 60%,transparent);pointer-events:none}
-.marque .lama{position:relative;height:36vh;width:calc(36vh * 1185 / 1024);max-width:100%}
+.marque .lama{position:relative;height:33vh;width:calc(33vh * 1185 / 1024);max-width:100%}
 @keyframes flotte{50%{transform:translateY(-.9vh) rotate(-.6deg)}}
 .droite{display:flex;flex-direction:column;gap:1.6vh;min-height:0}
 .tete-jeux{display:flex;align-items:center;gap:1.4vw;min-height:5.6vh}
-.tete-jeux h2{margin:0;font-size:5vh;line-height:1;color:#fff;text-shadow:0 0 2.4vh #b26bff,0 .6vh 0 #00000066}
+.tete-jeux h2{margin:0;font-size:5vh;line-height:1;white-space:nowrap;color:#fff;text-shadow:0 0 2.4vh #b26bff,0 .6vh 0 #00000066}
 .tete-jeux h2 em{font-style:normal;color:var(--jaune);text-shadow:0 0 2.4vh #ffb21a99,0 .6vh 0 #00000066}
-.tete-jeux p{margin:0;font-weight:800;font-size:2.1vh;color:#d9ccff}
+.tete-jeux p{margin:0;flex:1;min-width:0;font-weight:800;font-size:1.9vh;line-height:1.25;color:#d9ccff}
 .rejoindre{flex:1;position:relative;border:.35vh solid transparent;background:linear-gradient(160deg,#241249f2,#150a31f2) padding-box,linear-gradient(135deg,var(--rose),var(--violet) 45%,var(--cyan)) border-box;color:#f3eeff;border-radius:3vh;padding:2.6vh 2vw;display:flex;flex-direction:column;gap:1.6vh;box-shadow:0 0 5vh #8b3dff55,0 2vh 6vh #0007;min-height:0;overflow:auto}
 .rejoindre h2{margin:0;font-size:4vh;color:var(--jaune);text-shadow:0 0 2vh #ffb21a77}
 .join{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.6vw;align-items:center}
-#qr{width:17vh;height:17vh;background:#fff;border-radius:1.5vh;padding:1vh;box-shadow:0 0 0 .4vh #fff,0 0 3vh #36e3ff88}
+#qr{width:15vh;height:15vh;background:#fff;border-radius:1.5vh;padding:1vh;box-shadow:0 0 0 .4vh #fff,0 0 3vh #36e3ff88}
 #qr svg,#coin .qr svg{width:100%;height:100%;display:block}
-.join p{margin:0 0 .8vh;font-size:2.1vh;line-height:1.35;color:#e6dcff}
-#code{font-size:7.5vh;letter-spacing:.12em;line-height:1;color:#fff;text-shadow:0 0 2.4vh var(--rose),0 .6vh 0 #00000066}
+.join p{margin:0 0 .8vh;font-size:1.85vh;line-height:1.35;color:#e6dcff}
+#code{font-size:6.6vh;letter-spacing:.12em;line-height:1;color:#fff;text-shadow:0 0 2.4vh var(--rose),0 .6vh 0 #00000066}
 #lien{font-size:1.6vh;word-break:break-all;opacity:.7}
 #joueurs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8vw}
 .slot{border-radius:1.6vh;padding:1.2vh .6vw;background:#ffffff0d;border:.25vh dashed #ffffff33;min-height:9vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-weight:800;font-size:1.9vh;color:#b8a9e0;overflow:hidden}
@@ -107,6 +107,110 @@ button.sec.on{background:var(--sky);box-shadow:0 .7vh 0 #1c5aa0}
 #annonce .fans b{font:2.6vh 'Lilita One',sans-serif;font-weight:400;color:#fff;background:var(--c);padding:.2vh 1vw;border-radius:1vh}
 #annonce .compte{position:absolute;right:6vw;bottom:6vh;font:16vh 'Lilita One',sans-serif;color:#fff;-webkit-text-stroke:1vh var(--red);paint-order:stroke;animation:pulse .8s ease-out}
 @keyframes entree{from{transform:scale(.4) rotate(-12deg);opacity:0}}
+
+/* ----- menu façon plateforme : une affiche à la une, puis une rangée par famille ----- */
+.droite{gap:1.4vh}
+.une{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,66fr) minmax(0,34fr);gap:1.4vw}
+.vedette{position:relative;padding:0;border-radius:2.6vh;overflow:hidden;background:#140a2e;box-shadow:0 0 0 .3vh #ffffff26,0 1.4vh 4vh #0009;display:grid;grid-template-columns:minmax(0,30fr) minmax(0,70fr);text-align:left;color:#fff;transition:transform .2s,box-shadow .2s}
+.vedette:hover,.vedette:focus-visible{transform:translateY(-.5vh);box-shadow:0 0 0 .4vh var(--rose),0 0 5vh #ff3fb466,0 1.4vh 4vh #0009}
+.vedette:active{transform:none;box-shadow:0 0 0 .3vh #ffffff26}
+.vedette img{display:block;transition:opacity .6s}
+.vedette .flou{position:absolute;inset:-8%;width:116%;height:116%;object-fit:cover;filter:blur(3vh) saturate(1.4) brightness(.45)}
+.vedette .affiche{position:relative;grid-column:2;width:100%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%);mask-image:linear-gradient(90deg,transparent,#000 14%)}
+.vedette.change img{opacity:0}
+.ved-txt{position:relative;grid-column:1;grid-row:1;display:flex;flex-direction:column;justify-content:center;gap:1vh;padding:2vh 0 2vh 1.6vw}
+.ved-txt .tag{align-self:flex-start;font:1.8vh 'Lilita One',sans-serif;letter-spacing:.08em;background:var(--rose);color:#fff;padding:.4vh .8vw;border-radius:1vh;box-shadow:0 .4vh 0 #0006}
+.vedette.vote-une .tag{background:var(--jaune);color:var(--ink)}
+.ved-txt .meta{font-weight:800;font-size:1.9vh;color:#ffd36a}
+.ved-txt .desc{font-weight:700;font-size:2.1vh;line-height:1.3;color:#f3eeff}
+.ved-txt .jouer{align-self:flex-start;margin-top:.6vh;font:2.6vh 'Lilita One',sans-serif;background:#fff;color:var(--ink);padding:.8vh 1.4vw;border-radius:1.2vh;box-shadow:0 .5vh 0 #0007}
+.ved-txt .jouer::before{content:'▶ ';font-size:.8em}
+.ved-txt .points{display:flex;gap:.5vw;margin-top:.6vh}
+.ved-txt .points i{width:1.1vh;height:1.1vh;border-radius:50%;background:#ffffff55;transition:all .3s}
+.ved-txt .points i.on{width:3vh;border-radius:.6vh;background:#fff}
+.jeu.soiree{flex-direction:column;justify-content:flex-end;background:radial-gradient(ellipse 90% 70% at 50% 0,#ff3fb488,transparent 70%),linear-gradient(160deg,#5a1a8a,#24104c);color:#fff;padding:0}
+.jeu.soiree .eventail{position:absolute;inset:0 0 auto;height:58%;pointer-events:none}
+.jeu.soiree .eventail img{position:absolute;left:50%;top:14%;width:46%;height:auto;aspect-ratio:1170/645;border-radius:1.2vh;box-shadow:0 0 0 .3vh #fff,0 1vh 2vh #0008;transform-origin:50% 160%;transition:transform .3s}
+.jeu.soiree .eventail img:nth-child(1){transform:translateX(-50%) rotate(-16deg)}
+.jeu.soiree .eventail img:nth-child(2){transform:translateX(-50%) rotate(16deg)}
+.jeu.soiree .eventail img:nth-child(3){transform:translateX(-50%) translateY(-.6vh)}
+.jeu.soiree:hover .eventail img:nth-child(1){transform:translateX(-50%) rotate(-24deg)}
+.jeu.soiree:hover .eventail img:nth-child(2){transform:translateX(-50%) rotate(24deg)}
+.jeu.soiree .txt{position:relative;padding:0 1.2vw 1.8vh;gap:.6vh;align-items:center;text-align:center}
+.jeu.soiree h2{font-size:4.2vh;color:var(--jaune);text-shadow:0 0 2vh #ffb21a99,0 .5vh 0 #0007}
+.jeu.soiree .desc{display:block;font-weight:700;font-size:1.75vh;line-height:1.3;color:#f3eeff}
+.jeu.soiree .nbj{display:flex;gap:.6vw;margin-top:.4vh}
+.jeu.soiree .nbj b{font:2vh 'Lilita One',sans-serif;font-weight:400;padding:.4vh .9vw;border-radius:1vh;background:#ffffff1f;color:#fff;box-shadow:0 0 0 .2vh #ffffff44}
+.jeu.soiree .nbj b.on{background:#fff;color:var(--ink)}
+.jeu.soiree .votes{left:auto;right:1.4vh;top:1.2vh;bottom:auto}
+.rangees{flex:none;display:flex;flex-direction:column;gap:1.1vh}
+.rangee h3{margin:0 0 .6vh;display:flex;align-items:baseline;gap:.8vw;font:2.5vh 'Lilita One',sans-serif;font-weight:400;color:#fff;letter-spacing:.02em;text-transform:uppercase}
+.rangee h3::before{content:'';align-self:center;width:.6vh;height:2.2vh;border-radius:.3vh;background:var(--fam)}
+.rangee h3 small{font:700 1.7vh Nunito,sans-serif;text-transform:none;letter-spacing:0;color:#b8a9e0}
+.rangee.courses{--fam:var(--cyan)}.rangee.adresse{--fam:var(--jaune)}.rangee.duels{--fam:var(--rose)}
+.cartes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.8vw}
+.cartes .jeu{aspect-ratio:1170/645;width:100%;border-radius:1.6vh;display:block;background:#140a2e}
+.cartes .jeu img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cartes .jeu .txt{display:contents}
+.cartes .jeu h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.cartes .jeu .meta,.cartes .jeu .desc,.cartes .jeu .jouer{display:none}
+.cartes .jeu .neuf{position:absolute;left:.7vh;top:.7vh;bottom:auto;transform:rotate(-4deg);font-size:1.3vh;z-index:2}
+.cartes .jeu:hover,.cartes .jeu:focus-visible{transform:scale(1.07);z-index:4;box-shadow:0 0 0 .35vh #fff,0 0 4vh #ff3fb488,0 1.2vh 3vh #000a}
+.cartes .jeu .ideal{position:absolute;right:-.2vh;top:-.2vh;z-index:2;display:none;width:4.4vh;height:4.4vh;border-radius:0 1.6vh 0 1.6vh;background:#3ddc84;color:#06261a;font:2.6vh 'Lilita One',sans-serif;line-height:4.4vh;text-align:center;box-shadow:0 .4vh 1vh #0006;overflow:hidden;white-space:nowrap}
+.cartes .jeu.top{box-shadow:0 0 0 .3vh #3ddc84,0 1.2vh 3vh #0008}
+.cartes .jeu.top .ideal{display:block}
+.cartes .jeu.trop-peu img{filter:grayscale(.85) brightness(.55)}
+.cartes .jeu.trop-peu .ideal{display:block;width:auto;height:auto;line-height:1.3;padding:.4vh .6vw;font:800 1.5vh Nunito,sans-serif;background:#ffffffdd;color:var(--ink);border-radius:0 1.6vh 0 1vh}
+.cartes .jeu .votes{left:1vh;bottom:.8vh}
+.cartes .jeu .votes img{position:static;width:4.6vh;height:4.6vh;border-width:.35vh;margin-left:-1vh}
+.cartes .jeu .votes b{min-width:3.4vh;height:3.4vh;font-size:2.2vh}
+#filtre-info b{color:#3ddc84}
+#annonce .vis.soiree{position:relative;background:radial-gradient(ellipse 90% 80% at 50% 0,#ff3fb488,transparent 70%),linear-gradient(160deg,#5a1a8a,#24104c)}
+#annonce .vis .eventail{position:absolute;inset:0}
+#annonce .vis .eventail img{position:absolute;left:50%;top:16%;width:52%;height:auto;aspect-ratio:1170/645;border-radius:1.6vh;box-shadow:0 0 0 .4vh #fff,0 1vh 2vh #0008;transform-origin:50% 160%}
+#annonce .vis .eventail img:nth-child(1){transform:translateX(-50%) rotate(-16deg)}
+#annonce .vis .eventail img:nth-child(2){transform:translateX(-50%) rotate(16deg)}
+#annonce .vis .eventail img:nth-child(3){transform:translateX(-50%)}
+#annonce h2.soiree{color:var(--jaune);text-shadow:0 0 3vh #ffb21aaa,0 1vh 0 #0008}
+
+/* ----- la soirée : programme, classement entre les jeux, champion ----- */
+#soiree{position:fixed;inset:0;z-index:44;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.6vh;padding:4vh 5vw;color:#fff;background:repeating-conic-gradient(from 0deg at 50% 40%,#ffffff0b 0 7deg,transparent 7deg 14deg),radial-gradient(circle at 50% 40%,#5a1a8a,#1c0b3d 60%,#0d0622);opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s;overflow:hidden}
+#soiree.on{opacity:1;visibility:visible}
+#soiree .petit{font-weight:800;font-size:2.8vh;letter-spacing:.2em;text-transform:uppercase;color:#ffd36a}
+#soiree h2{margin:-1.4vh 0 0;font-size:8vh;line-height:1;text-align:center;color:#fff;text-shadow:0 0 3vh #ff3fb4aa,0 .8vh 0 #0008}
+#soiree .prog{display:flex;gap:1.6vw;justify-content:center}
+#soiree .prog div{position:relative;width:32vh;aspect-ratio:1170/645;border-radius:1.6vh;overflow:hidden;box-shadow:0 0 0 .35vh #ffffff55,0 1vh 3vh #0009;animation:carte-sort .55s cubic-bezier(.3,1.5,.6,1) backwards;animation-delay:calc(var(--i) * .35s)}
+#soiree .prog img{width:100%;height:100%;object-fit:cover;display:block}
+#soiree .prog b{position:absolute;left:.8vh;top:.6vh;font:3vh 'Lilita One',sans-serif;font-weight:400;color:#fff;-webkit-text-stroke:.5vh var(--ink);paint-order:stroke}
+#soiree .prog .fait img{filter:grayscale(.7) brightness(.55)}
+#soiree .prog .fait::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;font:7vh 'Lilita One',sans-serif;color:#3ddc84;text-shadow:0 .5vh 0 #0008}
+#soiree .prog .ici{box-shadow:0 0 0 .6vh var(--jaune),0 0 5vh #ffc21a99;transform:scale(1.08)}
+@keyframes carte-sort{from{transform:translateY(6vh) rotate(-10deg) scale(.6);opacity:0}}
+#soiree .classe{display:flex;flex-direction:column;gap:1.2vh;width:min(72vw,110vh)}
+#soiree .ligne{display:grid;grid-template-columns:6vh 7.5vh minmax(0,1fr) 10vh;align-items:center;gap:1.2vw;background:#ffffff12;border-radius:2vh;padding:.8vh 1.4vw;box-shadow:inset 0 0 0 .25vh #ffffff1f}
+#soiree .ligne.premier{background:linear-gradient(90deg,#ffc21a44,#ffffff12);box-shadow:inset 0 0 0 .3vh var(--jaune)}
+#soiree .ligne .r{font:4vh 'Lilita One',sans-serif;color:#ffd36a;text-align:center}
+#soiree .ligne img{width:7.5vh;height:7.5vh;border-radius:50%;background:var(--c);border:.4vh solid #fff}
+#soiree .ligne .n{font:3vh 'Lilita One',sans-serif;display:flex;align-items:center;gap:1vw}
+#soiree .ligne .n i{font:800 2vh Nunito,sans-serif;font-style:normal;background:#3ddc84;color:#06261a;padding:.2vh .6vw;border-radius:1vh;animation:pop-vote .5s .6s cubic-bezier(.3,1.6,.6,1) backwards}
+#soiree .ligne .barre{grid-column:3;height:1.4vh;margin-top:.6vh;border-radius:.7vh;background:var(--c);width:var(--l);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+#soiree .ligne .pts{grid-row:1/3;grid-column:4;font:4.4vh 'Lilita One',sans-serif;text-align:right}
+#soiree .ligne .pts small{font-size:.5em;opacity:.7}
+#soiree .ligne>.r,#soiree .ligne>img{grid-row:1/3}
+#soiree .ligne .n{grid-row:1;grid-column:3}
+#soiree .pied{font-weight:800;font-size:2.8vh;color:#f3eeff;text-align:center}
+#soiree .pied b{font:3.4vh 'Lilita One',sans-serif;font-weight:400;color:var(--jaune)}
+#soiree .boutons{display:flex;gap:1.4vw}
+#soiree .champion{display:none;position:relative;width:34vh;height:34vh;margin:-2vh 0 -1vh}
+#soiree.fin .champion{display:block}
+#soiree .champion img{position:relative;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 1.4vh 2vh #000a);animation:hop .7s ease-out .3s,respire 3s ease-in-out 1s infinite}
+#soiree .champion::before{content:'';position:absolute;inset:-20%;background:radial-gradient(closest-side,#ffd36a88,transparent);animation:lueur 2s ease-in-out infinite}
+@keyframes lueur{50%{transform:scale(1.12);opacity:.7}}
+#soiree .confettis{position:absolute;inset:0;pointer-events:none}
+#soiree .confettis i{position:absolute;top:-4vh;left:var(--x);width:1.2vh;height:2vh;background:var(--c);border-radius:.3vh;animation:tombe var(--d) linear var(--t) infinite}
+@keyframes tombe{to{transform:translateY(110vh) rotate(var(--r))}}
+#fin .s-bande{display:none;font-weight:800;font-size:2.3vh;color:#ffd36a;text-align:center}
+#fin.soiree .s-bande{display:block}
 
 /* ----- le vestiaire : chacun s'habille sur son téléphone ----- */
 #vestiaire{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;padding:5vh 3vw 3vh;background:radial-gradient(ellipse 80% 60% at 50% 105%,#6a2bc0,#24104c 55%,#0d0622),linear-gradient(#1c0b3d,#0d0622);opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s;overflow:hidden}
@@ -424,65 +528,81 @@ body[data-jeu=menu] #aurore{display:block}
     </section>
     </div>
     <div class="droite">
-    <div class="tete-jeux"><h2>Choisissez <em>un jeu</em></h2><p>La télé pour regarder, les téléphones pour jouer</p><div id="bandeau-vote"></div></div>
-    <section class="jeux" aria-label="Choisir un jeu">
-      <button class="jeu nage" data-jeu="nage">
-        <img src="vignettes/nage.webp?v=1" alt="" loading="lazy">
-        <div class="txt"><h2>COURSE À LA NAGE<span class="neuf">NOUVEAU</span></h2><span class="meta">Course · 1 à 4 joueurs</span><span class="desc">Plongez au sifflet, nagez en rythme et n'oubliez pas de respirer !</span><span class="jouer">Jouer</span></div>
+    <div class="tete-jeux"><h2>Choisissez <em>un jeu</em></h2><p id="filtre-info">La télé pour regarder, les téléphones pour jouer</p><div id="bandeau-vote"></div></div>
+    <div class="une">
+      <button class="vedette" id="vedette" aria-label="Le jeu à la une">
+        <img class="flou" alt="" src="vignettes/nage.webp?v=1"><img class="affiche" alt="" src="vignettes/nage.webp?v=1">
+        <div class="ved-txt"><span class="tag">À LA UNE</span><span class="meta"></span><span class="desc"></span><span class="jouer">Jouer</span><span class="points"></span></div>
       </button>
-      <button class="jeu penalty" data-jeu="penalty">
-        <img src="vignettes/penalty.webp?v=1" alt="" loading="lazy">
-        <div class="txt"><h2>PENALTYS FOUS<span class="neuf">NOUVEAU</span></h2><span class="meta">Chacun son tour · 1 à 4 joueurs</span><span class="desc">Tirez en glissant le doigt, plongez pour arrêter. Qui sera le meilleur buteur ?</span><span class="jouer">Jouer</span></div>
+      <button class="jeu soiree" data-jeu="soiree">
+        <div class="eventail"><img alt="" src="vignettes/statues.webp?v=1"><img alt="" src="vignettes/penalty.webp?v=1"><img alt="" src="vignettes/nage.webp?v=1"></div>
+        <div class="txt"><h2>MODE SOIRÉE</h2><span class="desc">Plusieurs jeux d'affilée, des points à chaque jeu et un champion de la soirée.</span><span class="nbj"><b data-n="3" class="on">3 jeux</b><b data-n="5">5 jeux</b></span></div>
       </button>
-      <button class="jeu statues" data-jeu="statues">
+    </div>
+    <div class="rangees">
+      <section class="rangee courses" aria-label="Courses et défis"><h3>Courses et défis<small>Tout le monde en même temps, le plus rapide gagne</small></h3><div class="cartes">
+        <button class="jeu statues" data-jeu="statues">
         <img src="vignettes/statues.webp?v=1" alt="" loading="lazy">
         <div class="txt"><h2>1, 2, 3… BOOMIX !<span class="neuf">NOUVEAU</span></h2><span class="meta">Course · 1 à 4 joueurs</span><span class="desc">Courez quand le lama compte, figez-vous quand il se retourne !</span><span class="jouer">Jouer</span></div>
       </button>
-      <button class="jeu chamboule" data-jeu="chamboule">
-        <img src="vignettes/chamboule.webp?v=1" alt="" loading="lazy">
-        <div class="txt"><h2>CHAMBOULE-TOUT</h2><span class="meta">Chacun son tour · 1 à 4 joueurs</span><span class="desc">Trois balles pour faire tomber toute la pyramide. Visez la dorée !</span><span class="jouer">Jouer</span></div>
+        <button class="jeu nage" data-jeu="nage">
+        <img src="vignettes/nage.webp?v=1" alt="" loading="lazy">
+        <div class="txt"><h2>COURSE À LA NAGE<span class="neuf">NOUVEAU</span></h2><span class="meta">Course · 1 à 4 joueurs</span><span class="desc">Plongez au sifflet, nagez en rythme et n'oubliez pas de respirer !</span><span class="jouer">Jouer</span></div>
       </button>
-      <button class="jeu lave" data-jeu="lave">
-        <img src="vignettes/lave.webp?v=1" alt="" loading="lazy">
-        <div class="txt"><h2>SOL EN LAVE</h2><span class="meta">Dernier debout · 1 à 4 joueurs</span><span class="desc">Les dalles tombent dans la lave ! Courez, sautez, poussez les autres.</span><span class="jouer">Jouer</span></div>
-      </button>
-      <button class="jeu totem" data-jeu="totem">
+        <button class="jeu totem" data-jeu="totem">
         <img src="vignettes/totem.webp?v=1" alt="" loading="lazy">
         <div class="txt"><h2>TOTEM VIKING</h2><span class="meta">Course au marteau · 1 à 4 joueurs</span><span class="desc">Frappez la brique du bon côté. Le premier en bas de son totem gagne !</span><span class="jouer">Jouer</span></div>
       </button>
-      <button class="jeu sumo" data-jeu="sumo">
-        <img src="vignettes/sumo.webp?v=1" alt="" loading="lazy">
-        <div class="txt"><h2>SUMO BANQUISE</h2><span class="meta">Sur la glace · 1 à 4 joueurs</span><span class="desc">Ça glisse ! Chargez pour pousser les autres à l'eau. La banquise fond…</span><span class="jouer">Jouer</span></div>
-      </button>
-      <button class="jeu raft" data-jeu="raft">
+        <button class="jeu raft" data-jeu="raft">
         <img src="vignettes/raft.webp?v=3" alt="" loading="lazy">
         <div class="txt"><h2>PROUT-RAFTING</h2><span class="meta">Descente en équipe · 1 à 4 joueurs</span><span class="desc">Tous sur la même bouée : vos prouts la poussent. Gare aux ronces !</span><span class="jouer">Jouer</span></div>
       </button>
-      <button class="jeu laser" data-jeu="laser">
-        <img src="vignettes/laser.webp?v=3" alt="" loading="lazy">
-        <div class="txt"><h2>ZONE LASER</h2><span class="meta">Arène de nuit · 1 à 4 joueurs</span><span class="desc">Cachez-vous, puis sortez laser en main. Le dernier debout gagne.</span><span class="jouer">Jouer</span></div>
+        <button class="jeu lave" data-jeu="lave">
+        <img src="vignettes/lave.webp?v=1" alt="" loading="lazy">
+        <div class="txt"><h2>SOL EN LAVE</h2><span class="meta">Dernier debout · 1 à 4 joueurs</span><span class="desc">Les dalles tombent dans la lave ! Courez, sautez, poussez les autres.</span><span class="jouer">Jouer</span></div>
       </button>
-      <button class="jeu tennis" data-jeu="tennis">
-        <img src="vignettes/tennis.webp?v=3" alt="" loading="lazy">
-        <div class="txt"><h2>TENNIS</h2><span class="meta">Court central · 1 à 4 joueurs</span><span class="desc">Simple ou double : balancez le téléphone comme une raquette.</span><span class="jouer">Jouer</span></div>
+      </div></section>
+      <section class="rangee adresse" aria-label="Adresse"><h3>Adresse<small>Visez juste, chacun son tour ou tous ensemble</small></h3><div class="cartes">
+        <button class="jeu penalty" data-jeu="penalty">
+        <img src="vignettes/penalty.webp?v=1" alt="" loading="lazy">
+        <div class="txt"><h2>PENALTYS FOUS<span class="neuf">NOUVEAU</span></h2><span class="meta">Chacun son tour · 1 à 4 joueurs</span><span class="desc">Tirez en glissant le doigt, plongez pour arrêter. Qui sera le meilleur buteur ?</span><span class="jouer">Jouer</span></div>
       </button>
-      <button class="jeu pull" data-jeu="pull">
-        <img src="vignettes/pull.webp?v=3" alt="" loading="lazy">
-        <div class="txt"><h2>PULL !</h2><span class="meta">Ball-trap · 1 à 4 joueurs</span><span class="desc">Visez en bougeant votre téléphone et cassez un maximum de plateaux.</span><span class="jouer">Jouer</span></div>
+        <button class="jeu chamboule" data-jeu="chamboule">
+        <img src="vignettes/chamboule.webp?v=1" alt="" loading="lazy">
+        <div class="txt"><h2>CHAMBOULE-TOUT</h2><span class="meta">Chacun son tour · 1 à 4 joueurs</span><span class="desc">Trois balles pour faire tomber toute la pyramide. Visez la dorée !</span><span class="jouer">Jouer</span></div>
       </button>
-      <button class="jeu barillet" data-jeu="barillet">
-        <img src="vignettes/barillet.webp?v=3" alt="" loading="lazy">
-        <div class="txt"><h2>BARILLET</h2><span class="meta">Autour de la table · 2 à 4 joueurs</span><span class="desc">Le risque monte à chaque tir. Un seul joker pour tout remettre à zéro !</span><span class="jouer">Jouer</span></div>
-      </button>
-      <button class="jeu peche" data-jeu="peche">
-        <img src="vignettes/peche.webp?v=3" alt="" loading="lazy">
-        <div class="txt"><h2>LA PÊCHE</h2><span class="meta">Au bord de l'étang · 1 à 4 joueurs</span><span class="desc">Lancez d'un geste, ferrez quand ça mord, moulinez sans casser la ligne.</span><span class="jouer">Jouer</span></div>
-      </button>
-      <button class="jeu bowling" data-jeu="bowling">
+        <button class="jeu bowling" data-jeu="bowling">
         <img src="vignettes/bowling.webp?v=3" alt="" loading="lazy">
         <div class="txt"><h2>BOWLING FOU</h2><span class="meta">À tour de rôle · 1 à 4 joueurs</span><span class="desc">Lancez la boule du bout du doigt… et survivez aux manches folles.</span><span class="jouer">Jouer</span></div>
       </button>
-    </section>
+        <button class="jeu pull" data-jeu="pull">
+        <img src="vignettes/pull.webp?v=3" alt="" loading="lazy">
+        <div class="txt"><h2>PULL !</h2><span class="meta">Ball-trap · 1 à 4 joueurs</span><span class="desc">Visez en bougeant votre téléphone et cassez un maximum de plateaux.</span><span class="jouer">Jouer</span></div>
+      </button>
+        <button class="jeu tennis" data-jeu="tennis">
+        <img src="vignettes/tennis.webp?v=3" alt="" loading="lazy">
+        <div class="txt"><h2>TENNIS</h2><span class="meta">Court central · 1 à 4 joueurs</span><span class="desc">Simple ou double : balancez le téléphone comme une raquette.</span><span class="jouer">Jouer</span></div>
+      </button>
+      </div></section>
+      <section class="rangee duels" aria-label="Duels et suspense"><h3>Duels et suspense<small>Poussez, tirez, tenez vos nerfs</small></h3><div class="cartes">
+        <button class="jeu sumo" data-jeu="sumo">
+        <img src="vignettes/sumo.webp?v=1" alt="" loading="lazy">
+        <div class="txt"><h2>SUMO BANQUISE</h2><span class="meta">Sur la glace · 1 à 4 joueurs</span><span class="desc">Ça glisse ! Chargez pour pousser les autres à l'eau. La banquise fond…</span><span class="jouer">Jouer</span></div>
+      </button>
+        <button class="jeu laser" data-jeu="laser">
+        <img src="vignettes/laser.webp?v=3" alt="" loading="lazy">
+        <div class="txt"><h2>ZONE LASER</h2><span class="meta">Arène de nuit · 1 à 4 joueurs</span><span class="desc">Cachez-vous, puis sortez laser en main. Le dernier debout gagne.</span><span class="jouer">Jouer</span></div>
+      </button>
+        <button class="jeu barillet" data-jeu="barillet">
+        <img src="vignettes/barillet.webp?v=3" alt="" loading="lazy">
+        <div class="txt"><h2>BARILLET</h2><span class="meta">Autour de la table · 2 à 4 joueurs</span><span class="desc">Le risque monte à chaque tir. Un seul joker pour tout remettre à zéro !</span><span class="jouer">Jouer</span></div>
+      </button>
+        <button class="jeu peche" data-jeu="peche">
+        <img src="vignettes/peche.webp?v=3" alt="" loading="lazy">
+        <div class="txt"><h2>LA PÊCHE</h2><span class="meta">Au bord de l'étang · 1 à 4 joueurs</span><span class="desc">Lancez d'un geste, ferrez quand ça mord, moulinez sans casser la ligne.</span><span class="jouer">Jouer</span></div>
+      </button>
+      </div></section>
+    </div>
     </div>
     <div class="row outils"><button id="souris" class="sec">Jouer à la souris</button><button id="plein" class="sec">Plein écran</button></div>
   </section>
@@ -693,7 +813,8 @@ body[data-jeu=menu] #aurore{display:block}
   <section id="fin" aria-label="Résultats">
     <h2>Résultats</h2>
     <div id="podium"></div>
-    <div class="row"><button id="rejouer">Rejouer</button><button class="sec vers-menu">Menu</button></div>
+    <div class="s-bande"></div>
+    <div class="row"><button id="rejouer">Rejouer</button><button class="sec vers-menu" id="fin-menu">Menu</button></div>
   </section>
   <section id="annonce" aria-label="Le jeu choisi">
     <div class="petit">Le vote a parlé</div>
@@ -702,6 +823,16 @@ body[data-jeu=menu] #aurore{display:block}
     <div class="score"></div>
     <div class="fans"></div>
     <div class="compte">3</div>
+  </section>
+  <section id="soiree" aria-label="La soirée">
+    <div class="confettis"></div>
+    <div class="petit"></div>
+    <h2></h2>
+    <div class="champion"><img alt=""></div>
+    <div class="prog"></div>
+    <div class="classe"></div>
+    <div class="pied"></div>
+    <div class="boutons"><button id="s-encore">Nouvelle soirée</button><button class="sec" id="s-menu">Menu</button></div>
   </section>
   <section id="vestiaire" aria-label="Le vestiaire">
     <h2>LE VESTIAIRE</h2>
@@ -721,6 +852,6 @@ window.addEventListener('unhandledrejection', (ev) => window.onerror(String(ev.r
 <script src="lib/qrcode.js?v=11"></script>
 <script src="reseau.js?v=11"></script>
 <script src="perso-options.js?v=11"></script>
-<script type="module" src="hote.js?v=21"></script>
+<script type="module" src="hote.js?v=24"></script>
 </body>
 </html>

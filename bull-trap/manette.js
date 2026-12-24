@@ -126,6 +126,20 @@
       vibre([40, 40, 80]);
       info(d.pts === 2 ? 'DOUBLÉ ! +2' : d.pts ? 'Touché ! +1' : 'Touché !');
     }
+    if (d.t === 'soiree') {
+      if (d.etape === 'debut') { voile('SOIRÉE !', (d.texte || '') + '. Regardez la télé !'); vibre([30, 60, 30, 60, 120]); return; }
+      if (d.etape === 'jeu') {
+        voile(d.rang === 1 ? '1er' : d.rang + 'e', `Soirée, jeu ${d.k} sur ${d.n} : +${d.gain} points, ${d.pts} au total.`, true);
+        $('#vRejouer').textContent = d.dernier ? 'Le champion !' : 'Jeu suivant'; $('#vMenu').textContent = 'Arrêter la soirée';
+      }
+      if (d.etape === 'fin') {
+        voile(d.rang === 1 ? 'CHAMPION !' : d.rang + 'e', d.texte || '', true);
+        $('#vRejouer').textContent = 'Nouvelle soirée'; $('#vMenu').textContent = 'Menu';
+        if (d.rang === 1) vibre([60, 60, 60, 60, 200]);
+      }
+      const av = $('#vAv'); if (av && monPortrait) { av.src = monPortrait; av.style.display = ''; }
+      return;
+    }
     if (d.t === 'resultat') {
       voile(d.rang === 1 ? '1er' : d.rang + 'e', d.texte || '', true);
       const av = $('#vAv'); if (av && monPortrait) { av.src = monPortrait; av.style.display = ''; }
@@ -180,6 +194,7 @@
     $('#vGrand').textContent = grand || '';
     $('#vTexte').textContent = texte || '';
     $('#vRejouer').style.display = boutons ? '' : 'none';
+    $('#vRejouer').textContent = 'Rejouer'; $('#vMenu').textContent = 'Menu';
     $('#vMenu').style.display = boutons ? '' : 'none';
   }
   $('#vRejouer').onclick = () => { envoyer({ t: 'lancer' }); voile(''); };

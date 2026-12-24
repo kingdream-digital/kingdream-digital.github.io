@@ -131,6 +131,8 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
 .choix button{position:relative;overflow:hidden;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;padding:18px;border-radius:22px;font-size:38px;gap:4px}
 .choix button span{font:800 15px Nunito,sans-serif;opacity:.9}
 .choix svg{position:absolute;right:16px;top:12px;width:42%;height:52%;pointer-events:none}
+.choix .soiree{flex:none;min-height:96px;background:radial-gradient(ellipse 80% 90% at 100% 0,#ff3fb4aa,transparent 70%),linear-gradient(135deg,#8b3dff,#4a1a8a);box-shadow:0 8px 0 #2a0e55;color:#ffc21a}
+.choix .soiree span{color:#fff}
 .choix .pull{background:linear-gradient(#2a7fe0 0 55%,#56b332 55%);box-shadow:0 8px 0 #2b6e22}
 .choix .barillet{background:linear-gradient(#2e1a10 0 55%,#1f8a50 55%);box-shadow:0 8px 0 #0d4426}
 .choix .peche{background:linear-gradient(#7fd0ea,#2a8cc0 55%,#1673b8 55%);box-shadow:0 8px 0 #0d3f63}
@@ -524,6 +526,7 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
   <p>Le jeu qui a le plus de voix se lance sur la télé. <span id="vote-info"></span></p>
   <button class="sec" id="m-perso">Changer mon personnage</button>
   <div class="choix">
+    <button class="soiree" data-choix="soiree"><svg viewBox="0 0 120 80" aria-hidden="true"><g stroke="#fff" stroke-width="3"><rect x="20" y="22" width="40" height="28" rx="5" fill="#36e3ff" transform="rotate(-14 40 36)"/><rect x="62" y="22" width="40" height="28" rx="5" fill="#ff3fb4" transform="rotate(14 82 36)"/><rect x="40" y="16" width="40" height="28" rx="5" fill="#ffc21a"/></g><path d="M52 62l8-6 8 6-3-9 7-5h-9l-3-8-3 8h-9l7 5z" fill="#fff"/></svg>MODE SOIRÉE<span>Plusieurs jeux d'affilée et un champion !</span></button>
     <button class="nage" data-choix="nage"><svg viewBox="0 0 120 80" aria-hidden="true"><rect x="6" y="30" width="108" height="44" rx="6" fill="#39d0ff"/><g stroke="#fff" stroke-width="3" stroke-dasharray="5 4"><path d="M8 45h104M8 60h104"/></g><circle cx="48" cy="38" r="8" fill="#ffd36a" stroke="#06202e" stroke-width="2"/><path d="M58 40q14-14 26 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M30 40q6-4 10 0" stroke="#fff" stroke-width="3" fill="none"/><circle cx="96" cy="18" r="7" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="106" cy="8" r="4" fill="none" stroke="#fff" stroke-width="2"/></svg>COURSE À LA NAGE<span>Plongez et respirez !</span></button>
     <button class="penalty" data-choix="penalty"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M22 50V14h76v36" fill="none" stroke="#fff" stroke-width="4"/><path d="M26 18h68v30H26z" fill="none" stroke="#ffffff55" stroke-width="1" stroke-dasharray="3 3"/><path d="M60 74Q70 40 84 26" stroke="#ffd36a" stroke-width="3" fill="none" stroke-dasharray="5 4"/><circle cx="84" cy="26" r="7" fill="#fff" stroke="#ff4fb4" stroke-width="3"/><circle cx="40" cy="36" r="8" fill="#2f7de1"/></svg>PENALTYS FOUS<span>Tirez, plongez !</span></button>
     <button class="statues" data-choix="statues"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M30 22a30 26 0 0 1 60 0z" fill="#ff4fb4" opacity=".85"/><text x="60" y="20" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="13" fill="#fff">1,2,3</text><g stroke="#160a2e" stroke-width="2"><circle cx="30" cy="58" r="8" fill="#e8433a"/><circle cx="52" cy="48" r="8" fill="#2f7de1"/><circle cx="74" cy="62" r="8" fill="#f2a900"/><circle cx="94" cy="52" r="8" fill="#8b4fd8"/></g><path d="M14 72h92" stroke="#fff" stroke-width="3" stroke-dasharray="6 5"/></svg>1, 2, 3… BOOMIX !<span>Courez… et STATUE !</span></button>
@@ -716,7 +719,7 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
 <script src="perso-options.js?v=11"></script>
 <script src="boomix/lama.js?v=2"></script>
 <script>BoomixLama.creer(document.getElementById('logo-mini'));</script>
-<script src="manette.js?v=19"></script>
+<script src="manette.js?v=20"></script>
 <script>
 // L'intro de la manette : bienvenue, chargement (tac, tac…), BOUM ! puis le prénom.
 (() => {
