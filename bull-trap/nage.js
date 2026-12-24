@@ -4,9 +4,9 @@
 // le même bras deux fois on patauge. Et il faut penser à RESPIRER, sinon on boit la tasse.
 // Une, deux ou quatre longueurs, avec virage au mur. Le premier qui touche le mur d'arrivée gagne.
 // Les nageurs viennent de la bibliothèque de gestes (même caméra orthographique que le décor).
-import { $, COULEURS, rnd, pick, SON, audio } from './commun.js?v=11';
-import { medaillon } from './mascotte.js?v=11';
-import { plancheDe } from './perso.js?v=11';
+import { $, COULEURS, rnd, pick, SON, audio, habiller } from './commun.js?v=12';
+import { medaillon } from './mascotte.js?v=12';
+import { plancheDe } from './perso.js?v=12';
 
 const TAU = Math.PI * 2;
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -52,6 +52,7 @@ const SONS = {
   mur: () => { sonOsc(660, 990, .18, .15, 'triangle'); },
   arrivee: () => { [523, 659, 784, 1046, 1318].forEach((f, i) => sonOsc(f, f, .2, i === 4 ? .7 : .14, 'triangle', i * .09)); },
 };
+habiller('nage', SONS, { plouf: (fort = 1) => ({ vol: Math.min(1, .8 * fort) }), bras: () => ({ vol: .55 }), respire: () => ({ vol: .6 }) });
 
 export function creerNage(hote) {
   const fond = document.createElement('div');

@@ -4,9 +4,9 @@
 // il se retourne : il faut être figé. Celui qui bouge encore tombe et repart du départ.
 // Le premier qui franchit la ligne d'arrivée gagne la manche.
 // Les personnages viennent de la bibliothèque de gestes (même caméra orthographique que le décor).
-import { $, COULEURS, rnd, pick, SON, audio } from './commun.js?v=11';
-import { medaillon } from './mascotte.js?v=11';
-import { plancheDe } from './perso.js?v=11';
+import { $, COULEURS, rnd, pick, SON, audio, habiller } from './commun.js?v=12';
+import { medaillon } from './mascotte.js?v=12';
+import { plancheDe } from './perso.js?v=12';
 
 const TAU = Math.PI * 2;
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -48,6 +48,7 @@ const SONS = {
   pas: (c) => sonBruit(c ? 900 : 700, 3, .06, .04, 'bandpass'),
   arrivee: () => { [523, 659, 784, 1046, 1318].forEach((f, i) => sonOsc(f, f, .2, i === 4 ? .7 : .14, 'triangle', i * .09)); },
 };
+habiller('statues', SONS, { mot: (i) => ({ v: i }), pas: () => ({ vol: .45, ecart: 60 }) });
 
 export function creerStatues(hote) {
   const fond = document.createElement('div');

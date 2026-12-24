@@ -5,9 +5,9 @@
 // (la bouée crève, on repart de la dernière bouée), les rochers et les berges.
 // Décor, bouée, mascottes et fumée pré-rendus dans Blender (caméra orthographique basse, 32°) :
 // Canvas 2D, sans 3D.
-import { $, COULEURS, rnd, pick, SON } from './commun.js?v=11';
-import { medaillon } from './mascotte.js?v=11';
-import { plancheDe } from './perso.js?v=11';
+import { $, COULEURS, rnd, pick, SON, jouer } from './commun.js?v=12';
+import { medaillon } from './mascotte.js?v=12';
+import { plancheDe } from './perso.js?v=12';
 
 const TAU = Math.PI * 2;
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -299,7 +299,7 @@ export function creerRaft(hote) {
         if (vn < 0) { choc = Math.max(choc, -vn); R.vx -= 1.5 * vn * nx; R.vy -= 1.5 * vn * ny; }
       }
     }
-    if (choc > .6) { SON.rebond(); R.sec = .15; }
+    if (choc > .6) { if (!jouer('raft.choc', { vol: .9 })) SON.rebond(); R.sec = .15; }
     if (R.inv <= 0 && !S.immortel) for (const r of C.ronces) if (distRonce(r, R.x, R.y) < R_RONCE) { crever(); return; }
     // bouées : points de reprise
     while (S.bouee < C.bouees.length && R.y > C.bouees[S.bouee]) {

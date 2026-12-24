@@ -3,9 +3,9 @@
 // et se fendent) : une rangée, une croix, les bords, toutes les dalles sombres d'un coup… On court
 // (joystick), on SAUTE par-dessus les trous et on POUSSE les autres. Le dernier debout gagne la manche.
 // Les personnages viennent de la bibliothèque de gestes (même caméra orthographique que le décor).
-import { $, COULEURS, rnd, pick, SON, audio } from './commun.js?v=11';
-import { medaillon } from './mascotte.js?v=11';
-import { plancheDe } from './perso.js?v=11';
+import { $, COULEURS, rnd, pick, SON, audio, habiller } from './commun.js?v=12';
+import { medaillon } from './mascotte.js?v=12';
+import { plancheDe } from './perso.js?v=12';
 
 const TAU = Math.PI * 2;
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -52,6 +52,7 @@ const SONS = {
   remonte: () => { sonOsc(70, 140, .16, .6, 'sine'); },
   bulle: () => { sonOsc(rnd(120, 220), rnd(50, 80), .05, .16, 'sine'); },
 };
+habiller('lave', SONS, { choc: (f = 1) => ({ vit: f }), bulle: () => ({ vol: .5 }) });
 
 export function creerLave(hote) {
   const fond = document.createElement('div');

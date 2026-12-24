@@ -4,9 +4,9 @@
 //    une fois sur les murs. 3 vies, la zone se réduit, le dernier debout gagne la manche.
 // Joystick + bouton FEU sur le téléphone ; l'ordinateur complète la partie.
 // Images pré-rendues (arène, mascottes en 8 directions) : Canvas 2D, marche sans 3D.
-import { $, COULEURS, rnd, pick, SON, audio, majSon } from './commun.js?v=11';
-import { medaillon } from './mascotte.js?v=11';
-import { plancheDe } from './perso.js?v=11';
+import { $, COULEURS, rnd, pick, SON, audio, majSon } from './commun.js?v=12';
+import { medaillon } from './mascotte.js?v=12';
+import { plancheDe } from './perso.js?v=12';
 
 const TAU = Math.PI * 2;
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));

@@ -7,16 +7,24 @@ export const STYLES = ['pics', 'meche', 'boucles', 'chignon'];
 export const rnd = (a, b) => a + Math.random() * (b - a);
 export const pick = (a) => a[(Math.random() * a.length) | 0];
 
-// ---------- Audio synthétisé (aucun fichier) ----------
+// ---------- Audio ----------
+// Les bruitages et les musiques sont des fichiers (sons/, calculés par Jeux/boomix-outils/sons :
+// modèles physiques en Python, instruments FluidR3 sous licence MIT). Tant qu'un fichier n'est
+// pas chargé, on joue à sa place l'ancien son synthétisé ci-dessous.
 let AC = null, bruit = null;
-export function audio() {
+function contexte() {
   if (!AC) {
     try {
       AC = new (window.AudioContext || window.webkitAudioContext)();
       bruit = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
       const d = bruit.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      AC.onstatechange = () => { if (AC.state === 'running') relancerMusique(); };
     } catch { return null; }
   }
+  return AC;
+}
+export function audio() {
+  if (!contexte()) return null;
   if (AC.state === 'suspended') AC.resume();
   return AC.state === 'running' ? AC : null;
 }
@@ -37,7 +45,7 @@ function sonOsc(f, f2, vol, dur, type = 'sine', retard = 0) {
   const g = a.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
   o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur);
 }
-export const SON = {
+const SYNTH = {
   tir: () => { sonBruit(2400, .7, .9, .45, 'lowpass', 250); sonOsc(110, 35, .8, .22); },
   lance: () => { sonOsc(180, 60, .35, .12, 'triangle'); sonBruit(900, 1, .15, .15, 'bandpass'); },
   casse: () => { sonBruit(3200, 1.2, .7, .16, 'bandpass'); sonBruit(1400, 2, .35, .25, 'bandpass'); },
@@ -68,6 +76,142 @@ export const SON = {
   arrivee: () => { sonOsc(784, 784, .16, .14, 'triangle'); sonOsc(1175, 1175, .16, .3, 'triangle', .1); sonOsc(1568, 1568, .06, .35, 'sine', .1); },
   rigole: () => [392, 370, 349, 262].forEach((f, i) => sonOsc(f, f * .97, .18, i === 3 ? .7 : .25, 'triangle', i * .28)),
 };
+
+const VS = '?v=1';
+let INDEX = null;
+const indexPret = fetch('sons/index.json' + VS).then((r) => r.json()).then((j) => (INDEX = j)).catch(() => null);
+const tampons = new Map();   // url -> AudioBuffer, ou la promesse de son chargement, ou null (échec)
+function chargerTampon(u) {
+  if (tampons.has(u)) return tampons.get(u);
+  const c = contexte(); if (!c) return null;
+  const p = fetch(u).then((r) => { if (!r.ok) throw new Error(u); return r.arrayBuffer(); })
+    .then((b) => new Promise((ok, ko) => c.decodeAudioData(b, ok, ko)))
+    .then((t) => { tampons.set(u, t); return t; }, () => { tampons.set(u, null); return null; });
+  tampons.set(u, p);
+  return p;
+}
+const urlSon = (nom, i) => `sons/${nom.replace('.', '-')}_${i}.mp3${VS}`;
+// charge d'avance les bruitages communs (jeu = '') ou ceux d'un jeu
+export function prechargerSons(jeu = '') {
+  indexPret.then(() => {
+    if (!INDEX) return;
+    for (const [nom, nb] of Object.entries(INDEX)) {
+      if (nom === 'musique' || (nom.includes('.') ? nom.split('.')[0] : '') !== jeu) continue;
+      for (let i = 0; i < nb; i++) chargerTampon(urlSon(nom, i));
+    }
+  });
+}
+let BUS = null, BUS_MUS = null, voix = 0;
+function bus(a) {
+  if (!BUS) {
+    // un compresseur doux en sortie : vingt quilles et une foule en même temps ne saturent pas
+    const comp = a.createDynamicsCompressor();
+    comp.threshold.value = -12; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = .003; comp.release.value = .2;
+    comp.connect(a.destination);
+    BUS = a.createGain(); BUS.gain.value = .95; BUS.connect(comp);
+    BUS_MUS = a.createGain(); BUS_MUS.gain.value = musiqueCoupee() ? 0 : VOL_MUS; BUS_MUS.connect(comp);
+  }
+  return BUS;
+}
+const derniers = new Map();   // nom -> { t, i } : pas deux fois de suite la même variante, ni le même son en rafale
+// joue le bruitage « nom » (o : v = variante, vol, vit = vitesse de lecture, retard en s).
+// Renvoie false si le fichier n'est pas encore là (l'appelant joue alors le son synthétisé).
+export function jouer(nom, o = {}) {
+  if (!INDEX || !INDEX[nom]) return false;
+  const a = audio(); if (!a) return true;
+  const nb = INDEX[nom], d = derniers.get(nom), now = performance.now();
+  if (d && now - d.t < (o.ecart ?? 30)) return true;
+  let i = o.v ?? ((Math.random() * nb) | 0);
+  if (o.v == null && nb > 1 && d && i === d.i) i = (i + 1 + ((Math.random() * (nb - 1)) | 0)) % nb;
+  i = Math.min(nb - 1, Math.max(0, i));
+  const t = tampons.get(urlSon(nom, i));
+  if (!(t instanceof AudioBuffer)) { chargerTampon(urlSon(nom, i)); return false; }
+  if (voix > 28) return true;
+  derniers.set(nom, { t: now, i });
+  const src = a.createBufferSource(); src.buffer = t;
+  src.playbackRate.value = o.vit || 1;
+  const g = a.createGain(); g.gain.value = o.vol ?? 1;
+  src.connect(g).connect(bus(a));
+  voix++; src.onended = () => { voix--; g.disconnect(); };
+  src.start(a.currentTime + (o.retard || 0));
+  return true;
+}
+// les sons communs : ce que chaque appel veut dire en fichier (variante, volume, vitesse)
+const REGLES = {
+  bip: (f = 660) => (f >= 300 ? { vit: f / 880, vol: .55 } : null),
+  prout: (h = 1) => ({ vit: h }),
+  frappe: (p = .6) => ({ vol: .45 + .55 * Math.min(1, p) }),
+  quilles: (n = 0) => ({ nom: n <= 0 ? 'quille' : n < 4 ? 'quilles_peu' : n < 8 ? 'quilles_beaucoup' : 'quilles_strike', vol: n <= 0 ? .55 : 1, ecart: n <= 0 ? 45 : 120 }),
+  rebond: () => ({ vol: .8 }),
+  cliquet: () => ({ vol: .7, ecart: 20 }),
+  roulement: () => ({ vol: .9 }),
+  bravo: () => ({ vol: .8 }),
+  vague: () => ({ vol: .6 }),
+};
+export const SON = {};
+for (const k of new Set([...Object.keys(SYNTH), 'quilles'])) {
+  SON[k] = (...a) => {
+    const r = REGLES[k] ? REGLES[k](...a) : {};
+    if (r && jouer(r.nom || k, r)) return;
+    SYNTH[k]?.(...a);
+  };
+}
+// les sons propres à un jeu : chaque SONS.x du jeu passe par le fichier « jeu.x » s'il existe
+// (ses fichiers sont chargés quand on entre dans le jeu : prechargerSons(jeu), appelé par l'hôte)
+export function habiller(jeu, SONS, regles = {}) {
+  for (const k of Object.keys(SONS)) {
+    const synth = SONS[k];
+    SONS[k] = (...a) => {
+      const r = regles[k] ? regles[k](...a) : {};
+      if (r && jouer(jeu + '.' + k, r)) return;
+      synth(...a);
+    };
+  }
+  return SONS;
+}
+
+// ---------- Musique d'ambiance : une boucle par jeu, fondu enchaîné ----------
+const VOL_MUS = .3;
+let musVoulue = null, musJouee = null;   // musJouee : { nom, src, g }
+const musiqueCoupee = () => { try { return localStorage.getItem('boomix-musique') === 'non'; } catch { return false; } };
+export function musique(nom) { musVoulue = nom; relancerMusique(); }
+function relancerMusique() {
+  const nom = musVoulue;
+  indexPret.then(async () => {
+    const M = INDEX && INDEX.musique;
+    if (!M || nom !== musVoulue) return;
+    if (!M[nom]) { arreterMusique(); return; }
+    if (musJouee && musJouee.nom === nom) return;
+    const t = await chargerTampon(`sons/musique/${nom}.mp3${VS}`);
+    const a = audio();
+    if (!t || !a || nom !== musVoulue || (musJouee && musJouee.nom === nom)) return;
+    arreterMusique();
+    bus(a);
+    const [deb, dur] = M[nom];
+    const src = a.createBufferSource(); src.buffer = t;
+    src.loop = true; src.loopStart = deb; src.loopEnd = deb + dur;
+    const g = a.createGain(); g.gain.setValueAtTime(0, a.currentTime); g.gain.linearRampToValueAtTime(1, a.currentTime + 1.4);
+    src.connect(g).connect(BUS_MUS);
+    src.start(a.currentTime + .05, deb);
+    musJouee = { nom, src, g };
+  });
+}
+function arreterMusique() {
+  if (!musJouee || !AC) return;
+  const { src, g } = musJouee, t = AC.currentTime;
+  g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 1);
+  src.stop(t + 1.05);
+  musJouee = null;
+}
+// la touche M (ou le bouton ♪) coupe ou remet la musique ; le choix est gardé sur la télé
+export function basculerMusique() {
+  const coupee = !musiqueCoupee();
+  try { localStorage.setItem('boomix-musique', coupee ? 'non' : 'oui'); } catch {}
+  if (BUS_MUS && AC) BUS_MUS.gain.setTargetAtTime(coupee ? 0 : VOL_MUS, AC.currentTime, .15);
+  return !coupee;
+}
+addEventListener('keydown', (e) => { if ((e.key === 'm' || e.key === 'M') && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) basculerMusique(); });
+prechargerSons('');
 const btnSon = $('#son');
 export function majSon() { if (btnSon) btnSon.style.display = AC && AC.state === 'running' ? 'none' : ''; }
 addEventListener('pointerdown', () => { audio(); setTimeout(majSon, 100); }, true);

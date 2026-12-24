@@ -3,9 +3,9 @@
 // téléphone) et le bouton BOUM fait une charge qui envoie valser les autres. Toutes les 9 secondes,
 // la banquise fond et rétrécit. Celui qui tombe à l'eau est éliminé ; le dernier dessus gagne la manche.
 // Images pré-rendues (mer, 6 étapes de banquise, personnages en 8 directions) : Canvas 2D, sans 3D.
-import { $, COULEURS, rnd, pick, SON, audio } from './commun.js?v=11';
-import { medaillon } from './mascotte.js?v=11';
-import { plancheDe } from './perso.js?v=11';
+import { $, COULEURS, rnd, pick, SON, audio, habiller } from './commun.js?v=12';
+import { medaillon } from './mascotte.js?v=12';
+import { plancheDe } from './perso.js?v=12';
 
 const TAU = Math.PI * 2;
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -45,6 +45,7 @@ const SONS = {
   choc: (f = 1) => { sonOsc(150 * f, 70, .45, .18, 'sine'); sonBruit(900, 1.2, .35, .12, 'lowpass'); },
   charge: () => { sonBruit(1400, .8, .2, .25, 'bandpass'); sonOsc(300, 520, .08, .18, 'triangle'); },
 };
+habiller('sumo', SONS, { choc: (f = 1) => ({ vit: f }), grince: () => ({ vol: .6 }) });
 
 export function creerSumo(hote) {
   const fond = document.createElement('div');

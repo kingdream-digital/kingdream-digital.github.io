@@ -5,9 +5,9 @@
 // magique lance un sort au joueur en tête (+3 briques, commandes inversées, brouillard).
 // Le premier arrivé en bas gagne la course ; classement 1, 2, 3, 4, et des points sur plusieurs courses.
 // Images pré-rendues dans Blender (décor, briques, personnages au marteau) : Canvas 2D, sans 3D.
-import { $, COULEURS, rnd, pick, SON, audio } from './commun.js?v=11';
-import { medaillon } from './mascotte.js?v=11';
-import { plancheDe } from './perso.js?v=11';
+import { $, COULEURS, rnd, pick, SON, audio, habiller } from './commun.js?v=12';
+import { medaillon } from './mascotte.js?v=12';
+import { plancheDe } from './perso.js?v=12';
 
 const TAU = Math.PI * 2;
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -52,6 +52,7 @@ const SONS = {
   magie: () => { for (let i = 0; i < 6; i++) sonOsc(500 + i * 160, 900 + i * 200, .07, .14, 'sine', i * .05); },
   pop: () => { sonOsc(260, 520, .2, .12, 'triangle'); },
 };
+habiller('totem', SONS, {});
 
 export function creerTotem(hote) {
   const fond = document.createElement('div');

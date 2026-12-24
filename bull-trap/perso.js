@@ -4,7 +4,7 @@
 // les tissus, un masque de motif (R = pois, V = rayures, B = carreaux). La télé multiplie l'ombre
 // par les couleurs choisies, pixel par pixel, puis empile les pièces. Pas de 3D, que du canvas 2D.
 const DOSSIER = 'perso/';
-const V = '?v=11';
+const V = '?v=12';
 let meta = null, metaP = null;
 const pieces = new Map();   // id -> Promise<{x,y,w,h,ombre:ImageData,masque:Uint8ClampedArray,mw}>
 const teintes = new Map();  // id|couleurs -> canvas colorié (petit cache)
@@ -144,8 +144,11 @@ async function brut(jeu, id, motif) {
   if (motif) L.push(image(dos + '_p.webp' + V));
   const [o, m, p] = await Promise.all(L);
   const b = { o: donnees(o), m: donnees(m).data, p: p ? donnees(p).data : null };
+  b.poids = b.o.data.length * (p ? 3 : 2);
   bruts.set(cle, b);
-  if (bruts.size > 4) bruts.delete(bruts.keys().next().value);
+  // on garde les plus récents tant qu'ils tiennent dans ~180 Mo (les atlas des corps sont gros)
+  let total = 0; for (const x of bruts.values()) total += x.poids;
+  while (bruts.size > 1 && total > 180e6) { const k = bruts.keys().next().value; total -= bruts.get(k).poids; bruts.delete(k); }
   return b;
 }
 function teinterAtlas(b, R, c1, c2, motif) {

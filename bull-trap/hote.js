@@ -1,24 +1,24 @@
 // BOOMIX : la télé est l'hôte. Elle gère la connexion des téléphones, la liste
 // des joueurs, le menu et le passage d'un jeu à l'autre (les téléphones restent connectés).
-import { $, COULEURS, pick, audio, majSon, SON } from './commun.js?v=11';
-import { creerPull } from './pull.js?v=11';
-import { creerBarillet } from './barillet.js?v=12';
-import { creerPeche } from './peche.js?v=12';
-import { creerBowling } from './bowling.js?v=12';
-import { creerTennis } from './tennis.js?v=12';
-import { creerLaser } from './laser.js?v=11';
-import { creerRaft } from './raft.js?v=11';
-import { creerSumo } from './sumo.js?v=3';
-import { creerTotem } from './totem.js?v=3';
-import { creerLave } from './lave.js?v=2';
-import { creerChamboule } from './chamboule.js?v=1';
-import { creerStatues } from './statues.js?v=2';
-import { creerNage } from './nage.js?v=2';
-import { creerPenalty } from './penalty.js?v=2';
-import { creerGribouille } from './gribouille.js?v=1';
-import { creerRodeo } from './rodeo.js?v=2';
-import { chargerMascotte, urlBuste } from './mascotte.js?v=11';
-import { vitrine, chargerMeta, infos, definirPerso, prechargerJeu, oublierJeu } from './perso.js?v=11';
+import { $, COULEURS, pick, audio, majSon, SON, musique, prechargerSons, basculerMusique } from './commun.js?v=12';
+import { creerPull } from './pull.js?v=12';
+import { creerBarillet } from './barillet.js?v=13';
+import { creerPeche } from './peche.js?v=13';
+import { creerBowling } from './bowling.js?v=13';
+import { creerTennis } from './tennis.js?v=13';
+import { creerLaser } from './laser.js?v=12';
+import { creerRaft } from './raft.js?v=12';
+import { creerSumo } from './sumo.js?v=4';
+import { creerTotem } from './totem.js?v=4';
+import { creerLave } from './lave.js?v=3';
+import { creerChamboule } from './chamboule.js?v=2';
+import { creerStatues } from './statues.js?v=3';
+import { creerNage } from './nage.js?v=3';
+import { creerPenalty } from './penalty.js?v=3';
+import { creerGribouille } from './gribouille.js?v=2';
+import { creerRodeo } from './rodeo.js?v=3';
+import { chargerMascotte, urlBuste } from './mascotte.js?v=12';
+import { vitrine, chargerMeta, infos, definirPerso, prechargerJeu, oublierJeu } from './perso.js?v=12';
 chargerMascotte();
 chargerMeta().then((m) => { $('#vestiaire').style.setProperty('--pied', ((m.h - m.sol) / m.h).toFixed(4)); }).catch(() => {});
 const PERSO = window.PERSO;
@@ -45,6 +45,8 @@ function montrer(id) {
   $('#coin').style.display = id ? 'flex' : 'none';
   document.body.dataset.jeu = id || 'menu';
   majVestiaire();
+  if (id) prechargerSons(id);
+  musique(id || 'menu');
 }
 // le rideau BOOMIX : il couvre l'écran, on change de jeu dessous, puis il s'ouvre
 let enRideau = false;
@@ -90,6 +92,10 @@ document.querySelectorAll('button[data-jeu]').forEach((b) => b.onclick = () => c
 $('#vedette').onclick = () => choisir(vedette.id);
 document.querySelectorAll('.soiree .nbj b').forEach((b) => b.onclick = (e) => { e.stopPropagation(); nbSoiree = +b.dataset.n; document.querySelectorAll('.soiree .nbj b').forEach((x) => x.classList.toggle('on', x === b)); });
 document.querySelectorAll('.vers-menu').forEach((b) => b.onclick = () => { if (!jeu || jeu.peutQuitter()) menu(); });
+const majBoutonMusique = () => { const b = $('#b-musique'); if (b) { let non = false; try { non = localStorage.getItem('boomix-musique') === 'non'; } catch {} b.textContent = '♪ Musique : ' + (non ? 'non' : 'oui'); } };
+majBoutonMusique();
+if ($('#b-musique')) $('#b-musique').onclick = () => { basculerMusique(); majBoutonMusique(); };
+addEventListener('keydown', (e) => { if (e.key === 'm' || e.key === 'M') setTimeout(majBoutonMusique, 0); });
 $('#plein').onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {}); };
 
 // ---------- Le menu : qui joue à quoi ----------

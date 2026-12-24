@@ -3,8 +3,8 @@
 // téléphone en le balançant), la vitesse du geste donne la force, le bon moment donne la précision.
 // Les joueurs se placent seuls. Simple, double, et l'ordinateur complète les équipes.
 // Les images (stade, filet, joueurs animés) sont pré-rendues : le jeu tourne en Canvas 2D partout.
-import { $, COULEURS, rnd, pick, SON, audio, majSon } from './commun.js?v=11';
-import { plancheDe } from './perso.js?v=11';
+import { $, COULEURS, rnd, pick, SON, audio, majSon } from './commun.js?v=12';
+import { plancheDe } from './perso.js?v=12';
 
 const TAU = Math.PI * 2;
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));

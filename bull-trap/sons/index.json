@@ -1,0 +1,165 @@
+{
+"alarme": 1,
+"arrivee": 1,
+"bip": 1,
+"boum": 2,
+"bravo": 3,
+"casse": 3,
+"chamboule.balle": 2,
+"chamboule.fonte": 2,
+"chamboule.lancer": 3,
+"chamboule.pose": 2,
+"chamboule.rate": 2,
+"chamboule.toile": 3,
+"chamboule.tole": 4,
+"clic": 2,
+"cliquet": 3,
+"coin": 1,
+"fanfare": 1,
+"filet": 3,
+"frappe": 6,
+"gribouille.faux": 1,
+"gribouille.presque": 1,
+"gribouille.revele": 1,
+"gribouille.tic": 1,
+"gribouille.trait": 4,
+"gribouille.trouve": 1,
+"lance": 3,
+"laser": 3,
+"lave.bulle": 4,
+"lave.choc": 3,
+"lave.chute": 2,
+"lave.craque": 3,
+"lave.dash": 3,
+"lave.plongeon": 2,
+"lave.remonte": 1,
+"lave.saut": 3,
+"musique": {
+"barillet": [
+0.5,
+40.0
+],
+"bowling": [
+0.5,
+29.09091
+],
+"chamboule": [
+0.5,
+25.6
+],
+"gribouille": [
+0.5,
+33.10345
+],
+"laser": [
+0.5,
+27.42857
+],
+"lave": [
+0.5,
+30.96773
+],
+"menu": [
+0.5,
+32.54238
+],
+"nage": [
+0.5,
+34.28571
+],
+"peche": [
+0.5,
+41.73914
+],
+"penalty": [
+0.5,
+30.0
+],
+"pull": [
+0.5,
+30.47619
+],
+"raft": [
+0.5,
+32.0
+],
+"rodeo": [
+0.5,
+27.82608
+],
+"statues": [
+0.5,
+35.55556
+],
+"sumo": [
+0.5,
+36.92308
+],
+"tennis": [
+0.5,
+33.10345
+],
+"totem": [
+0.5,
+38.4
+]
+},
+"nage.arrivee": 1,
+"nage.bras": 6,
+"nage.faux": 1,
+"nage.glouglou": 3,
+"nage.marques": 1,
+"nage.mur": 2,
+"nage.plouf": 2,
+"nage.respire": 4,
+"nage.sifflet": 1,
+"ouf": 1,
+"pan": 2,
+"penalty.arret": 3,
+"penalty.filet": 3,
+"penalty.foule": 2,
+"penalty.frappe": 4,
+"penalty.oh": 2,
+"penalty.poteau": 2,
+"penalty.sifflet": 1,
+"plouf": 3,
+"prout": 10,
+"pschit": 2,
+"quille": 5,
+"quilles_beaucoup": 3,
+"quilles_peu": 3,
+"quilles_strike": 3,
+"raft.choc": 3,
+"rebond": 5,
+"rigole": 1,
+"rodeo.alerte": 1,
+"rodeo.boum": 3,
+"rodeo.depart": 1,
+"rodeo.gagne": 1,
+"rodeo.meuh": 3,
+"rodeo.ruade": 3,
+"rodeo.tenu": 3,
+"rodeo.vitesse": 1,
+"roule": 3,
+"roulement": 1,
+"statues.arrivee": 1,
+"statues.attrape": 2,
+"statues.chute": 3,
+"statues.mot": 4,
+"statues.pas": 6,
+"statues.pouf": 2,
+"statues.tourne": 2,
+"sumo.charge": 3,
+"sumo.choc": 4,
+"sumo.craque": 3,
+"sumo.grince": 3,
+"tir": 2,
+"totem.bois": 4,
+"totem.bong": 1,
+"totem.glace": 3,
+"totem.magie": 2,
+"totem.metal": 3,
+"totem.pop": 3,
+"vague": 2,
+"zap": 3
+}

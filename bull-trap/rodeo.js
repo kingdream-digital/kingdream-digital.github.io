@@ -3,9 +3,9 @@
 // rue de plus en plus vite : on garde l'équilibre en penchant son téléphone (ou en glissant le doigt), et
 // quand le taureau se fige (« ! »), on TIENT bon avant la ruade. Le dernier en selle gagne la manche.
 // Le taureau est rendu sous 11 angles × 5 ruades ; le cavalier vient de la bibliothèque de gestes.
-import { $, COULEURS, rnd, pick, SON, audio } from './commun.js?v=11';
-import { medaillon } from './mascotte.js?v=11';
-import { plancheDe } from './perso.js?v=11';
+import { $, COULEURS, rnd, pick, SON, audio, habiller } from './commun.js?v=12';
+import { medaillon } from './mascotte.js?v=12';
+import { plancheDe } from './perso.js?v=12';
 import { nouveauTaureau, bougerTaureau, equilibre, nouveauCavalier, pilote, niveauVitesse, NIVEAUX, T_ALERTE } from './rodeo_taureau.js?v=1';
 
 const TAU = Math.PI * 2;
@@ -41,6 +41,7 @@ const SONS = {
   vitesse: () => sonOsc(520, 780, .12, .18, 'triangle'),
   gagne: () => { [523, 659, 784, 1046, 1318].forEach((f, i) => sonOsc(f, f, .2, i === 4 ? .7 : .14, 'triangle', i * .09)); },
 };
+habiller('rodeo', SONS, { tenu: () => ({ vol: .5, ecart: 150 }) });
 
 export function creerRodeo(hote) {
   const fond = document.createElement('div');

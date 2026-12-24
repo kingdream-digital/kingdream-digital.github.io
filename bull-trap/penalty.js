@@ -3,9 +3,9 @@
 // hauteur, force, effet) ; le gardien choisit en secret où plonger (6 zones du but). Plus on tire fort,
 // moins c'est précis. Le meilleur buteur gagne (les arrêts départagent).
 // Les personnages viennent de la bibliothèque de gestes (même caméra orthographique que le décor).
-import { $, COULEURS, rnd, pick, SON, audio } from './commun.js?v=11';
-import { medaillon } from './mascotte.js?v=11';
-import { plancheDe } from './perso.js?v=11';
+import { $, COULEURS, rnd, pick, SON, audio, habiller } from './commun.js?v=12';
+import { medaillon } from './mascotte.js?v=12';
+import { plancheDe } from './perso.js?v=12';
 
 const TAU = Math.PI * 2;
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -46,6 +46,7 @@ const SONS = {
   foule: (f = 1) => { sonBruit(900, .35, .3 * f, 2.2, 'bandpass'); sonBruit(1800, .5, .18 * f, 1.8, 'bandpass', .1); },
   oh: () => { sonBruit(500, .6, .25, 1.4, 'bandpass'); sonOsc(220, 160, .08, 1.2, 'sine'); },
 };
+habiller('penalty', SONS, { frappe: (p = .7) => ({ vol: .6 + .4 * p }), foule: (f = 1) => ({ vol: Math.min(1, .75 * f) }) });
 
 export function creerPenalty(hote) {
   const fond = document.createElement('div');

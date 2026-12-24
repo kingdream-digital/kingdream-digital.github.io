@@ -5,9 +5,9 @@
 // faut toucher deux fois…). Les boîtes ont une vraie petite physique : elles volent, tournent, se
 // renversent les unes les autres et tombent derrière la table.
 // Le lanceur vient de la bibliothèque de gestes (même caméra orthographique que le décor), vu de dos.
-import { $, COULEURS, rnd, pick, SON, audio } from './commun.js?v=11';
-import { medaillon } from './mascotte.js?v=11';
-import { plancheDe } from './perso.js?v=11';
+import { $, COULEURS, rnd, pick, SON, audio, habiller } from './commun.js?v=12';
+import { medaillon } from './mascotte.js?v=12';
+import { plancheDe } from './perso.js?v=12';
 
 const TAU = Math.PI * 2;
 const borne = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -62,6 +62,7 @@ const SONS = {
   balle: () => { sonOsc(190, 120, .14, .08, 'sine'); sonBruit(500, 1.5, .12, .06, 'lowpass'); },
   rate: () => { sonOsc(330, 220, .12, .25, 'triangle'); sonOsc(250, 160, .12, .35, 'triangle', .22); },
 };
+habiller('chamboule', SONS, { tole: (f = 1, vol = 1) => ({ vit: f, vol, ecart: 25 }), pose: () => ({ vol: .6 }), balle: () => ({ vol: .7 }), rate: () => ({ vol: .7 }) });
 
 export function creerChamboule(hote) {
   const fond = document.createElement('div');
