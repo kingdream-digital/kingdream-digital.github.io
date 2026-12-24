@@ -21,7 +21,7 @@ import { creerMenteur } from './menteur.js?v=1';
 import { creerFantomes } from './fantomes.js?v=1';
 import { creerPetanque } from './petanque.js?v=1';
 import { creerEncheres } from './encheres.js?v=2';
-import { creerSoldes } from './soldes.js?v=1';
+import { creerSoldes } from './soldes.js?v=2';
 import { chargerMascotte, urlBuste } from './mascotte.js?v=12';
 import { vitrine, chargerMeta, infos, definirPerso, prechargerJeu, oublierJeu } from './perso.js?v=13';
 chargerMascotte();

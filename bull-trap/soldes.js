@@ -78,11 +78,11 @@ export function creerSoldes(hote) {
     chargement = Promise.all([fetch('soldes/donnees.json?v=1').then((r) => r.json()), fetch('soldes/objets.json?v=1').then((r) => r.json())])
       .then(([d, o]) => {
         D = d; IMG.info = o; S35 = Math.sin(d.elev * Math.PI / 180); C35 = Math.cos(d.elev * Math.PI / 180); taille();
-        fond.style.backgroundImage = 'url(soldes/fond.jpg?v=1)';
+        fond.style.backgroundImage = 'url(soldes/fond.jpg?v=2)';
         const noms = [...IDS, 'cadeau', ...Array.from({ length: 8 }, (_, k) => `chariot_${k}`)];
-        return Promise.all([image('soldes/fond.jpg?v=1'),
+        return Promise.all([image('soldes/fond.jpg?v=2'),
           ...noms.map((n) => image(`soldes/${n}.webp?v=1`).then((i) => { IMG.obj[n] = i; })),
-          ...d.obstacles.map((_, i) => image(`soldes/obstacle_${i}.webp?v=1`).then((im) => { IMG.obs[i] = im; }))]);
+          ...d.obstacles.map((_, i) => image(`soldes/obstacle_${i}.webp?v=2`).then((im) => { IMG.obs[i] = im; }))]);
       }).then(() => { IMG.pret = true; })
       .catch((e) => { IMG.erreur = 'Images du magasin introuvables (' + e.message + ')'; chargement = null; });
     return chargement;
