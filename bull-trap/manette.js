@@ -117,6 +117,8 @@
     if (d.t === 'lv') { retourLave(d); return; }
     if (d.t === 'st') { retourStatues(d); return; }
     if (d.t === 'ng') { retourNage(d); return; }
+    if (d.t === 'gb') { retourGribouille(d); return; }
+    if (d.t === 'ro') { retourRodeo(d); return; }
     if (d.t === 'pn') { retourPenalty(d); return; }
     if (d.t === 'ct') { retourChamboule(d); return; }
     if (d.t === 'tt') { retourTotem(d); return; }
@@ -175,6 +177,8 @@
     if (jeu === 'nage') { ecran('ng-m'); majNage(d); }
     if (jeu === 'penalty') { ecran('pn-m'); majPenalty(d); }
     if (jeu === 'totem') { ecran('tt-m'); majTotem(d); }
+    if (jeu === 'gribouille') { ecran('gb-m'); majGribouille(d); }
+    if (jeu === 'rodeo') { ecran('ro-m'); majRodeo(d); }
   }
 
   // ----- Menu -----
@@ -1195,6 +1199,247 @@
   });
   $('#ng-go').onclick = () => envoyer({ t: 'lancer' });
   $('#ng-menu').onclick = () => envoyer({ t: 'menu' });
+
+  // ================= RODÉO MÉCANIQUE =================
+  // On garde l'équilibre en penchant le téléphone (ou en glissant le doigt) du côté opposé à la chute ;
+  // l'aiguille montre l'équilibre (envoyé par la télé), la pastille de couleur ce que vous faites.
+  // Au « ! », on maintient TENIR avant la ruade (la barre verte : la poigne, qui se vide quand on tient).
+  let roMode = null, roU = 0, roUEnv = 9, roTEnv = 0, roZero = null, roTenir = false, roMsgT = 0, roPointeur = null, roD = null;
+  const roPermis = typeof DeviceOrientationEvent?.requestPermission === 'function';
+  function roEnvoyerU(force) {
+    const t = performance.now();
+    if (!force && (Math.abs(roU - roUEnv) < .02 || t - roTEnv < 50)) return;
+    roUEnv = roU; roTEnv = t; envoyer({ t: 'ro', u: +roU.toFixed(3) });
+  }
+  function roAfficherU() {
+    const an = roU * 63;   // degrés, comme l'aiguille
+    $('#ro-moi').style.transform = `rotate(${an}deg) translateY(calc(-1 * min(300px,80vw) * .47)) rotate(${-an}deg)`;
+    $('#ro-pion').style.left = `calc(50% + ${roU * 42}%)`;
+  }
+  function modeRodeo(m) {
+    roMode = m; roZero = null;
+    $('#ro-m').classList.toggle('penche', m === 'penche');
+    $('#ro-mpenche').classList.toggle('on', m === 'penche'); $('#ro-mdoigt').classList.toggle('on', m !== 'penche');
+    roU = 0; roAfficherU(); roEnvoyerU(true);
+  }
+  addEventListener('deviceorientation', (e) => {
+    if (jeu !== 'rodeo' || e.gamma == null) return;
+    if (roMode === null && !roPermis) { modeRodeo('penche'); msgRodeo('Penchez le téléphone pour vous redresser (ou choisissez « Glisser le doigt »).', 3500); }
+    if (roMode !== 'penche') return;
+    if (!roZero) roZero = { g: e.gamma };
+    let x = (e.gamma - roZero.g) / 24;
+    x = Math.abs(x) < .06 ? 0 : x;
+    roU = Math.max(-1, Math.min(1, x)); roAfficherU(); roEnvoyerU();
+  });
+  $('#ro-mpenche').onclick = async () => {
+    try { if (roPermis) await DeviceOrientationEvent.requestPermission(); } catch {}
+    modeRodeo('penche'); vibre(20);
+    msgRodeo('Tenez le téléphone devant vous : penchez-le à gauche ou à droite. Touchez encore ce bouton pour recentrer.', 3500);
+  };
+  $('#ro-mdoigt').onclick = () => { modeRodeo('doigt'); vibre(20); msgRodeo('Glissez le rond à gauche ou à droite pour vous redresser.', 2500); };
+  {
+    const z = $('#ro-glisse');
+    const suivre = (e) => {
+      const r = z.getBoundingClientRect();
+      roU = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - .5) / .42)); roAfficherU(); roEnvoyerU();
+    };
+    z.addEventListener('pointerdown', (e) => { e.preventDefault(); if (roMode !== 'doigt') modeRodeo('doigt'); roPointeur = e.pointerId; try { z.setPointerCapture(roPointeur); } catch {} suivre(e); });
+    z.addEventListener('pointermove', (e) => { if (e.pointerId === roPointeur) suivre(e); });
+    const fin = (e) => { if (e.pointerId !== roPointeur) return; roPointeur = null; roU = 0; roAfficherU(); roEnvoyerU(true); };
+    z.addEventListener('pointerup', fin); z.addEventListener('pointercancel', fin);
+  }
+  {
+    const b = $('#ro-tenir');
+    const tenir = (v) => { if (roTenir === v) return; roTenir = v; b.classList.toggle('appui', v); envoyer({ t: 'ro', tenir: v }); if (v) vibre(15); };
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} tenir(true); });
+    b.addEventListener('pointerup', () => tenir(false)); b.addEventListener('pointercancel', () => tenir(false));
+    b.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+  function msgRodeo(t, ms = 1600) { $('#ro-texte').textContent = t; roMsgT = performance.now() + ms; }
+  function roAiguille(a) { $('#ro-aig').style.transform = `rotate(${Math.max(-1, Math.min(1, a)) * 63}deg)`; }
+  function majRodeo(d) {
+    roD = d;
+    const enJeu = d.phase === 'jeu';
+    $('#ro-go').style.display = enJeu ? 'none' : '';
+    $('#ro-menu').style.display = enJeu ? 'none' : '';
+    $('#ro-gagnees').textContent = enJeu || d.phase === 'fin' ? '★'.repeat(d.gagnees || 0) || (d.manches > 1 ? `${d.manche}/${d.manches}` : '') : '';
+    $('#ro-m').classList.toggle('off', enJeu && !['pret', 'go'].includes(d.etape));
+    $('#ro-moi').style.setProperty('--c', ST_COUL[monSlot] || '#ff8a1a');
+    $('#ro-titre').textContent = d.etape === 'pret' ? (d.manches > 1 ? `MANCHE ${d.manche}` : 'EN SELLE !') : d.etape === 'go' ? 'TENEZ BON !' : d.etape === 'tombe' ? 'PATATRAS !'
+      : d.etape === 'gagne' ? 'VOUS TENEZ BON !' : d.etape === 'perdu' ? 'MANCHE FINIE' : 'RODÉO MÉCANIQUE';
+    if (d.etape === 'pret') { roZero = null; roAiguille(0); }
+    if (roMode === null && roPermis) $('#ro-mpenche').classList.add('on');
+    if (performance.now() > roMsgT) {
+      const x = $('#ro-texte');
+      if (d.phase === 'salle') x.textContent = 'Penchez le téléphone (ou glissez le doigt) du côté opposé pour rester droit. Au « ! », maintenez TENIR.';
+      else if (d.phase === 'fin') x.textContent = 'Fin du rodéo !';
+      else if (d.etape === 'pret') x.textContent = 'Regardez la télé : trouvez votre cavalier (votre couleur).';
+      else if (d.etape === 'go') x.textContent = 'Gardez l\'aiguille dans le vert !';
+      else if (d.etape === 'tombe') x.textContent = `Vous avez tenu ${String(d.temps).replace('.', ',')} s. Regardez les autres !`;
+      else if (d.etape === 'gagne') x.textContent = `Dernier en selle, après ${String(d.temps).replace('.', ',')} s !`;
+      else if (d.etape === 'perdu') x.textContent = 'La prochaine sera la bonne.';
+      else if (d.etape === 'regarde_partie') x.textContent = 'Vous regardez ce rodéo.';
+    }
+  }
+  function retourRodeo(d) {
+    const b = $('#ro-tenir'), m = $('#ro-m');
+    if (d.ev === 'etat') {
+      roAiguille(d.a);
+      b.style.setProperty('--p', d.p); b.classList.toggle('bas', d.p < .25);
+      if (Math.abs(d.a) > .75) vibre(10);
+    } else if (d.ev === 'alerte') { vibre([80, 50, 80]); b.classList.add('alerte'); msgRodeo('RUADE ! Maintenez TENIR !', 1200); }
+    else if (d.ev === 'tenu') { b.classList.remove('alerte'); msgRodeo('Bien tenu !'); }
+    else if (d.ev === 'coup') { b.classList.remove('alerte'); vibre(120); msgRodeo('Ouille, le coup de reins !'); }
+    else if (d.ev === 'chute') { b.classList.remove('alerte'); vibre([250, 80, 250]); m.classList.remove('aie'); void m.offsetWidth; m.classList.add('aie'); roAiguille(0); }
+    else if (d.ev === 'gagne') { vibre([40, 40, 160]); }
+    else if (d.ev === 'go') { vibre(120); msgRodeo('C\'est parti !'); }
+    if (d.ev !== 'etat' && d.ev !== 'alerte') setTimeout(() => b.classList.remove('alerte'), 900);
+  }
+  $('#ro-go').onclick = () => envoyer({ t: 'lancer' });
+  $('#ro-menu').onclick = () => envoyer({ t: 'menu' });
+
+  // ================= GRIBOUILLE ! =================
+  // Le dessinateur choisit un mot puis dessine du doigt (les traits partent à la télé au fil de l'eau) ;
+  // les autres tapent leur réponse au clavier.
+  const GB_COUL = ['#1a1420', '#8a8494', '#ffffff', '#e8433a', '#ff8a1a', '#ffc21a', '#f2c9a0', '#3ddc84', '#1f8a4a', '#36e3ff', '#2f7de1', '#8b3dff', '#ff3fb4', '#8a5a3a'];
+  const gbCv = $('#gb-cv'), gbG = gbCv.getContext('2d');
+  let gbD = null, gbCoul = '#1a1420', gbE = 9, gbGomme = false, gbTraits = [], gbEnCours = null, gbTampon = [], gbNum = 0;
+  let gbFin = 0, gbDuree = 80, gbCle = '', gbEssais = [];
+  const gbNoeud = $('#gb-couleurs');
+  GB_COUL.forEach((c) => {
+    const b = document.createElement('button'); b.style.background = c; b.setAttribute('aria-label', 'Couleur ' + c);
+    if (c === gbCoul) b.classList.add('on');
+    b.onclick = () => { gbCoul = c; gbGomme = false; majOutils(); vibre(8); };
+    b.dataset.c = c; gbNoeud.appendChild(b);
+  });
+  function majOutils() {
+    $$('#gb-couleurs button').forEach((b) => b.classList.toggle('on', !gbGomme && b.dataset.c === gbCoul));
+    $$('#gb-outils [data-e]').forEach((b) => b.classList.toggle('on', +b.dataset.e === gbE));
+    $('#gb-gomme').classList.toggle('on', gbGomme);
+  }
+  $$('#gb-outils [data-e]').forEach((b) => { b.onclick = () => { gbE = +b.dataset.e; majOutils(); vibre(8); }; });
+  $('#gb-gomme').onclick = () => { gbGomme = !gbGomme; if (gbGomme && gbE < 18) gbE = 18; majOutils(); vibre(8); };
+  $('#gb-annuler').onclick = () => { gbTraits.pop(); gbRedessiner(); envoyer({ t: 'gb', a: 'annuler' }); vibre(12); };
+  $('#gb-effacer').onclick = () => { gbTraits = []; gbRedessiner(); envoyer({ t: 'gb', a: 'effacer' }); vibre([20, 30, 20]); };
+  function gbTaille() {
+    const r = gbCv.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 3);
+    if (!r.width) return;
+    const w = Math.round(r.width * k), h = Math.round(r.height * k);
+    if (gbCv.width !== w || gbCv.height !== h) { gbCv.width = w; gbCv.height = h; gbRedessiner(); }
+  }
+  addEventListener('resize', gbTaille);
+  function gbTracer(t, i0) {
+    const k = gbCv.width / 1000, p = t.p;
+    gbG.lineCap = 'round'; gbG.lineJoin = 'round'; gbG.lineWidth = t.e * k;
+    gbG.strokeStyle = gbG.fillStyle = t.c === 'gomme' ? '#fbf7ee' : t.c;
+    if (p.length === 2 && i0 === 0) { gbG.beginPath(); gbG.arc(p[0] * k, p[1] * k, t.e * k / 2, 0, Math.PI * 2); gbG.fill(); return; }
+    const s = Math.max(0, i0 - 2);
+    gbG.beginPath(); gbG.moveTo(p[s] * k, p[s + 1] * k);
+    for (let i = s + 2; i < p.length; i += 2) gbG.lineTo(p[i] * k, p[i + 1] * k);
+    gbG.stroke();
+  }
+  function gbRedessiner() { gbG.clearRect(0, 0, gbCv.width, gbCv.height); for (const t of gbTraits) gbTracer(t, 0); }
+  function gbPoint(e) {
+    const r = gbCv.getBoundingClientRect();
+    return [Math.round(Math.max(0, Math.min(1000, (e.clientX - r.left) / r.width * 1000))), Math.round(Math.max(0, Math.min(750, (e.clientY - r.top) / r.height * 750)))];
+  }
+  function gbEnvoyer() {
+    if (!gbEnCours || !gbTampon.length) return;
+    const m = { t: 'gb', a: 'trait', id: gbEnCours.id, p: gbTampon };
+    if (!gbEnCours.parti) { m.c = gbEnCours.c; m.e = gbEnCours.e; gbEnCours.parti = true; }
+    envoyer(m); gbTampon = [];
+  }
+  setInterval(gbEnvoyer, 60);
+  gbCv.addEventListener('pointerdown', (e) => {
+    if (!gbD || gbD.role !== 'dessin' || gbD.etape !== 'dessin') return;
+    e.preventDefault(); gbCv.setPointerCapture(e.pointerId);
+    gbEnvoyer();
+    const p = gbPoint(e);
+    gbEnCours = { id: (++gbNum) + '-' + (Date.now() % 100000), c: gbGomme ? 'gomme' : gbCoul, e: gbE, p: [...p], parti: false };
+    gbTraits.push(gbEnCours); gbTampon = [...p];
+    gbTracer(gbEnCours, 0);
+  });
+  gbCv.addEventListener('pointermove', (e) => {
+    if (!gbEnCours) return;
+    e.preventDefault();
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    for (const ev of evs.length ? evs : [e]) {
+      const p = gbPoint(ev), t = gbEnCours.p, n = t.length;
+      if (Math.abs(p[0] - t[n - 2]) + Math.abs(p[1] - t[n - 1]) < 3) continue;
+      t.push(...p); gbTampon.push(...p);
+      gbTracer(gbEnCours, n);
+    }
+    if (gbTampon.length > 300) gbEnvoyer();
+  });
+  const gbLever = () => { if (gbEnCours) { gbEnvoyer(); gbEnCours = null; } };
+  gbCv.addEventListener('pointerup', gbLever); gbCv.addEventListener('pointercancel', gbLever);
+  $('#gb-devine').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const inp = $('#gb-rep'), txt = inp.value.trim();
+    if (!txt) return;
+    envoyer({ t: 'gb', a: 'mot', txt }); inp.value = ''; inp.focus(); vibre(10);
+  });
+  function gbTemps() {
+    const el = $('#gb-temps');
+    if (!gbD || gbD.phase !== 'jeu' || (gbD.etape !== 'dessin' && gbD.etape !== 'choix')) { el.style.display = 'none'; return; }
+    el.style.display = 'block';
+    const reste = Math.max(0, (gbFin - performance.now()) / 1000), tot = gbD.etape === 'choix' ? 12 : gbDuree;
+    el.querySelector('i').style.width = Math.max(0, Math.min(100, reste / tot * 100)) + '%';
+    el.querySelector('b').textContent = Math.ceil(reste) + ' s';
+    $('#gb-m').classList.toggle('urgent', gbD.etape === 'dessin' && reste <= 10);
+  }
+  setInterval(() => { if (jeu === 'gribouille') gbTemps(); }, 250);
+  function gbAfficherEssais() {
+    $('#gb-essais').innerHTML = gbEssais.slice(-4).map((x) => `<span class="${x.r}">${echap(x.txt)}${x.r === 'presque' ? ' : presque !' : ''}</span>`).join('');
+  }
+  function majGribouille(d) {
+    gbD = d; gbDuree = d.duree || 80;
+    gbFin = performance.now() + (d.reste || 0) * 1000;
+    const m = $('#gb-m'), enJeu = d.phase === 'jeu';
+    $('#gb-go').style.display = enJeu ? 'none' : '';
+    $('#gb-menu').style.display = enJeu ? 'none' : '';
+    $('#gb-pts').textContent = d.phase === 'salle' ? '' : `${d.pts || 0} pts`;
+    const cle = `${d.phase}|${d.etape}|${d.tour}`;
+    const nouveau = cle !== gbCle; gbCle = cle;
+    const dessine = enJeu && d.role === 'dessin' && d.etape === 'dessin';
+    const devine = enJeu && d.role === 'devine' && d.etape === 'dessin' && !d.trouve;
+    m.classList.toggle('dessine', dessine);
+    $('#gb-choix').style.display = enJeu && d.role === 'dessin' && d.etape === 'choix' ? 'flex' : 'none';
+    $('#gb-dessin').style.display = dessine ? 'flex' : 'none';
+    $('#gb-devine').style.display = devine ? 'flex' : 'none';
+    $('#gb-gagne').style.display = enJeu && d.role === 'devine' && d.etape === 'dessin' && d.trouve ? 'flex' : 'none';
+    if (nouveau && enJeu && d.etape === 'choix') { gbTraits = []; gbEssais = []; gbAfficherEssais(); gbRedessiner(); $('#gb-rep').value = ''; }
+    if (enJeu && d.role === 'dessin' && d.etape === 'choix' && d.choix) {
+      const c = $('#gb-choix'), k = d.choix.map((x) => x.mot).join('|');
+      if (c.dataset.k !== k) {
+        c.dataset.k = k;
+        c.innerHTML = d.choix.map((x, i) => `<button class="${x.niv}" data-i="${i}">${echap(x.mot)}<small>${x.niv === 'facile' ? 'Facile' : x.niv === 'moyen' ? 'Moyen · points ×1,25' : 'Dur · points ×1,5'}</small></button>`).join('');
+        c.querySelectorAll('button').forEach((b) => { b.onclick = () => { envoyer({ t: 'gb', a: 'choix', i: +b.dataset.i }); vibre(20); }; });
+      }
+    }
+    if (dessine) { $('#gb-mot b').textContent = d.mot || ''; requestAnimationFrame(gbTaille); }
+    if (devine) {
+      $('#gb-indice').innerHTML = `${echap(d.indice || '')}<small>${d.lettres || 0} lettres</small>`;
+      if (nouveau) { vibre([30, 40, 30]); try { $('#gb-rep').focus(); } catch {} }
+    }
+    if (d.role === 'devine' && d.trouve) $('#gb-gagne').innerHTML = `TROUVÉ !<small>+${d.gain} points · attendez les autres…</small>`;
+    const T = $('#gb-titre'), X = $('#gb-texte');
+    if (d.phase === 'salle') { T.textContent = 'GRIBOUILLE !'; X.textContent = d.nb < 2 ? 'Il faut au moins 2 joueurs.' : 'Chacun son tour, un joueur dessine et les autres devinent. Lancez quand tout le monde est là.'; }
+    else if (d.phase === 'fin') { T.textContent = 'GRIBOUILLE !'; X.textContent = 'Fin de la partie !'; }
+    else if (d.etape === 'choix') { T.textContent = d.role === 'dessin' ? 'À VOUS DE DESSINER !' : 'PRÉPAREZ-VOUS'; X.textContent = d.role === 'dessin' ? 'Choisissez un mot. Plus il est dur, plus il rapporte.' : `${d.dessinateur} choisit un mot…`; }
+    else if (d.etape === 'dessin') { T.textContent = d.role === 'dessin' ? '' : d.trouve ? 'BRAVO !' : 'DEVINEZ !'; X.textContent = d.role === 'devine' && !d.trouve ? 'Regardez la toile et tapez votre réponse.' : d.role === 'spectateur' ? 'Vous regardez cette partie.' : ''; }
+    else if (d.etape === 'revele') { T.textContent = 'C\'ÉTAIT…'; X.innerHTML = `<b style="font:30px 'Lilita One',sans-serif;color:#fff;text-transform:uppercase">${echap(d.mot || '')}</b>`; if (nouveau && d.role === 'dessin') vibre([30, 40, 30]); }
+    if (d.role === 'dessin' && d.etape === 'choix' && nouveau) vibre([60, 50, 60]);
+    gbTemps();
+  }
+  function retourGribouille(d) {
+    if (d.ev === 'faux') { gbEssais.push({ txt: d.txt, r: 'non' }); const m = $('#gb-m'); m.classList.remove('secoue'); void m.offsetWidth; m.classList.add('secoue'); vibre(40); }
+    else if (d.ev === 'presque') { gbEssais.push({ txt: d.txt, r: 'presque' }); vibre([20, 30, 20]); }
+    else if (d.ev === 'trouve') { vibre([40, 40, 160]); try { $('#gb-rep').blur(); } catch {} }
+    gbAfficherEssais();
+  }
+  $('#gb-go').onclick = () => envoyer({ t: 'lancer' });
+  $('#gb-menu').onclick = () => envoyer({ t: 'menu' });
 
   // ================= 1, 2, 3… BOOMIX ! =================
   // GAUCHE, DROITE, GAUCHE… pour courir ; quand le lama se retourne (l'écran devient rouge), on ne touche plus à rien.

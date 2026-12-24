@@ -15,6 +15,8 @@ import { creerChamboule } from './chamboule.js?v=1';
 import { creerStatues } from './statues.js?v=2';
 import { creerNage } from './nage.js?v=2';
 import { creerPenalty } from './penalty.js?v=2';
+import { creerGribouille } from './gribouille.js?v=1';
+import { creerRodeo } from './rodeo.js?v=2';
 import { chargerMascotte, urlBuste } from './mascotte.js?v=11';
 import { vitrine, chargerMeta, infos, definirPerso, prechargerJeu, oublierJeu } from './perso.js?v=11';
 chargerMascotte();
@@ -28,10 +30,10 @@ const hote = {
   diffuser(msg) { joueurs.forEach((j) => hote.envoyer(j, msg)); },
   afficherFin, cacherFin,
 };
-const JEUX = { pull: creerPull(hote), barillet: creerBarillet(hote), peche: creerPeche(hote), bowling: creerBowling(hote), tennis: creerTennis(hote), laser: creerLaser(hote), raft: creerRaft(hote), sumo: creerSumo(hote), totem: creerTotem(hote), lave: creerLave(hote), chamboule: creerChamboule(hote), statues: creerStatues(hote), penalty: creerPenalty(hote), nage: creerNage(hote) };
+const JEUX = { pull: creerPull(hote), barillet: creerBarillet(hote), peche: creerPeche(hote), bowling: creerBowling(hote), tennis: creerTennis(hote), laser: creerLaser(hote), raft: creerRaft(hote), sumo: creerSumo(hote), totem: creerTotem(hote), lave: creerLave(hote), chamboule: creerChamboule(hote), statues: creerStatues(hote), penalty: creerPenalty(hote), nage: creerNage(hote), gribouille: creerGribouille(hote), rodeo: creerRodeo(hote) };
 let jeu = null; // null = menu
 let soiree = null, tSoiree = 0, nbSoiree = 3;   // le mode soirée (plus bas)
-const ANIMES = ['pull', 'tennis', 'laser', 'raft', 'sumo', 'totem', 'lave', 'chamboule', 'bowling', 'barillet', 'peche', 'statues', 'penalty', 'nage'];   // les jeux où le personnage bouge (anim/<jeu>/)
+const ANIMES = ['pull', 'tennis', 'laser', 'raft', 'sumo', 'totem', 'lave', 'chamboule', 'bowling', 'barillet', 'peche', 'statues', 'penalty', 'nage', 'gribouille', 'rodeo'];   // les jeux où le personnage bouge (anim/<jeu>/)
 // SOL EN LAVE emprunte les personnages du SUMO en attendant son pack tiré de la bibliothèque de gestes
 const ANIM_DE = {};
 const animDe = (id) => ANIM_DE[id] || id;
@@ -96,6 +98,7 @@ const INFO = {
   statues: { min: 1, top: [3, 4] }, nage: { min: 1, top: [2, 4] }, totem: { min: 1, top: [2] }, raft: { min: 1, top: [3, 4] }, lave: { min: 1, top: [4] },
   penalty: { min: 1, top: [2, 3] }, chamboule: { min: 1, top: [1, 3] }, bowling: { min: 1, top: [1, 2] }, pull: { min: 1, top: [1] }, tennis: { min: 1, top: [2, 4] },
   sumo: { min: 1, top: [3] }, laser: { min: 1, top: [4] }, barillet: { min: 2, top: [3, 4] }, peche: { min: 1, top: [1] },
+  gribouille: { min: 2, top: [3, 4] }, rodeo: { min: 1, top: [3, 4] },
 };
 const carte = (id) => document.querySelector(`.cartes button[data-jeu="${id}"]`);
 function majFiltre() {
@@ -119,7 +122,7 @@ function majFiltre() {
     : `${n === 1 ? 'Seul' : n + ' joueurs'} : les <b>★ ${nt} jeux idéaux</b> passent en tête`;
 }
 // l'affiche à la une : les nouveautés défilent ; pendant le vote, c'est le jeu en tête qui s'affiche
-const UNE = ['nage', 'penalty', 'statues'];
+const UNE = ['rodeo', 'gribouille', 'nage', 'penalty'];
 const vedette = { id: UNE[0], k: 0, vote: null };
 function montrerVedette(id, tag) {
   const v = $('#vedette'), b = carte(id); if (!b) return;

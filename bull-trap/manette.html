@@ -244,6 +244,47 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
 @keyframes stAie{50%{box-shadow:inset 0 0 0 14px #ff2a8a}}
 /* course à la nage */
 .choix .nage{background:linear-gradient(#0a3a5a 0 50%,#39d0ff 50% 62%,#fff 62% 66%,#39d0ff 66% 82%,#fff 82% 86%,#2a9ad0 86%);box-shadow:0 8px 0 #06202e;color:#ffd36a}
+#gb-m{background:radial-gradient(circle at 50% 0,#8b3dff,#3a1650 60%,#1c0b3d);color:#fff;gap:10px}
+#gb-m .nom{color:#fff}
+#gb-m .score{color:#ffc21a;font-size:22px}
+#gb-titre{margin:0;text-align:center;font-size:30px;line-height:1.05;color:#ffc21a;text-shadow:0 0 14px #ff3fb488}
+#gb-texte{margin:0;text-align:center;font-weight:800;font-size:16px;color:#f0e6ff;min-height:20px}
+#gb-temps{position:relative;height:16px;border-radius:8px;background:#ffffff22;overflow:hidden;display:none}
+#gb-temps i{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(90deg,#ff3fb4,#ffc21a);border-radius:8px}
+#gb-temps b{position:absolute;inset:0;text-align:center;font-size:12px;line-height:16px;color:#fff;text-shadow:0 1px 2px #000}
+#gb-m.urgent #gb-temps i{background:#e8433a}
+#gb-choix{display:none;flex-direction:column;gap:12px;flex:1;justify-content:center}
+#gb-choix button{font:26px 'Lilita One',sans-serif;padding:18px 12px;border-radius:20px;background:#fff;color:#2a1640;box-shadow:0 7px 0 #b9a3f0;display:flex;flex-direction:column;align-items:center;gap:4px}
+#gb-choix button small{font:800 14px Nunito,sans-serif;color:#8b3dff;text-transform:uppercase;letter-spacing:.06em}
+#gb-choix button.moyen{box-shadow:0 7px 0 #ffc21a}#gb-choix button.dur{box-shadow:0 7px 0 #ff3fb4}
+#gb-dessin{display:none;flex-direction:column;gap:8px;flex:1;min-height:0}
+#gb-mot{text-align:center;font-weight:800;font-size:15px;color:#d9c9ff}
+#gb-mot b{display:block;font:30px 'Lilita One',sans-serif;color:#fff;letter-spacing:.02em;text-transform:uppercase}
+#gb-cv{width:100%;aspect-ratio:4/3;background:#fbf7ee;border-radius:14px;touch-action:none;box-shadow:0 0 0 3px #ffc21a,0 6px 18px #0008;flex:none}
+#gb-couleurs{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+#gb-couleurs button{aspect-ratio:1;border-radius:50%;padding:0;min-height:0;box-shadow:0 0 0 2px #ffffff55}
+#gb-couleurs button.on{box-shadow:0 0 0 3px #fff,0 0 0 6px #ff3fb4;transform:scale(1.08)}
+#gb-outils{display:flex;gap:6px;align-items:stretch}
+#gb-outils button{flex:1;min-height:44px;padding:4px;border-radius:12px;background:#ffffff22;color:#fff;font:800 13px Nunito,sans-serif;box-shadow:0 4px 0 #0006;display:flex;align-items:center;justify-content:center}
+#gb-outils button i{display:block;border-radius:50%;background:#fff}
+#gb-outils button.on{background:linear-gradient(135deg,#ff3fb4,#8b3dff)}
+#gb-outils #gb-effacer{flex:1.6}
+#gb-devine{display:none;flex-direction:column;gap:10px}
+#gb-indice{text-align:center;font:28px 'Lilita One',sans-serif;letter-spacing:.08em;color:#fff;white-space:pre-wrap;word-break:break-word}
+#gb-indice small{display:block;font:800 13px Nunito,sans-serif;letter-spacing:0;color:#c9b8ff}
+#gb-devine .ligne{display:flex;gap:8px}
+#gb-rep{flex:1;min-width:0;font:800 22px Nunito,sans-serif;padding:12px 14px;border-radius:14px;border:3px solid #ffc21a;background:#fff;color:#2a1640}
+#gb-rep:focus{outline:none;border-color:#ff3fb4}
+#gb-ok{font:24px 'Lilita One',sans-serif;padding:0 18px;border-radius:14px;background:#ff3fb4;color:#fff;box-shadow:0 5px 0 #8a1a5a}
+#gb-essais{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:28px}
+#gb-essais span{font:800 14px Nunito,sans-serif;padding:4px 10px;border-radius:12px;background:#ffffff1f;color:#e6dcff}
+#gb-essais span.presque{background:#ffa53a;color:#2a1640}
+#gb-m.secoue #gb-rep{animation:gbNon .08s 4}
+@keyframes gbNon{50%{transform:translateX(6px)}}
+#gb-gagne{display:none;text-align:center;font:48px 'Lilita One',sans-serif;color:#3ddc84;text-shadow:0 0 18px #3ddc8488;flex:1;align-items:center;justify-content:center;flex-direction:column}
+#gb-gagne small{font:800 17px Nunito,sans-serif;color:#fff}
+#gb-m.dessine{padding-top:calc(env(safe-area-inset-top) + 8px)}
+#gb-m.dessine .haut,#gb-m.dessine #gb-titre,#gb-m.dessine #gb-texte{display:none}
 #ng-m{background:radial-gradient(circle at 50% 0,#2ab0e0,#0a5a8a 60%,#063050);color:#fff}
 #ng-m .nom{color:#fff}
 #ng-m .score{color:#ffd36a;font-size:24px}
@@ -309,6 +350,30 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
 #sb-texte{margin:0;text-align:center;font-weight:800;font-size:16px;color:#e6dcff;min-height:44px}
 #sb-milieu{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
 #sb-glace{width:min(34vw,15vh);height:min(34vw,15vh);flex:none;border-radius:47% 53% 50% 50%/52% 46% 54% 48%;background:radial-gradient(circle at 45% 40%,#fff 0 50%,#dcefff 66%,#7fe0ff 80%,#2a7fd0 92%);box-shadow:0 0 0 8px #5fd6f733,0 0 30px #5fd6f755;transition:transform .5s var(--ressort,ease)}
+#ro-m{background:radial-gradient(circle at 50% 0,#a04a2a,#4a1a20 60%,#1a0c24);color:#fff}
+#ro-m .nom{color:#fff}
+#ro-m .score{color:#ffd36a;font-size:24px}
+#ro-titre{margin:0;text-align:center;font-size:32px;line-height:1.05;color:#ffc21a;text-shadow:0 0 14px #ff8a1a88}
+#ro-texte{margin:0;text-align:center;font-weight:800;font-size:16px;color:#ffeede;min-height:44px}
+#ro-jauge{position:relative;align-self:center;width:min(300px,80vw);aspect-ratio:2/1.08;overflow:hidden}
+#ro-jauge .arc{position:absolute;left:0;right:0;top:0;aspect-ratio:1;border-radius:50%;background:conic-gradient(from -90deg,#ff4f6a 0 16deg,#ffc21a 16deg 46deg,#3ddc84 46deg 134deg,#ffc21a 134deg 164deg,#ff4f6a 164deg 180deg,transparent 180deg);-webkit-mask:radial-gradient(circle,transparent 58%,#000 59%);mask:radial-gradient(circle,transparent 58%,#000 59%)}
+#ro-aig{position:absolute;left:50%;bottom:4%;width:8px;height:47%;margin-left:-4px;border-radius:4px;background:#fff;transform-origin:50% 100%;box-shadow:0 0 10px #fff8;transition:transform .1s linear}
+#ro-moi{position:absolute;left:50%;bottom:4%;width:22px;height:22px;margin:0 0 -11px -11px;border-radius:50%;background:var(--c,#ff8a1a);box-shadow:0 0 0 3px #fff}
+#ro-modes{display:flex;gap:8px;justify-content:center}
+#ro-modes button{font-size:15px;padding:8px 12px;min-height:0}
+#ro-modes button.on{background:#ffc21a;color:#2a1008}
+#ro-glisse{position:relative;height:74px;margin:0 6px;border-radius:37px;background:linear-gradient(90deg,#ff4f6a55,#ffffff18 30% 70%,#ff4f6a55);box-shadow:inset 0 0 0 3px #ffffff33;touch-action:none;user-select:none;-webkit-user-select:none}
+#ro-glisse:before{content:'';position:absolute;left:50%;top:10px;bottom:10px;width:3px;margin-left:-1.5px;background:#ffffff55;border-radius:2px}
+#ro-pion{position:absolute;left:50%;top:7px;width:60px;height:60px;margin-left:-30px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#ffd8a8);box-shadow:0 5px 0 #a0501a,0 0 0 3px #fff;pointer-events:none}
+#ro-m.penche #ro-glisse{opacity:.55;pointer-events:none}
+#ro-tenir{flex:1;min-height:110px;border-radius:30px;padding:0;position:relative;font-size:34px;letter-spacing:1px;color:#2a1008;background:radial-gradient(circle at 45% 35%,#fff7d0,#ffc21a);box-shadow:0 9px 0 #a06a10,0 0 0 4px #fff;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+#ro-tenir i{position:absolute;left:0;bottom:0;height:8px;width:calc(var(--p,1)*100%);background:#3ddc84;transition:width .1s linear}
+#ro-tenir.bas i{background:#ff4f6a}
+#ro-tenir.appui{transform:translateY(6px);box-shadow:0 3px 0 #a06a10,0 0 0 4px #3ddc84;background:radial-gradient(circle at 45% 35%,#eaffef,#3ddc84)}
+#ro-tenir.alerte{animation:roAlerte .18s infinite alternate}
+@keyframes roAlerte{to{background:radial-gradient(circle at 45% 35%,#fff,#ff4f6a);box-shadow:0 9px 0 #a01a3a,0 0 34px #ff4f6a}}
+#ro-m.off #ro-glisse,#ro-m.off #ro-tenir{opacity:.35;pointer-events:none}
+#ro-m.aie{animation:stAie .2s 5}
 #sb-modes{display:flex;gap:8px}
 #sb-modes button{font-size:15px;padding:8px 12px;min-height:0}
 #sb-cmd{display:flex;gap:14px;height:min(40vh,300px);align-items:stretch}
@@ -577,29 +642,31 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
   <div class="haut"><div class="pastille num">1</div><div class="nom"></div><button class="sec" id="m-perso">Mon perso</button></div>
   <div class="m-tete"><h2>Votez pour un jeu</h2><p>Le plus voté se lance sur la télé. <span id="vote-info"></span></p></div>
   <div class="choix">
-    <button class="soiree" data-choix="soiree"><span class="pile"><img alt="" src="vignettes/petites/statues.webp"><img alt="" src="vignettes/petites/penalty.webp"><img alt="" src="vignettes/petites/nage.webp"></span><b>MODE SOIRÉE</b><span>Plusieurs jeux d'affilée et un champion !</span></button>
+    <button class="soiree" data-choix="soiree"><span class="pile"><img alt="" src="vignettes/petites/rodeo.webp"><img alt="" src="vignettes/petites/gribouille.webp"><img alt="" src="vignettes/petites/nage.webp"></span><b>MODE SOIRÉE</b><span>Plusieurs jeux d'affilée et un champion !</span></button>
     <h3>Courses et défis</h3>
     <div class="grille">
-      <button class="tuile" data-choix="statues" aria-label="1, 2, 3… BOOMIX !"><img alt="" src="vignettes/petites/statues.webp" loading="lazy"><em>NOUVEAU</em><i class="etoile">★</i></button>
-      <button class="tuile" data-choix="nage" aria-label="COURSE À LA NAGE"><img alt="" src="vignettes/petites/nage.webp" loading="lazy"><em>NOUVEAU</em><i class="etoile">★</i></button>
+      <button class="tuile" data-choix="rodeo" aria-label="RODÉO MÉCANIQUE"><img alt="" src="vignettes/petites/rodeo.webp" loading="lazy"><em>NOUVEAU</em><i class="etoile">★</i></button>
+      <button class="tuile" data-choix="statues" aria-label="1, 2, 3… BOOMIX !"><img alt="" src="vignettes/petites/statues.webp" loading="lazy"><i class="etoile">★</i></button>
+      <button class="tuile" data-choix="nage" aria-label="COURSE À LA NAGE"><img alt="" src="vignettes/petites/nage.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="totem" aria-label="TOTEM VIKING"><img alt="" src="vignettes/petites/totem.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="raft" aria-label="PROUT-RAFTING"><img alt="" src="vignettes/petites/raft.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="lave" aria-label="SOL EN LAVE"><img alt="" src="vignettes/petites/lave.webp" loading="lazy"><i class="etoile">★</i></button>
     </div>
     <h3>Adresse</h3>
     <div class="grille">
-      <button class="tuile" data-choix="penalty" aria-label="PENALTYS FOUS"><img alt="" src="vignettes/petites/penalty.webp" loading="lazy"><em>NOUVEAU</em><i class="etoile">★</i></button>
+      <button class="tuile" data-choix="penalty" aria-label="PENALTYS FOUS"><img alt="" src="vignettes/petites/penalty.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="chamboule" aria-label="CHAMBOULE-TOUT"><img alt="" src="vignettes/petites/chamboule.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="bowling" aria-label="BOWLING FOU"><img alt="" src="vignettes/petites/bowling.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="pull" aria-label="PULL !"><img alt="" src="vignettes/petites/pull.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="tennis" aria-label="TENNIS"><img alt="" src="vignettes/petites/tennis.webp" loading="lazy"><i class="etoile">★</i></button>
     </div>
-    <h3>Duels et suspense</h3>
+    <h3>Duels et fous rires</h3>
     <div class="grille">
       <button class="tuile" data-choix="sumo" aria-label="SUMO BANQUISE"><img alt="" src="vignettes/petites/sumo.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="laser" aria-label="ZONE LASER"><img alt="" src="vignettes/petites/laser.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="barillet" aria-label="BARILLET"><img alt="" src="vignettes/petites/barillet.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="peche" aria-label="LA PÊCHE"><img alt="" src="vignettes/petites/peche.webp" loading="lazy"><i class="etoile">★</i></button>
+      <button class="tuile" data-choix="gribouille" aria-label="GRIBOUILLE !"><img alt="" src="vignettes/petites/gribouille.webp" loading="lazy"><em>NOUVEAU</em><i class="etoile">★</i></button>
     </div>
   </div>
 </section>
@@ -720,6 +787,26 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
   <div id="pn-zone"><div id="pn-but"><button data-pz="-1,1">↖</button><button data-pz="0,1">↑</button><button data-pz="1,1">↗</button><button data-pz="-1,0">↙</button><button data-pz="0,0">↓</button><button data-pz="1,0">↘</button></div><canvas id="pn-trace"></canvas><div id="pn-balle"></div><div id="pn-cible"></div><div id="pn-aide"></div></div>
   <div class="modes"><button class="sec" id="pn-go">Lancer la partie</button><button class="sec" id="pn-menu">Menu</button></div>
 </section>
+<section id="gb-m" class="ecran">
+  <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="gb-pts"></div></div>
+  <h2 id="gb-titre">GRIBOUILLE !</h2>
+  <p id="gb-texte"></p>
+  <div id="gb-temps"><i></i><b></b></div>
+  <div id="gb-choix"></div>
+  <div id="gb-dessin">
+    <div id="gb-mot">À dessiner : <b></b></div>
+    <canvas id="gb-cv"></canvas>
+    <div id="gb-couleurs"></div>
+    <div id="gb-outils"><button data-e="4" aria-label="Trait fin"><i style="width:5px;height:5px"></i></button><button data-e="9" class="on" aria-label="Trait moyen"><i style="width:10px;height:10px"></i></button><button data-e="18" aria-label="Trait épais"><i style="width:17px;height:17px"></i></button><button data-e="34" aria-label="Trait très épais"><i style="width:25px;height:25px"></i></button><button id="gb-gomme">Gomme</button><button id="gb-annuler" aria-label="Annuler le dernier trait"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5L3 11l6 6M3 11h11a6 6 0 010 12h-3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="gb-effacer">Tout effacer</button></div>
+  </div>
+  <form id="gb-devine" autocomplete="off">
+    <div id="gb-indice"></div>
+    <div class="ligne"><input id="gb-rep" type="text" enterkeyhint="send" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="Votre réponse…" aria-label="Votre réponse"><button type="submit" id="gb-ok">OK</button></div>
+    <div id="gb-essais"></div>
+  </form>
+  <div id="gb-gagne"></div>
+  <div class="modes"><button class="sec" id="gb-go">Lancer la partie</button><button class="sec" id="gb-menu">Menu</button></div>
+</section>
 <section id="ng-m" class="ecran">
   <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="ng-long"></div></div>
   <h2 id="ng-titre">COURSE À LA NAGE</h2>
@@ -728,6 +815,16 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
   <button id="ng-resp"><span><svg viewBox="0 0 40 30" width="44" height="32" aria-hidden="true"><circle cx="13" cy="17" r="9" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="29" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="31" cy="24" r="3.5" fill="currentColor"/></svg>RESPIRER</span></button>
   <div id="ng-cmd"><button id="ng-g"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M50 50C46 30 34 16 14 12" stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M8 12l12-8-2 15z" fill="currentColor"/></svg>BRAS GAUCHE</button><button id="ng-d"><svg viewBox="0 0 64 64" aria-hidden="true" style="transform:scaleX(-1)"><path d="M50 50C46 30 34 16 14 12" stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M8 12l12-8-2 15z" fill="currentColor"/></svg>BRAS DROIT</button></div>
   <div class="modes"><button class="sec" id="ng-go">Lancer la partie</button><button class="sec" id="ng-menu">Menu</button></div>
+</section>
+<section id="ro-m" class="ecran">
+  <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="ro-gagnees"></div></div>
+  <h2 id="ro-titre">RODÉO MÉCANIQUE</h2>
+  <p id="ro-texte"></p>
+  <div id="ro-jauge" aria-hidden="true"><div class="arc"></div><div id="ro-aig"></div><div id="ro-moi"></div></div>
+  <div id="ro-modes"><button class="sec" id="ro-mpenche">Pencher le téléphone</button><button class="sec on" id="ro-mdoigt">Glisser le doigt</button></div>
+  <div id="ro-glisse" aria-label="Glissez pour vous redresser"><div id="ro-pion"></div></div>
+  <button id="ro-tenir">TENIR<i></i></button>
+  <div class="modes"><button class="sec" id="ro-go">Lancer la partie</button><button class="sec" id="ro-menu">Menu</button></div>
 </section>
 <section id="st-m" class="ecran">
   <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="st-manches">0</div></div>
@@ -779,7 +876,7 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
 <script src="perso-options.js?v=11"></script>
 <script src="boomix/lama.js?v=2"></script>
 <script>BoomixLama.creer(document.getElementById('logo-mini'));</script>
-<script src="manette.js?v=22"></script>
+<script src="manette.js?v=24"></script>
 <script>
 // L'intro de la manette : bienvenue, chargement (tac, tac…), BOUM ! puis le prénom.
 (() => {
