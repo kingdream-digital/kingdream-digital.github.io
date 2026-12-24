@@ -120,6 +120,9 @@
     if (d.t === 'gb') { retourGribouille(d); return; }
     if (d.t === 'mt') { retourMenteur(d); return; }
     if (d.t === 'fa') { retourFantomes(d); return; }
+    if (d.t === 'pq') { retourPetanque(d); return; }
+    if (d.t === 'en') { retourEncheres(d); return; }
+    if (d.t === 'so') { retourSoldes(d); return; }
     if (d.t === 'ro') { retourRodeo(d); return; }
     if (d.t === 'pn') { retourPenalty(d); return; }
     if (d.t === 'ct') { retourChamboule(d); return; }
@@ -183,6 +186,9 @@
     if (jeu === 'rodeo') { ecran('ro-m'); majRodeo(d); }
     if (jeu === 'menteur') { ecran('mt-m'); majMenteur(d); }
     if (jeu === 'fantomes') { ecran('fa-m'); majFantomes(d); }
+    if (jeu === 'petanque') { ecran('pq-m'); majPetanque(d); }
+    if (jeu === 'encheres') { ecran('en-m'); majEncheres(d); }
+    if (jeu === 'soldes') { ecran('so-m'); majSoldes(d); }
   }
 
   // ----- Menu -----
@@ -1543,6 +1549,128 @@
   $('#mt-go').onclick = () => envoyer({ t: 'lancer' });
   $('#mt-menu').onclick = () => envoyer({ t: 'menu' });
 
+  // ================= ENCHÈRES FOLLES =================
+  // +5, +10, +20 : on surenchérit sur le prix du moment. L'expert du coffre voit ce qu'il y a dedans.
+  let enD = null;
+  const EN_NOMS = { diamant: 'Un diamant', couronne: 'Une couronne', lingots: "Des lingots d'or", perles: 'Un collier de perles', chaussette: 'Une vieille chaussette', botte: 'Une vieille botte', canard: 'Un canard en plastique', arete: 'Une arête de poisson' };
+  $$('#en-mises button').forEach((b) => { b.onclick = () => { if (b.disabled) return; envoyer({ t: 'en', a: 'mise', k: +b.dataset.k }); vibre(25); }; });
+  function majEncheres(d) {
+    enD = d;
+    const enJeu = d.phase === 'jeu', vente = enJeu && d.etape === 'encheres';
+    $('#en-go').style.display = enJeu ? 'none' : '';
+    $('#en-menu').style.display = enJeu ? 'none' : '';
+    $('#en-pieces').textContent = d.phase === 'salle' ? '' : `${d.pieces} pièces`;
+    const sec = $('#en-secret');
+    sec.style.display = d.secret ? 'flex' : 'none';
+    if (d.secret) {
+      sec.querySelector('img').src = `encheres/${d.secret.id}.webp?v=1`;
+      sec.querySelector('b').textContent = d.secret.nom;
+      sec.querySelector('em').textContent = d.secret.v >= 20 ? `Valeur : ${d.secret.v} pièces` : d.secret.v ? `Ça ne vaut presque rien (${d.secret.v})` : 'Ça ne vaut rien du tout !';
+    }
+    const px = $('#en-prix');
+    px.style.display = enJeu && ['encheres', 'adjuge'].includes(d.etape) ? 'flex' : 'none';
+    px.querySelector('b').textContent = d.prix || 5;
+    px.querySelector('span').textContent = d.chef ? (d.moiChef ? 'Vous menez !' : `${d.chef} mène`) : 'Mise à prix';
+    px.querySelector('span').style.color = d.chefSlot >= 0 ? ['#ff8a80', '#8ac4ff', '#ffd36a', '#c8a2ff'][d.chefSlot] : '#fff';
+    const ms = $('#en-mises'); ms.style.display = vente ? 'grid' : 'none';
+    $$('#en-mises button').forEach((b) => {
+      const n = (d.prix || 0) + +b.dataset.k;
+      b.disabled = !vente || d.moiChef || n > d.pieces;
+      b.querySelector('small').textContent = n > d.pieces ? 'trop cher' : `→ ${n}`;
+    });
+    const tr = $('#en-tresor'), cle = (d.gains || []).join(',');
+    if (tr.dataset.k !== cle) { tr.dataset.k = cle; tr.innerHTML = ''; for (const id of d.gains || []) { const i = document.createElement('img'); i.src = `encheres/${id}.webp?v=1`; i.alt = EN_NOMS[id] || ''; tr.appendChild(i); } }
+    const T = $('#en-titre'), X = $('#en-texte');
+    if (d.phase === 'salle') { T.textContent = 'ENCHÈRES FOLLES'; X.textContent = d.nb < 2 ? 'Il faut au moins 2 joueurs.' : 'Trésor ou vieille chaussette ? Lancez quand tout le monde est là.'; }
+    else if (d.phase === 'fin') { T.textContent = 'FIN DE LA VENTE'; X.textContent = `${d.pieces} pièces + ${d.valeur} en objets`; }
+    else if (d.etape === 'presente') { T.textContent = `COFFRE ${d.lot} / ${d.lots}`; X.textContent = 'Le lama présente le coffre…'; }
+    else if (d.etape === 'regard') { T.textContent = d.expert ? 'CHUT…' : `COFFRE ${d.lot} / ${d.lots}`; X.textContent = d.expert ? 'Vous êtes l\'expert : vous seul savez ce qu\'il y a dedans. Bluffez !' : `${d.expertNom} regarde dans le coffre… méfiance !`; }
+    else if (vente) { T.textContent = d.moiChef ? 'VOUS MENEZ !' : 'MISEZ !'; X.textContent = d.expert ? 'Faites monter les prix… ou laissez filer.' : (d.moiChef ? 'Tenez bon jusqu\'au coup de marteau.' : 'Surenchérissez avant le coup de marteau !'); }
+    else if (d.etape === 'adjuge') { T.textContent = 'ADJUGÉ !'; X.textContent = d.chef ? (d.moiChef ? `À vous pour ${d.prix} pièces !` : `À ${d.chef} pour ${d.prix} pièces.`) : 'Personne n\'a misé.'; }
+    else if (d.ouvert) { const o = d.ouvert; T.textContent = o.v >= 20 ? (o.moi ? 'UN TRÉSOR !' : 'C\'ÉTAIT UN TRÉSOR') : (o.moi ? 'AÏE…' : 'HA HA !'); X.textContent = `${o.nom}${o.v >= 20 ? ` (${o.v} pièces)` : ''}${o.acheteur ? ` pour ${o.acheteur}` : ''}`; }
+  }
+  function retourEncheres(d) {
+    if (d.ev === 'secret') vibre([30, 60, 30]);
+    else if (d.ev === 'ouvert') vibre(d.tresor ? [40, 30, 40, 30, 160] : [250]);
+  }
+  $('#en-go').onclick = () => envoyer({ t: 'lancer' });
+  $('#en-menu').onclick = () => envoyer({ t: 'menu' });
+
+  // ================= PÉTANQUE DE CHAMPIONS =================
+  // On pose le doigt sur la boule, on tire vers le bas pour l'élan (plus bas = plus loin), on glisse à
+  // gauche ou à droite pour viser, et on lâche. POINTER : elle roule jusqu'au cochonnet ; TIRER : elle
+  // tombe droit sur une boule pour la chasser.
+  let pqD = null, pqDep = null, pqEnv = 0;
+  const pqVise = { x: 0, p: 0 };
+  const pqBorne = (v, a, b) => Math.max(a, Math.min(b, v));
+  function pqDessiner() {
+    const z = $('#pq-zone'), r = z.getBoundingClientRect();
+    const b = $('#pq-bille'), f = $('#pq-fleche');
+    b.style.transform = `translate(${pqVise.x * r.width * .3}px, ${pqVise.p * r.height * .45}px)`;
+    f.style.transform = `rotate(${pqVise.x * 14}deg)`; f.style.opacity = pqDep ? .9 : .25;
+    $('#pq-jauge i').style.height = (pqVise.p * 100) + '%';
+  }
+  {
+    const z = $('#pq-zone');
+    z.addEventListener('pointerdown', (e) => {
+      if (!pqD || !pqD.monTour || !['vise', 'but'].includes(pqD.etape)) return;
+      pqDep = { x: e.clientX, y: e.clientY }; z.setPointerCapture(e.pointerId); vibre(10); pqDessiner();
+    });
+    z.addEventListener('pointermove', (e) => {
+      if (!pqDep) return;
+      const r = z.getBoundingClientRect();
+      const p = pqBorne((e.clientY - pqDep.y) / (r.height * .55), 0, 1);
+      if (Math.floor(p * 10) !== Math.floor(pqVise.p * 10) && p > pqVise.p) vibre(4);
+      pqVise.p = p; pqVise.x = pqBorne((e.clientX - pqDep.x) / (r.width * .35), -1, 1);
+      pqDessiner();
+      const t = performance.now();
+      if (t - pqEnv > 60) { pqEnv = t; envoyer({ t: 'pq', a: 'arme', x: +pqVise.x.toFixed(3), p: +pqVise.p.toFixed(3) }); }
+    });
+    const lacher = () => {
+      if (!pqDep) return; pqDep = null;
+      if (pqVise.p < .05) { pqVise.p = 0; pqDessiner(); envoyer({ t: 'pq', a: 'arme', x: pqVise.x, p: 0 }); return; }
+      envoyer({ t: 'pq', a: 'lance', x: +pqVise.x.toFixed(3), p: +pqVise.p.toFixed(3) }); vibre([20, 30, 60]);
+      pqVise.p = 0; pqDessiner();
+    };
+    z.addEventListener('pointerup', lacher); z.addEventListener('pointercancel', lacher);
+  }
+  const pqMode = (m) => { envoyer({ t: 'pq', a: 'mode', m }); vibre(15); $('#pq-pointer').classList.toggle('on', m === 'pointer'); $('#pq-tirer').classList.toggle('on', m === 'tirer'); };
+  $('#pq-pointer').onclick = () => pqMode('pointer');
+  $('#pq-tirer').onclick = () => pqMode('tirer');
+  function majPetanque(d) {
+    pqD = d;
+    const enJeu = d.phase === 'jeu', aMoi = enJeu && d.monTour && ['vise', 'but'].includes(d.etape);
+    $('#pq-go').style.display = enJeu ? 'none' : '';
+    $('#pq-menu').style.display = enJeu ? 'none' : '';
+    $('#pq-pts').textContent = d.phase === 'salle' ? '' : `${d.pts || 0} pts`;
+    $('#pq-zone').style.display = aMoi ? 'block' : 'none';
+    $('#pq-zone').classList.toggle('but', d.etape === 'but');
+    $('#pq-modes').style.display = aMoi && d.etape === 'vise' ? 'flex' : 'none';
+    $('#pq-pointer').classList.toggle('on', d.mode !== 'tirer'); $('#pq-tirer').classList.toggle('on', d.mode === 'tirer');
+    const bs = $('#pq-boules');
+    if (enJeu) { bs.innerHTML = ''; for (let i = 0; i < (d.total || 0); i++) { const e = document.createElement('i'); if (i >= d.reste) e.className = 'jouee'; bs.appendChild(e); } } else bs.innerHTML = '';
+    if (!aMoi) { pqDep = null; pqVise.p = 0; }
+    pqDessiner();
+    const R = $('#pq-res'); R.style.display = d.resultat && d.resultat.moi ? 'block' : 'none';
+    if (d.resultat && d.resultat.moi) R.textContent = `+${d.resultat.n} POINT${d.resultat.n > 1 ? 'S' : ''}`;
+    const T = $('#pq-titre'), X = $('#pq-texte');
+    if (d.phase === 'salle') { T.textContent = 'PÉTANQUE DE CHAMPIONS'; X.textContent = d.nb === 1 ? "Seul ? L'ordinateur joue contre vous. Lancez la partie !" : 'Approchez vos boules du cochonnet. Lancez quand tout le monde est là.'; }
+    else if (d.phase === 'fin') { T.textContent = 'FIN DE LA PARTIE'; X.textContent = ''; }
+    else if (aMoi && d.etape === 'but') { T.textContent = 'LE COCHONNET'; X.textContent = 'À vous de lancer le cochonnet : tirez vers le bas, lâchez.'; }
+    else if (aMoi) { T.textContent = 'À VOUS !'; X.textContent = d.mode === 'tirer' ? 'TIRER : visez une boule pour la chasser.' : 'POINTER : approchez-vous le plus près du cochonnet.'; }
+    else if (d.monTour && ['lance', 'lancebut', 'roule'].includes(d.etape)) { T.textContent = 'ÇA ROULE…'; X.textContent = 'Regardez la télé !'; }
+    else if (d.etape === 'mesure' || d.etape === 'score') { T.textContent = `MÈNE ${d.mene}`; X.textContent = d.resultat ? (d.resultat.nom ? `${d.resultat.nom} marque ${d.resultat.n} point${d.resultat.n > 1 ? 's' : ''}` : 'Mène nulle') : 'On mesure…'; }
+    else { T.textContent = `MÈNE ${d.mene} / ${d.menes}`; X.textContent = d.actuel ? `${d.actuel} joue…` : ''; }
+  }
+  function retourPetanque(d) {
+    if (d.ev === 'carreau') vibre([40, 30, 40, 30, 160]);
+    else if (d.ev === 'point') vibre([30, 30, 80]);
+    else if (d.ev === 'mort') vibre([120, 60, 120]);
+    else if (d.ev === 'mene' && d.gain) vibre([40, 40, 40, 40, 120]);
+  }
+  $('#pq-go').onclick = () => envoyer({ t: 'lancer' });
+  $('#pq-menu').onclick = () => envoyer({ t: 'menu' });
+
   // ================= CHASSE AUX FANTÔMES =================
   // Le téléphone est une lampe torche : on le bouge pour viser (ou on glisse le doigt). Secouer recharge la dynamo.
   let faMode = null, faOri = null, faCentre = null, faGyroVu = false, faD = null;
@@ -1759,6 +1887,72 @@
   lvBouton('#lv-saut', 'saut', 20); lvBouton('#lv-pousse', 'pousse', 30);
   $('#lv-go').onclick = () => envoyer({ t: 'lancer' });
   $('#lv-menu').onclick = () => envoyer({ t: 'menu' });
+
+  // ================= SOLDES MONSTRES =================
+  // Joystick pour pousser son chariot, FONCER pour un coup d'accélérateur ; la liste de courses en haut.
+  const SO_NOMS = { baguette: 'Baguette', lait: 'Lait', fromage: 'Fromage', papier: 'Papier toilette', ananas: 'Ananas', cereales: 'Céréales', pizza: 'Pizza', jus: "Jus d'orange" };
+  let soJoy = { x: 0, y: 0 }, soEnvoi = 0, soDernier = '', soT = 0, soMsgT = 0, soCd = 0, soCdFin = 0, soCle = '';
+  function majSoldes(d) {
+    const m = $('#so-m'), enJeu = d.phase === 'jeu';
+    $('#so-pts').textContent = d.phase === 'salle' ? '' : `${d.pts || 0} pts`;
+    $('#so-go').style.display = enJeu ? 'none' : '';
+    $('#so-menu').style.display = enJeu ? 'none' : '';
+    m.classList.toggle('off', !enJeu || d.etape !== 'jeu');
+    const r = d.reste || 0;
+    $('#so-titre').textContent = d.etape === 'pret' ? 'À VOS CHARIOTS !' : enJeu ? `${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}` : 'SOLDES MONSTRES';
+    m.classList.toggle('vite', enJeu && r <= 10);
+    const cle = JSON.stringify(d.liste || []);
+    if (cle !== soCle) {
+      soCle = cle;
+      $('#so-liste').innerHTML = (d.liste || []).map((l) => `<div class="${l.ok ? 'ok' : ''}"><img alt="" src="soldes/${l.id}.webp?v=1"><span>${SO_NOMS[l.id] || l.id}</span></div>`).join('');
+    }
+    if (performance.now() > soMsgT) {
+      const x = $('#so-texte');
+      if (d.phase === 'salle') x.textContent = 'Le joystick pour pousser votre chariot, FONCER pour accélérer. Lancez la partie quand tout le monde est là.';
+      else if (d.phase === 'fin') x.textContent = 'Le magasin ferme !';
+      else if (d.etape === 'pret') x.textContent = 'Regardez la télé : trouvez votre chariot (votre couleur).';
+      else x.textContent = 'Attrapez les produits de votre liste (3 pts). Le paquet doré vaut 5 pts !';
+    }
+  }
+  function retourSoldes(d) {
+    const x = $('#so-texte'); const msg = (t) => { x.textContent = t; soMsgT = performance.now() + 1600; };
+    if (d.ev === 'prend') { vibre(d.dore ? [30, 30, 30, 30, 90] : d.liste ? [25, 30, 60] : 25); if (d.dore) msg('SUPER PROMO : +5 !'); }
+    else if (d.ev === 'complet') { vibre([40, 40, 40, 40, 200]); msg('Liste complète : +5 ! Voici une nouvelle liste.'); }
+    else if (d.ev === 'choc') { vibre([120, 60, 120]); msg('Aïe ! Un produit est tombé de votre chariot.'); }
+    else if (d.ev === 'fonce') { soCd = d.cd || 2; soCdFin = performance.now() + soCd * 1000; rechargeSoldes(); }
+  }
+  function rechargeSoldes() {
+    const k = Math.max(0, (soCdFin - performance.now()) / (soCd * 1000));
+    $('#so-fonce i').style.transform = `scaleY(${k})`;
+    if (k > 0) requestAnimationFrame(rechargeSoldes);
+  }
+  function envoyerSo(force) {
+    const t = performance.now(), cle = soJoy.x.toFixed(2) + ',' + soJoy.y.toFixed(2);
+    if (cle === soDernier) return;
+    if (!force && t - soEnvoi < 50) { clearTimeout(soT); soT = setTimeout(() => envoyerSo(true), 55); return; }
+    soEnvoi = t; soDernier = cle;
+    envoyer({ t: 'joy', x: +soJoy.x.toFixed(2), y: +soJoy.y.toFixed(2) });
+  }
+  {
+    const joy = $('#so-joy'), bt = $('#so-bouton'); let jid = null;
+    const suivre = (e) => {
+      const r = joy.getBoundingClientRect(), R = r.width * .36;
+      let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      const m = Math.hypot(dx, dy); if (m > R) { dx *= R / m; dy *= R / m; }
+      bt.style.transform = `translate(${dx}px,${dy}px)`;
+      soJoy = { x: dx / R, y: -dy / R }; envoyerSo();
+    };
+    joy.addEventListener('pointerdown', (e) => { e.preventDefault(); jid = e.pointerId; try { joy.setPointerCapture(jid); } catch {} suivre(e); });
+    joy.addEventListener('pointermove', (e) => { if (e.pointerId === jid) suivre(e); });
+    const fin = (e) => { if (e.pointerId !== jid) return; jid = null; bt.style.transform = ''; soJoy = { x: 0, y: 0 }; envoyerSo(true); };
+    joy.addEventListener('pointerup', fin); joy.addEventListener('pointercancel', fin);
+  }
+  $('#so-fonce').addEventListener('pointerdown', (e) => {
+    e.preventDefault(); envoyer({ t: 'fonce' }); vibre(30);
+    const b = $('#so-fonce'); b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 120);
+  });
+  $('#so-go').onclick = () => envoyer({ t: 'lancer' });
+  $('#so-menu').onclick = () => envoyer({ t: 'menu' });
 
   // ================= SUMO BANQUISE =================
   // Joystick (ou téléphone penché) pour glisser sur la glace, BOUM pour charger.

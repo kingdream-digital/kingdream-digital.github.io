@@ -15,6 +15,14 @@
 "clic": 2,
 "cliquet": 3,
 "coin": 1,
+"encheres.bricole": 2,
+"encheres.coffre": 2,
+"encheres.fois": 2,
+"encheres.marteau": 3,
+"encheres.mise": 4,
+"encheres.secret": 1,
+"encheres.tic": 1,
+"encheres.tresor": 2,
 "fanfare": 1,
 "fantomes.apparition": 4,
 "fantomes.aspire": 3,
@@ -64,6 +72,10 @@
 0.5,
 25.6
 ],
+"encheres": [
+0.5,
+36.92308
+],
 "fantomes": [
 0.5,
 30.47619
@@ -100,6 +112,10 @@
 0.5,
 30.0
 ],
+"petanque": [
+0.5,
+27.82608
+],
 "pull": [
 0.5,
 30.47619
@@ -111,6 +127,10 @@
 "rodeo": [
 0.5,
 27.82608
+],
+"soldes": [
+0.5,
+30.47619
 ],
 "statues": [
 0.5,
@@ -147,6 +167,16 @@
 "penalty.oh": 2,
 "penalty.poteau": 2,
 "penalty.sifflet": 1,
+"petanque.carreau": 2,
+"petanque.choc": 4,
+"petanque.lancer": 2,
+"petanque.mesure": 2,
+"petanque.mort": 2,
+"petanque.point": 2,
+"petanque.roule": 2,
+"petanque.tac": 2,
+"petanque.terre": 3,
+"petanque.tic": 1,
 "plouf": 3,
 "prout": 10,
 "pschit": 2,
@@ -167,6 +197,15 @@
 "rodeo.vitesse": 1,
 "roule": 3,
 "roulement": 1,
+"soldes.annonce": 1,
+"soldes.bip": 3,
+"soldes.choc": 4,
+"soldes.complet": 2,
+"soldes.dore": 1,
+"soldes.fonce": 3,
+"soldes.liste": 2,
+"soldes.tic": 1,
+"soldes.tombe": 3,
 "statues.arrivee": 1,
 "statues.attrape": 2,
 "statues.chute": 3,

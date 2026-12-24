@@ -5,7 +5,7 @@
 // Le taureau est rendu sous 11 angles × 5 ruades ; le cavalier vient de la bibliothèque de gestes.
 import { $, COULEURS, rnd, pick, SON, audio, habiller } from './commun.js?v=12';
 import { medaillon } from './mascotte.js?v=12';
-import { plancheDe } from './perso.js?v=12';
+import { plancheDe } from './perso.js?v=13';
 import { nouveauTaureau, bougerTaureau, equilibre, nouveauCavalier, pilote, niveauVitesse, NIVEAUX, T_ALERTE } from './rodeo_taureau.js?v=1';
 
 const TAU = Math.PI * 2;

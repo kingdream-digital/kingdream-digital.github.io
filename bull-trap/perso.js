@@ -130,16 +130,18 @@ export function pieces_anim(cfg, m) {
   return L;
 }
 const metasAnim = new Map();
+// les jeux qui reprennent les gestes d'un autre (la pétanque lance comme au bowling, par en dessous)
+const REPRIS = { petanque: 'bowling', encheres: 'menteur' };
 export function metaAnim(jeu) {
-  if (!metasAnim.has(jeu)) metasAnim.set(jeu, fetch(`anim/${jeu}/calques.json${V}`).then((r) => r.json()).catch((e) => { metasAnim.delete(jeu); throw e; }));
+  if (!metasAnim.has(jeu)) metasAnim.set(jeu, fetch(`anim/${REPRIS[jeu] || jeu}/calques.json${V}`).then((r) => r.json()).catch((e) => { metasAnim.delete(jeu); throw e; }));
   return metasAnim.get(jeu);
 }
 // les atlas bruts d'une pièce (les plus récents gardés : le corps sert à plusieurs joueurs)
 const bruts = new Map();
 async function brut(jeu, id, motif) {
-  const cle = jeu + '/' + id;
+  const cle = (REPRIS[jeu] || jeu) + '/' + id;
   if (bruts.has(cle)) { const b = bruts.get(cle); bruts.delete(cle); bruts.set(cle, b); return b; }
-  const dos = `anim/${jeu}/${id}`;
+  const dos = `anim/${REPRIS[jeu] || jeu}/${id}`;
   const L = [image(dos + '.webp' + V), image(dos + '_m.webp' + V)];
   if (motif) L.push(image(dos + '_p.webp' + V));
   const [o, m, p] = await Promise.all(L);
@@ -177,7 +179,7 @@ const BOULES = ['#e8433a', '#2f7de1', '#f2a900', '#8b4fd8'];   // la boule de bo
 export async function composerPlanche(jeu, cfg, slot = 0) {
   const m = await metaAnim(jeu);
   const L = pieces_anim(cfg, m).filter((l) => m.pieces[l.id]);
-  if (m.pieces.obj_boule) L.push({ id: 'obj_boule', r: BOULES[slot % 4] });
+  if (m.pieces.obj_boule) L.push({ id: 'obj_boule', r: jeu === 'petanque' ? '#b4bac4' : BOULES[slot % 4] });   // pétanque : de l'acier
   const OBJ = { totem: 'obj_marteau' }[jeu];   // l'objet tenu en main dans ce jeu
   if (OBJ && m.pieces[OBJ]) L.push({ id: OBJ, r: '#8a5a2b' });
   const f = m.f || 1;

@@ -212,6 +212,26 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
 #lv-m.off #lv-cmd{opacity:.35;pointer-events:none}
 #lv-m.alerte{animation:lvAlerte .25s 4}
 @keyframes lvAlerte{50%{box-shadow:inset 0 0 0 10px #ff4a0a}}
+/* soldes monstres */
+#so-m{background:radial-gradient(circle at 50% 0,#ff5a4a,#c81e2a 45%,#7a0f1a);color:#fff}
+#so-m .nom{color:#fff}
+#so-m .score{color:#ffd21a;font-size:26px}
+#so-titre{margin:0;text-align:center;font-size:34px;line-height:1.05;color:#ffd21a;text-shadow:0 3px 0 #7a0f1a}
+#so-m.vite #so-titre{color:#fff;animation:soVite .5s infinite alternate}
+@keyframes soVite{to{transform:scale(1.12)}}
+#so-texte{margin:0;text-align:center;font-weight:800;font-size:15px;color:#ffe6e0;min-height:40px}
+#so-liste{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:center}
+#so-liste div{display:flex;align-items:center;gap:8px;background:#fffdf6;color:#4a1010;border-radius:14px;padding:6px 10px;font-weight:800;font-size:14px;box-shadow:0 4px 0 #0003;transition:opacity .3s}
+#so-liste img{width:38px;height:38px;object-fit:contain;flex:none}
+#so-liste div.ok{opacity:.45;text-decoration:line-through}
+#so-liste div.ok::after{content:"✓";margin-left:auto;color:#2fb84a;font-size:22px}
+#so-cmd{display:flex;gap:14px;height:min(38vh,290px);align-items:stretch}
+#so-joy{flex:1.15;position:relative;border-radius:50%;aspect-ratio:1;align-self:center;max-height:100%;background:radial-gradient(circle,#ffffff1a 0 55%,#ffffff33 56% 58%,#ffffff0d 59%);box-shadow:inset 0 0 0 3px #ffd21a88}
+#so-bouton{position:absolute;left:31%;top:31%;width:38%;height:38%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#ffd8d0);box-shadow:0 6px 0 #8a1a1a,0 0 18px #ffd21a88;pointer-events:none}
+#so-fonce{position:relative;flex:1;border-radius:28px;padding:0;font-size:30px;background:radial-gradient(circle at 45% 35%,#ffe27a,#ffb000);color:#7a0f1a;box-shadow:0 8px 0 #a86a00,0 0 24px #ffd21a88;overflow:hidden}
+#so-fonce i{position:absolute;inset:0;background:#3a0a10cc;transform-origin:bottom;transform:scaleY(0);pointer-events:none}
+#so-fonce.flash{background:radial-gradient(circle,#fff,#ffe27a)}
+#so-m.off #so-cmd{opacity:.35;pointer-events:none}
 /* penaltys fous */
 .choix .penalty{background:linear-gradient(#0c0a24 0 40%,#2f8a34 40% 55%,#3d9e3c 55% 70%,#2f8a34 70%);box-shadow:0 8px 0 #06051a;color:#39d0ff}
 #pn-m{background:radial-gradient(circle at 50% 0,#1a3a7a,#0e1a3a 55%,#0c0a24);color:#fff}
@@ -337,6 +357,44 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
 #mt-chance button{font-size:20px;padding:14px 6px;text-transform:uppercase}
 #mt-res{display:none;text-align:center;font:40px 'Lilita One',sans-serif;color:#3ddc84;flex-direction:column;align-items:center;gap:6px}
 #mt-res small{font:800 17px Nunito,sans-serif;color:#fff}
+#en-m{background:radial-gradient(circle at 50% 0,#a3122a,#5a0f1c 55%,#2a0810);color:#fff;gap:10px}
+#en-m .nom{color:#fff}
+#en-m .score{color:#ffd36a;font-size:22px}
+#en-titre{margin:0;text-align:center;font-size:30px;line-height:1.05;color:#ffd36a}
+#en-texte{margin:0;text-align:center;font-weight:800;font-size:16px;color:#f3d8d8;min-height:20px}
+#en-secret{display:none;flex-direction:column;align-items:center;gap:4px;padding:12px;border-radius:20px;background:#fff8e8;color:#3a1a0a;border:4px dashed #e8b64a}
+#en-secret small{font:800 13px Nunito,sans-serif;color:#a3122a;letter-spacing:.06em}
+#en-secret img{height:110px;max-width:100%;object-fit:contain}
+#en-secret b{font:24px 'Lilita One',sans-serif}
+#en-secret em{font:800 16px Nunito,sans-serif;font-style:normal}
+#en-prix{display:none;flex-direction:column;align-items:center;padding:10px;border-radius:20px;background:#00000040;border:3px solid #e8b64a}
+#en-prix b{font:54px 'Lilita One',sans-serif;color:#ffe9a8;line-height:1}
+#en-prix span{font:800 16px Nunito,sans-serif}
+#en-mises{display:none;grid-template-columns:1fr 1fr 1fr;gap:10px}
+#en-mises button{font:26px 'Lilita One',sans-serif;padding:18px 4px;border-radius:18px;background:#ffd36a;color:#5a0f1c;box-shadow:0 6px 0 #a87a00;display:flex;flex-direction:column;align-items:center;gap:2px}
+#en-mises button small{font:800 12px Nunito,sans-serif}
+#en-mises button:disabled{opacity:.35;box-shadow:none}
+#en-tresor{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:44px}
+#en-tresor img{height:42px;background:#ffffff14;border-radius:10px;padding:3px}
+#pq-m{background:linear-gradient(#f7e3b5,#e2c48e 60%,#c9a46a);color:#3a2208;gap:10px}
+#pq-m .nom{color:#3a2208}
+#pq-m .score{color:#a3420f;font-size:22px}
+#pq-titre{margin:0;text-align:center;font-size:30px;line-height:1.05;color:#7a2e0a}
+#pq-texte{margin:0;text-align:center;font-weight:800;font-size:16px;color:#5a3a18;min-height:20px}
+#pq-boules{display:flex;gap:8px;justify-content:center;min-height:26px}
+#pq-boules i{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c3c8d0 35%,#6a6e76);box-shadow:0 2px 0 #0003}
+#pq-boules i.jouee{opacity:.22}
+#pq-modes{display:none;gap:10px;justify-content:center}
+#pq-modes button{flex:1;max-width:170px;font:22px 'Lilita One',sans-serif;padding:12px 8px;border-radius:16px;background:#fff7e6;color:#7a2e0a;box-shadow:0 5px 0 #b8935a}
+#pq-modes button.on{background:#e8433a;color:#fff;box-shadow:0 5px 0 #8a1f18}
+#pq-zone{display:none;flex:1;min-height:220px;position:relative;border-radius:24px;background:radial-gradient(circle at 50% 22%,#fff6df,#ecd3a0 70%);border:3px dashed #a8763a77;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+#pq-zone p{position:absolute;left:0;right:0;bottom:12px;margin:0;text-align:center;font:800 15px Nunito,sans-serif;color:#7a5428}
+#pq-fleche{position:absolute;left:50%;top:18%;width:6px;height:38%;margin-left:-3px;background:repeating-linear-gradient(#e8433a 0 12px,transparent 12px 22px);transform-origin:50% 100%;opacity:.25;border-radius:3px}
+#pq-bille{position:absolute;left:50%;top:30%;width:74px;height:74px;margin:-37px 0 0 -37px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c3c8d0 30%,#7a7e86 75%,#4a4c52);box-shadow:0 8px 14px #0004}
+#pq-zone.but #pq-bille{width:44px;height:44px;margin:-22px 0 0 -22px;background:radial-gradient(circle at 35% 30%,#ffe0a8,#f29a1a 45%,#a85a08)}
+#pq-jauge{position:absolute;right:14px;top:14px;bottom:44px;width:18px;border-radius:9px;background:#0000001a;overflow:hidden}
+#pq-jauge i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(0deg,#5fd36a,#ffd23a 60%,#e8433a)}
+#pq-res{display:none;text-align:center;font:40px 'Lilita One',sans-serif;color:#2f8a3a}
 #fa-m{background:radial-gradient(circle at 50% 0,#2a3a7a,#0e1430 60%,#05060e);color:#fff;gap:10px}
 #fa-m .nom{color:#fff}
 #fa-m .score{color:#fff4c8;font-size:22px}
@@ -744,7 +802,7 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
   <div class="haut"><div class="pastille num">1</div><div class="nom"></div><button class="sec" id="m-perso">Mon perso</button></div>
   <div class="m-tete"><h2>Votez pour un jeu</h2><p>Le plus voté se lance sur la télé. <span id="vote-info"></span></p></div>
   <div class="choix">
-    <button class="soiree" data-choix="soiree"><span class="pile"><img alt="" src="vignettes/petites/fantomes.webp"><img alt="" src="vignettes/petites/menteur.webp"><img alt="" src="vignettes/petites/rodeo.webp"></span><b>MODE SOIRÉE</b><span>Plusieurs jeux d'affilée et un champion !</span></button>
+    <button class="soiree" data-choix="soiree"><span class="pile"><img alt="" src="vignettes/petites/soldes.webp"><img alt="" src="vignettes/petites/petanque.webp"><img alt="" src="vignettes/petites/encheres.webp"></span><b>MODE SOIRÉE</b><span>Plusieurs jeux d'affilée et un champion !</span></button>
     <h3>Courses et défis</h3>
     <div class="grille">
       <button class="tuile" data-choix="rodeo" aria-label="RODÉO MÉCANIQUE"><img alt="" src="vignettes/petites/rodeo.webp" loading="lazy"><i class="etoile">★</i></button>
@@ -752,11 +810,13 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
       <button class="tuile" data-choix="nage" aria-label="COURSE À LA NAGE"><img alt="" src="vignettes/petites/nage.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="totem" aria-label="TOTEM VIKING"><img alt="" src="vignettes/petites/totem.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="raft" aria-label="PROUT-RAFTING"><img alt="" src="vignettes/petites/raft.webp" loading="lazy"><i class="etoile">★</i></button>
+      <button class="tuile" data-choix="soldes" aria-label="SOLDES MONSTRES"><img alt="" src="vignettes/petites/soldes.webp" loading="lazy"><em>NOUVEAU</em><i class="etoile">★</i></button>
       <button class="tuile" data-choix="lave" aria-label="SOL EN LAVE"><img alt="" src="vignettes/petites/lave.webp" loading="lazy"><i class="etoile">★</i></button>
     </div>
     <h3>Adresse</h3>
     <div class="grille">
-      <button class="tuile" data-choix="fantomes" aria-label="CHASSE AUX FANTÔMES"><img alt="" src="vignettes/petites/fantomes.webp" loading="lazy"><em>NOUVEAU</em><i class="etoile">★</i></button>
+      <button class="tuile" data-choix="petanque" aria-label="PÉTANQUE DE CHAMPIONS"><img alt="" src="vignettes/petites/petanque.webp" loading="lazy"><em>NOUVEAU</em><i class="etoile">★</i></button>
+      <button class="tuile" data-choix="fantomes" aria-label="CHASSE AUX FANTÔMES"><img alt="" src="vignettes/petites/fantomes.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="penalty" aria-label="PENALTYS FOUS"><img alt="" src="vignettes/petites/penalty.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="chamboule" aria-label="CHAMBOULE-TOUT"><img alt="" src="vignettes/petites/chamboule.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="bowling" aria-label="BOWLING FOU"><img alt="" src="vignettes/petites/bowling.webp" loading="lazy"><i class="etoile">★</i></button>
@@ -765,7 +825,8 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
     </div>
     <h3>Duels et fous rires</h3>
     <div class="grille">
-      <button class="tuile" data-choix="menteur" aria-label="QUI EST LE MENTEUR ?"><img alt="" src="vignettes/petites/menteur.webp" loading="lazy"><em>NOUVEAU</em><i class="etoile">★</i></button>
+      <button class="tuile" data-choix="encheres" aria-label="ENCHÈRES FOLLES"><img alt="" src="vignettes/petites/encheres.webp" loading="lazy"><em>NOUVEAU</em><i class="etoile">★</i></button>
+      <button class="tuile" data-choix="menteur" aria-label="QUI EST LE MENTEUR ?"><img alt="" src="vignettes/petites/menteur.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="sumo" aria-label="SUMO BANQUISE"><img alt="" src="vignettes/petites/sumo.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="laser" aria-label="ZONE LASER"><img alt="" src="vignettes/petites/laser.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="barillet" aria-label="BARILLET"><img alt="" src="vignettes/petites/barillet.webp" loading="lazy"><i class="etoile">★</i></button>
@@ -937,6 +998,26 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
   <div id="mt-res"></div>
   <div class="modes"><button class="sec" id="mt-go">Lancer la partie</button><button class="sec" id="mt-menu">Menu</button></div>
 </section>
+<section id="en-m" class="ecran">
+  <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="en-pieces"></div></div>
+  <h2 id="en-titre">ENCHÈRES FOLLES</h2>
+  <p id="en-texte"></p>
+  <div id="en-secret"><small>VOUS SEUL LE SAVEZ</small><img alt=""><b></b><em></em></div>
+  <div id="en-prix"><b>0</b><span></span></div>
+  <div id="en-mises"><button data-k="5">+5<small></small></button><button data-k="10">+10<small></small></button><button data-k="20">+20<small></small></button></div>
+  <div id="en-tresor"></div>
+  <div class="modes"><button class="sec" id="en-go">Lancer la partie</button><button class="sec" id="en-menu">Menu</button></div>
+</section>
+<section id="pq-m" class="ecran">
+  <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="pq-pts"></div></div>
+  <h2 id="pq-titre">PÉTANQUE DE CHAMPIONS</h2>
+  <p id="pq-texte"></p>
+  <div id="pq-boules"></div>
+  <div id="pq-modes"><button id="pq-pointer" class="on">POINTER</button><button id="pq-tirer">TIRER</button></div>
+  <div id="pq-zone"><div id="pq-fleche"></div><div id="pq-bille"></div><div id="pq-jauge"><i></i></div><p>Posez le doigt sur la boule, tirez vers le bas, puis lâchez</p></div>
+  <div id="pq-res"></div>
+  <div class="modes"><button class="sec" id="pq-go">Lancer la partie</button><button class="sec" id="pq-menu">Menu</button></div>
+</section>
 <section id="fa-m" class="ecran">
   <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="fa-pts"></div></div>
   <h2 id="fa-titre">CHASSE AUX FANTÔMES</h2>
@@ -974,6 +1055,14 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
   <div id="st-piste"><div id="st-moi"></div></div>
   <div id="st-cmd"><button id="st-g"><svg viewBox="0 0 40 56" aria-hidden="true"><ellipse cx="20" cy="34" rx="13" ry="20" fill="currentColor"/><circle cx="9" cy="8" r="4.5" fill="currentColor"/><circle cx="17" cy="5" r="4" fill="currentColor"/><circle cx="25" cy="6" r="3.6" fill="currentColor"/><circle cx="31" cy="10" r="3.2" fill="currentColor"/></svg>GAUCHE</button><button id="st-d"><span style="transform:scaleX(-1);display:flex"><svg viewBox="0 0 40 56" aria-hidden="true"><ellipse cx="20" cy="34" rx="13" ry="20" fill="currentColor"/><circle cx="9" cy="8" r="4.5" fill="currentColor"/><circle cx="17" cy="5" r="4" fill="currentColor"/><circle cx="25" cy="6" r="3.6" fill="currentColor"/><circle cx="31" cy="10" r="3.2" fill="currentColor"/></svg></span>DROITE</button></div>
   <div class="modes"><button class="sec" id="st-go">Lancer la partie</button><button class="sec" id="st-menu">Menu</button></div>
+</section>
+<section id="so-m" class="ecran">
+  <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="so-pts">0</div></div>
+  <h2 id="so-titre">SOLDES MONSTRES</h2>
+  <p id="so-texte"></p>
+  <div id="so-liste"></div>
+  <div id="so-cmd"><div id="so-joy"><div id="so-bouton"></div></div><button id="so-fonce">FONCER<i></i></button></div>
+  <div class="modes"><button class="sec" id="so-go">Lancer la partie</button><button class="sec" id="so-menu">Menu</button></div>
 </section>
 <section id="lv-m" class="ecran">
   <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="lv-manches">0</div></div>
@@ -1017,7 +1106,7 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
 <script src="perso-options.js?v=11"></script>
 <script src="boomix/lama.js?v=2"></script>
 <script>BoomixLama.creer(document.getElementById('logo-mini'));</script>
-<script src="manette.js?v=26"></script>
+<script src="manette.js?v=29"></script>
 <script>
 // L'intro de la manette : bienvenue, chargement (tac, tac…), BOUM ! puis le prénom.
 (() => {

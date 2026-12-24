@@ -5,7 +5,7 @@
 // chance : retrouver le mot parmi six. Il faut être au moins 3.
 import { $, COULEURS, rnd, pick, SON, audio, habiller } from './commun.js?v=12';
 import { medaillon } from './mascotte.js?v=12';
-import { plancheDe } from './perso.js?v=12';
+import { plancheDe } from './perso.js?v=13';
 import { THEMES } from './menteur_mots.js?v=1';
 import { comparer, normaliser } from './gribouille.js?v=2';
 
