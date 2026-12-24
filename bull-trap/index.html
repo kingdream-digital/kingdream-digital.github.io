@@ -368,10 +368,10 @@ body:not([data-jeu=pull]) .cross{display:none}
 .chip .ammo i{width:.9vh;height:2.4vh;border-radius:.3vh;background:#fff;opacity:.3}
 .chip .ammo i.p{opacity:1;background:linear-gradient(#ffd77a 0 30%,#fff 30%)}
 .chip.off{filter:grayscale(1);opacity:.6}
-#bar-salle,#pe-salle,#bo-salle,#te-salle,#lz-salle,#rf-salle,#sb-salle,#tt-salle,#lv-salle,#ct-salle,#st-salle,#pn-salle,#ng-salle,#gb-salle,#ro-salle{position:fixed;left:50%;bottom:2.5vh;transform:translateX(-50%);width:min(66vw,1000px);display:none;flex-direction:row;align-items:center;gap:2vw;background:#fffdf5ee;border-radius:2.4vh;padding:1.4vh 1.8vw;box-shadow:0 2vh 6vh #0006}
-#bar-salle h2,#pe-salle h2,#bo-salle h2,#te-salle h2,#lz-salle h2,#rf-salle h2,#sb-salle h2,#tt-salle h2,#lv-salle h2,#ct-salle h2,#st-salle h2,#pn-salle h2,#ng-salle h2,#gb-salle h2,#ro-salle h2{display:none}
-#bar-salle ol,#pe-salle ol,#bo-salle ol,#te-salle ol,#lz-salle ol,#rf-salle ol,#sb-salle ol,#tt-salle ol,#lv-salle ol,#ct-salle ol,#st-salle ol,#pn-salle ol,#ng-salle ol,#gb-salle ol,#ro-salle ol{margin:0;padding-left:1.6vw;font-weight:600;font-size:1.8vh;line-height:1.4;flex:1}
-#bar-salle .row,#pe-salle .row,#bo-salle .row,#te-salle .row,#lz-salle .row,#rf-salle .row,#sb-salle .row,#tt-salle .row,#lv-salle .row,#ct-salle .row,#st-salle .row,#pn-salle .row,#ng-salle .row,#gb-salle .row,#ro-salle .row{flex-direction:column;flex-wrap:nowrap;gap:1vh}
+#bar-salle,#pe-salle,#bo-salle,#te-salle,#lz-salle,#rf-salle,#sb-salle,#tt-salle,#lv-salle,#ct-salle,#st-salle,#pn-salle,#ng-salle,#gb-salle,#ro-salle,#mt-salle,#fa-salle{position:fixed;left:50%;bottom:2.5vh;transform:translateX(-50%);width:min(66vw,1000px);display:none;flex-direction:row;align-items:center;gap:2vw;background:#fffdf5ee;border-radius:2.4vh;padding:1.4vh 1.8vw;box-shadow:0 2vh 6vh #0006}
+#bar-salle h2,#pe-salle h2,#bo-salle h2,#te-salle h2,#lz-salle h2,#rf-salle h2,#sb-salle h2,#tt-salle h2,#lv-salle h2,#ct-salle h2,#st-salle h2,#pn-salle h2,#ng-salle h2,#gb-salle h2,#ro-salle h2,#mt-salle h2,#fa-salle h2{display:none}
+#bar-salle ol,#pe-salle ol,#bo-salle ol,#te-salle ol,#lz-salle ol,#rf-salle ol,#sb-salle ol,#tt-salle ol,#lv-salle ol,#ct-salle ol,#st-salle ol,#pn-salle ol,#ng-salle ol,#gb-salle ol,#ro-salle ol,#mt-salle ol,#fa-salle ol{margin:0;padding-left:1.6vw;font-weight:600;font-size:1.8vh;line-height:1.4;flex:1}
+#bar-salle .row,#pe-salle .row,#bo-salle .row,#te-salle .row,#lz-salle .row,#rf-salle .row,#sb-salle .row,#tt-salle .row,#lv-salle .row,#ct-salle .row,#st-salle .row,#pn-salle .row,#ng-salle .row,#gb-salle .row,#ro-salle .row,#mt-salle .row,#fa-salle .row{flex-direction:column;flex-wrap:nowrap;gap:1vh}
 #bar-souris,#pe-souris{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);display:none}
 #pe-salle{bottom:auto;top:11vh}
 #bo-salle .seg{flex-wrap:wrap;justify-content:center}
@@ -380,7 +380,7 @@ body:not([data-jeu=pull]) .cross{display:none}
 #bo-souris,#te-souris,#lz-souris,#rf-souris,#sb-souris,#tt-souris,#lv-souris,#ct-souris,#st-souris,#pn-souris,#ng-souris,#ro-souris{position:fixed;right:2vw;bottom:24vh;display:none}
 #te-salle .seg{flex-wrap:wrap;justify-content:center}
 #te-format{font-weight:800;font-size:1.8vh;color:#1d4f8a}
-#lz-salle .seg,#sb-salle .seg,#tt-salle .seg,#lv-salle .seg,#ct-salle .seg,#st-salle .seg,#pn-salle .seg,#ng-salle .seg,#gb-salle .seg,#ro-salle .seg{flex-wrap:wrap;justify-content:center}
+#lz-salle .seg,#sb-salle .seg,#tt-salle .seg,#lv-salle .seg,#ct-salle .seg,#st-salle .seg,#pn-salle .seg,#ng-salle .seg,#gb-salle .seg,#ro-salle .seg,#mt-salle .seg,#fa-salle .seg{flex-wrap:wrap;justify-content:center}
 #sb-format{font-weight:800;font-size:1.8vh;color:#5fd6f7}
 #pn-format{font-weight:800;font-size:1.8vh;color:#39d0ff}
 #ng-format{font-weight:800;font-size:1.8vh;color:#39d0ff}
@@ -464,7 +464,7 @@ body[data-jeu=menu] #aurore{display:block}
 @keyframes badge-in{from{transform:scale(.2) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes badge-out{from{opacity:1}to{transform:scale(1.4);opacity:0}}
 /* panneaux, résultats, coin : du verre sombre bordé de néon */
-.barre,#bar-salle,#pe-salle,#bo-salle,#te-salle,#lz-salle,#rf-salle,#sb-salle,#tt-salle,#lv-salle,#ct-salle,#st-salle,#pn-salle,#ng-salle,#gb-salle,#ro-salle,#fin{background:var(--verre) padding-box,var(--signature) border-box;border:.3vh solid transparent;color:#f3eeff;box-shadow:0 0 5vh #8b3dff44,0 2vh 6vh #0009}
+.barre,#bar-salle,#pe-salle,#bo-salle,#te-salle,#lz-salle,#rf-salle,#sb-salle,#tt-salle,#lv-salle,#ct-salle,#st-salle,#pn-salle,#ng-salle,#gb-salle,#ro-salle,#mt-salle,#fa-salle,#fin{background:var(--verre) padding-box,var(--signature) border-box;border:.3vh solid transparent;color:#f3eeff;box-shadow:0 0 5vh #8b3dff44,0 2vh 6vh #0009}
 .barre b{color:var(--jaune);text-shadow:0 0 2vh #ffb21a77}
 .seg button{background:#ffffff14;color:#f3eeff;box-shadow:0 .5vh 0 #00000066}
 .seg button.on{background:linear-gradient(135deg,var(--rose),var(--violet));color:#fff;box-shadow:0 .5vh 0 #00000066,0 0 2vh #ff3fb466}
@@ -485,6 +485,16 @@ body[data-jeu=menu] #aurore{display:block}
 #annonce .compte{-webkit-text-stroke:1vh var(--violet);text-shadow:0 0 4vh #ff3fb4}
 #son{z-index:5}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#intro .eclats,#intro .noyau,#rideau{display:none}}
+#mt-format{font-weight:800;font-size:1.8vh;color:#ff4fb4}
+#fa-format{font-weight:800;font-size:1.8vh;color:#9ad0ff}
+body[data-jeu=menteur]{background:#140826}
+body[data-jeu=fantomes]{background:#05060e}
+.jeu.menteur{background:#3a0f4a;color:#fff}
+.jeu.menteur h2{color:#ffd36a}
+.jeu.fantomes{background:#0e1430;color:#fff}
+.jeu.fantomes h2{color:#bfe0ff}
+#annonce h2.menteur{color:#ffd36a;text-shadow:0 0 3vh #ff3fb4aa,0 1vh 0 #0008}
+#annonce h2.fantomes{color:#dff0ff;text-shadow:0 0 3vh #6a8affaa,0 1vh 0 #0008}
 </style>
 </head>
 <body data-jeu="menu">
@@ -545,11 +555,11 @@ body[data-jeu=menu] #aurore{display:block}
     <div class="tete-jeux"><h2>Choisissez <em>un jeu</em></h2><p id="filtre-info">La télé pour regarder, les téléphones pour jouer</p><div id="bandeau-vote"></div></div>
     <div class="une">
       <button class="vedette" id="vedette" aria-label="Le jeu à la une">
-        <img class="flou" alt="" src="vignettes/rodeo.webp?v=1"><img class="affiche" alt="" src="vignettes/rodeo.webp?v=1">
+        <img class="flou" alt="" src="vignettes/fantomes.webp?v=1"><img class="affiche" alt="" src="vignettes/fantomes.webp?v=1">
         <div class="ved-txt"><span class="tag">À LA UNE</span><span class="meta"></span><span class="desc"></span><span class="jouer">Jouer</span><span class="points"></span></div>
       </button>
       <button class="jeu soiree" data-jeu="soiree">
-        <div class="eventail"><img alt="" src="vignettes/rodeo.webp?v=1"><img alt="" src="vignettes/gribouille.webp?v=1"><img alt="" src="vignettes/nage.webp?v=1"></div>
+        <div class="eventail"><img alt="" src="vignettes/fantomes.webp?v=1"><img alt="" src="vignettes/menteur.webp?v=1"><img alt="" src="vignettes/rodeo.webp?v=1"></div>
         <div class="txt"><h2>MODE SOIRÉE</h2><span class="desc">Plusieurs jeux d'affilée, des points à chaque jeu et un champion de la soirée.</span><span class="nbj"><b data-n="3" class="on">3 jeux</b><b data-n="5">5 jeux</b></span></div>
       </button>
     </div>
@@ -557,7 +567,7 @@ body[data-jeu=menu] #aurore{display:block}
       <section class="rangee courses" aria-label="Courses et défis"><h3>Courses et défis<small>Tout le monde en même temps, le plus rapide gagne</small></h3><div class="cartes">
         <button class="jeu rodeo" data-jeu="rodeo">
         <img src="vignettes/rodeo.webp?v=1" alt="" loading="lazy">
-        <div class="txt"><h2>RODÉO MÉCANIQUE<span class="neuf">NOUVEAU</span></h2><span class="meta">Dernier en selle · 1 à 4 joueurs</span><span class="desc">Penchez le téléphone pour garder l'équilibre, et tenez bon quand le taureau rue&nbsp;!</span><span class="jouer">Jouer</span></div>
+        <div class="txt"><h2>RODÉO MÉCANIQUE</h2><span class="meta">Dernier en selle · 1 à 4 joueurs</span><span class="desc">Penchez le téléphone pour garder l'équilibre, et tenez bon quand le taureau rue&nbsp;!</span><span class="jouer">Jouer</span></div>
       </button>
         <button class="jeu statues" data-jeu="statues">
         <img src="vignettes/statues.webp?v=1" alt="" loading="lazy">
@@ -581,6 +591,10 @@ body[data-jeu=menu] #aurore{display:block}
       </button>
       </div></section>
       <section class="rangee adresse" aria-label="Adresse"><h3>Adresse<small>Visez juste, chacun son tour ou tous ensemble</small></h3><div class="cartes">
+        <button class="jeu fantomes" data-jeu="fantomes">
+        <img src="vignettes/fantomes.webp?v=1" alt="" loading="lazy">
+        <div class="txt"><h2>CHASSE AUX FANTÔMES<span class="neuf">NOUVEAU</span></h2><span class="meta">Manoir hanté · 1 à 4 joueurs</span><span class="desc">Votre téléphone devient une lampe torche. Éclairez les fantômes pour les attraper&nbsp;!</span><span class="jouer">Jouer</span></div>
+      </button>
         <button class="jeu penalty" data-jeu="penalty">
         <img src="vignettes/penalty.webp?v=1" alt="" loading="lazy">
         <div class="txt"><h2>PENALTYS FOUS</h2><span class="meta">Chacun son tour · 1 à 4 joueurs</span><span class="desc">Tirez en glissant le doigt, plongez pour arrêter. Qui sera le meilleur buteur&nbsp;?</span><span class="jouer">Jouer</span></div>
@@ -603,6 +617,10 @@ body[data-jeu=menu] #aurore{display:block}
       </button>
       </div></section>
       <section class="rangee duels" aria-label="Duels et fous rires"><h3>Duels et fous rires<small>Poussez, dessinez, tenez vos nerfs</small></h3><div class="cartes">
+        <button class="jeu menteur" data-jeu="menteur">
+        <img src="vignettes/menteur.webp?v=1" alt="" loading="lazy">
+        <div class="txt"><h2>QUI EST LE MENTEUR&nbsp;?<span class="neuf">NOUVEAU</span></h2><span class="meta">Bluff · 3 à 4 joueurs</span><span class="desc">Tout le monde a le même mot secret… sauf un. Démasquez le menteur&nbsp;!</span><span class="jouer">Jouer</span></div>
+      </button>
         <button class="jeu sumo" data-jeu="sumo">
         <img src="vignettes/sumo.webp?v=1" alt="" loading="lazy">
         <div class="txt"><h2>SUMO BANQUISE</h2><span class="meta">Sur la glace · 1 à 4 joueurs</span><span class="desc">Ça glisse&nbsp;! Chargez pour pousser les autres à l'eau. La banquise fond…</span><span class="jouer">Jouer</span></div>
@@ -621,7 +639,7 @@ body[data-jeu=menu] #aurore{display:block}
       </button>
         <button class="jeu gribouille" data-jeu="gribouille">
         <img src="vignettes/gribouille.webp?v=1" alt="" loading="lazy">
-        <div class="txt"><h2>GRIBOUILLE&nbsp;!<span class="neuf">NOUVEAU</span></h2><span class="meta">Dessin · 2 à 4 joueurs</span><span class="desc">Dessinez sur le téléphone, les autres tapent leur réponse. Le plus rapide marque&nbsp;!</span><span class="jouer">Jouer</span></div>
+        <div class="txt"><h2>GRIBOUILLE&nbsp;!</h2><span class="meta">Dessin · 2 à 4 joueurs</span><span class="desc">Dessinez sur le téléphone, les autres tapent leur réponse. Le plus rapide marque&nbsp;!</span><span class="jouer">Jouer</span></div>
       </button>
       </div></section>
     </div>
@@ -760,6 +778,32 @@ body[data-jeu=menu] #aurore{display:block}
     </div>
   </section>
   <div id="gb-clavier" class="row"><span id="gb-cl-info"></span><input id="gb-cl-txt" type="text" autocomplete="off" spellcheck="false" maxlength="40" aria-label="Votre réponse"></div>
+  <section id="mt-salle" aria-label="QUI EST LE MENTEUR ?">
+    <h2>QUI EST LE MENTEUR ?</h2>
+    <ol>
+      <li>Chaque manche, tout le monde reçoit le même mot secret sur son téléphone… sauf le menteur, qui ne connaît que le thème.</li>
+      <li>Chacun son tour, tapez un indice d'un mot (deux tours). Puis débattez à voix haute et votez pour celui qui ment.</li>
+      <li>Menteur démasqué : +2 pour chaque joueur qui a voté contre lui, et il peut encore gagner 2 points en retrouvant le mot. Menteur pas démasqué : +3 pour lui.</li>
+    </ol>
+    <div class="row">
+      <span id="mt-format"></span>
+      <div class="seg" role="group" aria-label="Manches">Manches : <button data-manches="3">3</button><button data-manches="5" class="on">5</button><button data-manches="7">7</button></div>
+      <button id="mt-go" disabled>Lancer la partie</button><button class="sec vers-menu">Menu</button>
+    </div>
+  </section>
+  <section id="fa-salle" aria-label="CHASSE AUX FANTÔMES">
+    <h2>CHASSE AUX FANTÔMES</h2>
+    <ol>
+      <li>Le manoir est plongé dans le noir. Votre téléphone est votre lampe torche : bougez-le pour éclairer (ou glissez le doigt).</li>
+      <li>Gardez un fantôme dans votre lumière pour l'attraper : blanc 1 point, doré 3 points.</li>
+      <li>Le grand fantôme violet aux yeux rouges, évitez-le : il éteint votre lampe et vous fait perdre 2 points. Lampe faible ? Secouez le téléphone pour la recharger.</li>
+    </ol>
+    <div class="row">
+      <span id="fa-format"></span>
+      <div class="seg" role="group" aria-label="Durée">Durée : <button data-duree="60">1 min</button><button data-duree="90" class="on">1 min 30</button><button data-duree="120">2 min</button></div>
+      <button id="fa-go">Lancer la partie</button><button class="sec vers-menu">Menu</button>
+    </div>
+  </section>
   <section id="ro-salle" aria-label="RODÉO MÉCANIQUE">
     <h2>RODÉO MÉCANIQUE</h2>
     <ol>
@@ -905,6 +949,6 @@ window.addEventListener('unhandledrejection', (ev) => window.onerror(String(ev.r
 <script src="lib/qrcode.js?v=11"></script>
 <script src="reseau.js?v=11"></script>
 <script src="perso-options.js?v=11"></script>
-<script type="module" src="hote.js?v=28"></script>
+<script type="module" src="hote.js?v=29"></script>
 </body>
 </html>

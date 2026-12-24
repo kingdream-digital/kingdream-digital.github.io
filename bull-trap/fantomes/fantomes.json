@@ -1,0 +1,9 @@
+{
+ "taille": 300,
+ "images": 8,
+ "sortes": {
+  "blanc": 1.0,
+  "or": 0.85,
+  "grand": 1.45
+ }
+}

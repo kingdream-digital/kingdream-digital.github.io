@@ -16,6 +16,14 @@
 "cliquet": 3,
 "coin": 1,
 "fanfare": 1,
+"fantomes.apparition": 4,
+"fantomes.aspire": 3,
+"fantomes.attrape": 2,
+"fantomes.bouh": 2,
+"fantomes.grogne": 3,
+"fantomes.recharge": 4,
+"fantomes.tic": 1,
+"fantomes.vide": 1,
 "filet": 3,
 "frappe": 6,
 "gribouille.faux": 1,
@@ -34,6 +42,15 @@
 "lave.plongeon": 2,
 "lave.remonte": 1,
 "lave.saut": 3,
+"menteur.attrape": 1,
+"menteur.carte": 2,
+"menteur.devoile": 1,
+"menteur.indice": 3,
+"menteur.rate": 1,
+"menteur.refus": 1,
+"menteur.roulement": 1,
+"menteur.tic": 1,
+"menteur.vote": 4,
 "musique": {
 "barillet": [
 0.5,
@@ -47,6 +64,10 @@
 0.5,
 25.6
 ],
+"fantomes": [
+0.5,
+30.47619
+],
 "gribouille": [
 0.5,
 33.10345
@@ -58,6 +79,10 @@
 "lave": [
 0.5,
 30.96773
+],
+"menteur": [
+0.5,
+34.28571
 ],
 "menu": [
 0.5,

@@ -297,6 +297,71 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
 #gb-gagne small{font:800 17px Nunito,sans-serif;color:#fff}
 #gb-m.dessine{padding-top:calc(env(safe-area-inset-top) + 8px)}
 #gb-m.dessine .haut,#gb-m.dessine #gb-titre,#gb-m.dessine #gb-texte{display:none}
+#mt-m{background:radial-gradient(circle at 50% 0,#ff3fb4,#5a1a7a 55%,#1c0b3d);color:#fff;gap:10px}
+#mt-m .nom{color:#fff}
+#mt-m .score{color:#ffd36a;font-size:22px}
+#mt-titre{margin:0;text-align:center;font-size:30px;line-height:1.05;color:#ffd36a;text-shadow:0 0 14px #ff3fb488}
+#mt-texte{margin:0;text-align:center;font-weight:800;font-size:16px;color:#f0e6ff;min-height:20px}
+#mt-temps{position:relative;height:16px;border-radius:8px;background:#ffffff22;overflow:hidden;display:none}
+#mt-temps i{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(90deg,#ff3fb4,#ffd36a);border-radius:8px}
+#mt-temps b{position:absolute;inset:0;text-align:center;font-size:12px;line-height:16px;color:#fff;text-shadow:0 1px 2px #000}
+#mt-m.urgent #mt-temps i{background:#e8433a}
+#mt-carte{display:none;position:relative;min-height:150px;border-radius:22px;background:repeating-linear-gradient(135deg,#2a1050 0 14px,#33135e 14px 28px);border:3px solid #ffd36a;box-shadow:0 8px 0 #8a1a5a;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:14px;user-select:none;-webkit-user-select:none;touch-action:none}
+#mt-carte .dos{font:24px 'Lilita One',sans-serif;color:#ffd36a;display:flex;flex-direction:column;align-items:center;gap:6px}
+#mt-carte .dos small{font:800 14px Nunito,sans-serif;color:#e6dcff}
+#mt-carte .face{display:none;flex-direction:column;gap:4px;align-items:center}
+#mt-carte .face small{font:800 14px Nunito,sans-serif;color:#2a1640;text-transform:uppercase;letter-spacing:.08em}
+#mt-carte .face b{font:38px 'Lilita One',sans-serif;color:#2a1640;text-transform:uppercase;line-height:1.05;word-break:break-word}
+#mt-carte .face em{font:800 15px Nunito,sans-serif;color:#5a1a7a;font-style:normal}
+#mt-carte.ouverte{background:#fff}
+#mt-carte.ouverte .dos{display:none}#mt-carte.ouverte .face{display:flex}
+#mt-carte.ouverte.menteur{background:#ff3fb4;border-color:#fff}
+#mt-carte.ouverte.menteur .face b,#mt-carte.ouverte.menteur .face small,#mt-carte.ouverte.menteur .face em{color:#fff}
+#mt-indice{display:none;flex-direction:column;gap:8px}
+#mt-indice .ligne{display:flex;gap:8px}
+#mt-ind{flex:1;min-width:0;font:800 22px Nunito,sans-serif;padding:12px 14px;border-radius:14px;border:3px solid #ffd36a;background:#fff;color:#2a1640}
+#mt-ind:focus{outline:none;border-color:#ff3fb4}
+#mt-ok{font:24px 'Lilita One',sans-serif;padding:0 18px;border-radius:14px;background:#ff3fb4;color:#fff;box-shadow:0 5px 0 #8a1a5a}
+#mt-refus{text-align:center;font:800 15px Nunito,sans-serif;color:#ffd36a;min-height:18px}
+#mt-m.secoue #mt-ind{animation:gbNon .08s 4}
+#mt-liste{display:none;flex-wrap:wrap;gap:6px;justify-content:center}
+#mt-liste span{font:800 14px Nunito,sans-serif;padding:5px 10px;border-radius:12px;background:#ffffff1a;border-left:5px solid var(--c);color:#fff}
+#mt-liste span i{font-style:normal;color:#ffd36a}
+#mt-pret,#mt-votes button,#mt-chance button{font:24px 'Lilita One',sans-serif;padding:16px 12px;border-radius:18px;background:#fff;color:#2a1640;box-shadow:0 6px 0 #b9a3f0}
+#mt-pret{display:none;background:#ffd36a;box-shadow:0 6px 0 #a87a00}
+#mt-pret.fait{background:#3ddc84;box-shadow:0 6px 0 #1a8a4a;color:#fff}
+#mt-votes,#mt-chance{display:none;flex-direction:column;gap:10px}
+#mt-votes button{display:flex;align-items:center;gap:12px;border-left:12px solid var(--c)}
+#mt-votes button.moi{background:var(--c);color:#fff}
+#mt-chance{display:none;display:none;grid-template-columns:1fr 1fr}
+#mt-chance button{font-size:20px;padding:14px 6px;text-transform:uppercase}
+#mt-res{display:none;text-align:center;font:40px 'Lilita One',sans-serif;color:#3ddc84;flex-direction:column;align-items:center;gap:6px}
+#mt-res small{font:800 17px Nunito,sans-serif;color:#fff}
+#fa-m{background:radial-gradient(circle at 50% 0,#2a3a7a,#0e1430 60%,#05060e);color:#fff;gap:10px}
+#fa-m .nom{color:#fff}
+#fa-m .score{color:#fff4c8;font-size:22px}
+#fa-titre{margin:0;text-align:center;font-size:30px;line-height:1.05;color:#dff0ff;text-shadow:0 0 14px #6a8aff88}
+#fa-texte{margin:0;text-align:center;font-weight:800;font-size:16px;color:#c8d6ff;min-height:20px}
+#fa-lampe{position:relative;display:flex;align-items:center;gap:14px;justify-content:center}
+#fa-lampe svg{width:96px;height:96px;filter:drop-shadow(0 0 18px #fff4c855)}
+#fa-m.off #fa-lampe svg{filter:none;opacity:.5}
+#fa-bat{flex:1;max-width:220px;height:26px;border-radius:13px;background:#ffffff1f;border:3px solid #ffffff55;position:relative;overflow:hidden}
+#fa-bat i{position:absolute;left:0;top:0;bottom:0;width:100%;background:#7dffb0;transition:width .15s}
+#fa-m.faible #fa-bat i{background:#ff8a1a}
+#fa-m.off #fa-bat i{background:#ff3a5a}
+#fa-bat b{position:absolute;inset:0;text-align:center;font:800 14px/20px Nunito,sans-serif;color:#0a0c1c}
+#fa-secoue{display:none;text-align:center;font:26px 'Lilita One',sans-serif;color:#ffb24a;animation:faSec .3s infinite alternate}
+#fa-m.faible #fa-secoue{display:block}
+@keyframes faSec{to{transform:rotate(4deg) scale(1.05)}}
+#fa-modes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#fa-modes button{font:800 14px Nunito,sans-serif;padding:9px 12px}
+#fa-modes button.on{background:#fff4c8;color:#0e1430}
+#fa-pave{display:none;flex:1;min-height:170px;border-radius:22px;background:radial-gradient(circle,#ffffff14,#ffffff05);border:2px dashed #ffffff44;align-items:center;justify-content:center;text-align:center;font:800 15px Nunito,sans-serif;color:#c8d6ff;touch-action:none;user-select:none;-webkit-user-select:none}
+#fa-rech{display:none;font:24px 'Lilita One',sans-serif;padding:16px;border-radius:18px;background:#fff4c8;color:#0e1430;box-shadow:0 6px 0 #a89a60}
+#fa-rech:active{transform:translateY(4px);box-shadow:0 2px 0 #a89a60}
+#fa-m.doigt #fa-pave{display:flex}#fa-m.doigt #fa-rech{display:block}
+#fa-m.flash{animation:faFlash .5s}
+@keyframes faFlash{0%{background:#ff3a5a}}
 #ng-m{background:radial-gradient(circle at 50% 0,#2ab0e0,#0a5a8a 60%,#063050);color:#fff}
 #ng-m .nom{color:#fff}
 #ng-m .score{color:#ffd36a;font-size:24px}
@@ -679,10 +744,10 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
   <div class="haut"><div class="pastille num">1</div><div class="nom"></div><button class="sec" id="m-perso">Mon perso</button></div>
   <div class="m-tete"><h2>Votez pour un jeu</h2><p>Le plus voté se lance sur la télé. <span id="vote-info"></span></p></div>
   <div class="choix">
-    <button class="soiree" data-choix="soiree"><span class="pile"><img alt="" src="vignettes/petites/rodeo.webp"><img alt="" src="vignettes/petites/gribouille.webp"><img alt="" src="vignettes/petites/nage.webp"></span><b>MODE SOIRÉE</b><span>Plusieurs jeux d'affilée et un champion !</span></button>
+    <button class="soiree" data-choix="soiree"><span class="pile"><img alt="" src="vignettes/petites/fantomes.webp"><img alt="" src="vignettes/petites/menteur.webp"><img alt="" src="vignettes/petites/rodeo.webp"></span><b>MODE SOIRÉE</b><span>Plusieurs jeux d'affilée et un champion !</span></button>
     <h3>Courses et défis</h3>
     <div class="grille">
-      <button class="tuile" data-choix="rodeo" aria-label="RODÉO MÉCANIQUE"><img alt="" src="vignettes/petites/rodeo.webp" loading="lazy"><em>NOUVEAU</em><i class="etoile">★</i></button>
+      <button class="tuile" data-choix="rodeo" aria-label="RODÉO MÉCANIQUE"><img alt="" src="vignettes/petites/rodeo.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="statues" aria-label="1, 2, 3… BOOMIX !"><img alt="" src="vignettes/petites/statues.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="nage" aria-label="COURSE À LA NAGE"><img alt="" src="vignettes/petites/nage.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="totem" aria-label="TOTEM VIKING"><img alt="" src="vignettes/petites/totem.webp" loading="lazy"><i class="etoile">★</i></button>
@@ -691,6 +756,7 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
     </div>
     <h3>Adresse</h3>
     <div class="grille">
+      <button class="tuile" data-choix="fantomes" aria-label="CHASSE AUX FANTÔMES"><img alt="" src="vignettes/petites/fantomes.webp" loading="lazy"><em>NOUVEAU</em><i class="etoile">★</i></button>
       <button class="tuile" data-choix="penalty" aria-label="PENALTYS FOUS"><img alt="" src="vignettes/petites/penalty.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="chamboule" aria-label="CHAMBOULE-TOUT"><img alt="" src="vignettes/petites/chamboule.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="bowling" aria-label="BOWLING FOU"><img alt="" src="vignettes/petites/bowling.webp" loading="lazy"><i class="etoile">★</i></button>
@@ -699,11 +765,12 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
     </div>
     <h3>Duels et fous rires</h3>
     <div class="grille">
+      <button class="tuile" data-choix="menteur" aria-label="QUI EST LE MENTEUR ?"><img alt="" src="vignettes/petites/menteur.webp" loading="lazy"><em>NOUVEAU</em><i class="etoile">★</i></button>
       <button class="tuile" data-choix="sumo" aria-label="SUMO BANQUISE"><img alt="" src="vignettes/petites/sumo.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="laser" aria-label="ZONE LASER"><img alt="" src="vignettes/petites/laser.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="barillet" aria-label="BARILLET"><img alt="" src="vignettes/petites/barillet.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="peche" aria-label="LA PÊCHE"><img alt="" src="vignettes/petites/peche.webp" loading="lazy"><i class="etoile">★</i></button>
-      <button class="tuile" data-choix="gribouille" aria-label="GRIBOUILLE !"><img alt="" src="vignettes/petites/gribouille.webp" loading="lazy"><em>NOUVEAU</em><i class="etoile">★</i></button>
+      <button class="tuile" data-choix="gribouille" aria-label="GRIBOUILLE !"><img alt="" src="vignettes/petites/gribouille.webp" loading="lazy"><i class="etoile">★</i></button>
     </div>
   </div>
 </section>
@@ -850,6 +917,37 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
   <div id="gb-gagne"></div>
   <div class="modes"><button class="sec" id="gb-go">Lancer la partie</button><button class="sec" id="gb-menu">Menu</button></div>
 </section>
+<section id="mt-m" class="ecran">
+  <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="mt-pts"></div></div>
+  <h2 id="mt-titre">QUI EST LE MENTEUR ?</h2>
+  <p id="mt-texte"></p>
+  <div id="mt-temps"><i></i><b></b></div>
+  <div id="mt-carte" aria-label="Maintenez pour voir votre mot secret">
+    <div class="dos"><svg viewBox="0 0 48 32" width="56" height="38" aria-hidden="true"><path d="M2 16C10 4 38 4 46 16C38 28 10 28 2 16Z" fill="none" stroke="currentColor" stroke-width="3.4"/><circle cx="24" cy="16" r="6.5" fill="currentColor"/></svg>MAINTENEZ POUR VOIR<small>Cachez bien l'écran !</small></div>
+    <div class="face"><small></small><b></b><em></em></div>
+  </div>
+  <form id="mt-indice" autocomplete="off">
+    <div class="ligne"><input id="mt-ind" type="text" enterkeyhint="send" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="24" placeholder="Votre indice (un mot)…" aria-label="Votre indice"><button type="submit" id="mt-ok">OK</button></div>
+    <div id="mt-refus"></div>
+  </form>
+  <div id="mt-liste"></div>
+  <button id="mt-pret">ON VOTE !</button>
+  <div id="mt-votes"></div>
+  <div id="mt-chance"></div>
+  <div id="mt-res"></div>
+  <div class="modes"><button class="sec" id="mt-go">Lancer la partie</button><button class="sec" id="mt-menu">Menu</button></div>
+</section>
+<section id="fa-m" class="ecran">
+  <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="fa-pts"></div></div>
+  <h2 id="fa-titre">CHASSE AUX FANTÔMES</h2>
+  <p id="fa-texte"></p>
+  <div id="fa-lampe"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M26 34h12v24a3 3 0 01-3 3h-6a3 3 0 01-3-3z" fill="#3a3a48"/><path d="M18 14h28l-6 20H24z" fill="#5a5a6a"/><rect x="16" y="8" width="32" height="7" rx="3" fill="#7a7a8a"/><ellipse cx="32" cy="9" rx="13" ry="3" fill="#fff4c8"/><rect x="30" y="40" width="4" height="8" rx="2" fill="#ff3fb4"/></svg><div id="fa-bat"><i></i><b>100 %</b></div></div>
+  <div id="fa-secoue">SECOUEZ LE TÉLÉPHONE !</div>
+  <div id="fa-modes"><button class="sec" id="fa-mgyro">Bouger le téléphone</button><button class="sec" id="fa-mdoigt">Glisser le doigt</button><button class="sec" id="fa-centre">Recentrer</button></div>
+  <div id="fa-pave">Glissez le doigt ici pour déplacer la lumière</div>
+  <button id="fa-rech">RECHARGER</button>
+  <div class="modes"><button class="sec" id="fa-go">Lancer la partie</button><button class="sec" id="fa-menu">Menu</button></div>
+</section>
 <section id="ng-m" class="ecran">
   <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="ng-long"></div></div>
   <h2 id="ng-titre">COURSE À LA NAGE</h2>
@@ -919,7 +1017,7 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
 <script src="perso-options.js?v=11"></script>
 <script src="boomix/lama.js?v=2"></script>
 <script>BoomixLama.creer(document.getElementById('logo-mini'));</script>
-<script src="manette.js?v=25"></script>
+<script src="manette.js?v=26"></script>
 <script>
 // L'intro de la manette : bienvenue, chargement (tac, tac…), BOUM ! puis le prénom.
 (() => {

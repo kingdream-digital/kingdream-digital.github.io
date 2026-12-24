@@ -118,6 +118,8 @@
     if (d.t === 'st') { retourStatues(d); return; }
     if (d.t === 'ng') { retourNage(d); return; }
     if (d.t === 'gb') { retourGribouille(d); return; }
+    if (d.t === 'mt') { retourMenteur(d); return; }
+    if (d.t === 'fa') { retourFantomes(d); return; }
     if (d.t === 'ro') { retourRodeo(d); return; }
     if (d.t === 'pn') { retourPenalty(d); return; }
     if (d.t === 'ct') { retourChamboule(d); return; }
@@ -179,6 +181,8 @@
     if (jeu === 'totem') { ecran('tt-m'); majTotem(d); }
     if (jeu === 'gribouille') { ecran('gb-m'); majGribouille(d); }
     if (jeu === 'rodeo') { ecran('ro-m'); majRodeo(d); }
+    if (jeu === 'menteur') { ecran('mt-m'); majMenteur(d); }
+    if (jeu === 'fantomes') { ecran('fa-m'); majFantomes(d); }
   }
 
   // ----- Menu -----
@@ -1440,6 +1444,193 @@
   }
   $('#gb-go').onclick = () => envoyer({ t: 'lancer' });
   $('#gb-menu').onclick = () => envoyer({ t: 'menu' });
+
+  // ================= QUI EST LE MENTEUR ? =================
+  // La carte secrète se lit en la maintenant appuyée (les voisins ne voient rien) ; indice, vote, dernière chance.
+  let mtD = null, mtFin = 0, mtCle = '', mtTot = 1;
+  const MT_TOT = { lecture: 9, indices: 30, debat: 35, vote: 25, chance: 20 };
+  function mtTemps() {
+    const el = $('#mt-temps');
+    if (!mtD || mtD.phase !== 'jeu' || !MT_TOT[mtD.etape]) { el.style.display = 'none'; return; }
+    el.style.display = 'block';
+    const reste = Math.max(0, (mtFin - performance.now()) / 1000);
+    el.querySelector('i').style.width = Math.max(0, Math.min(100, reste / mtTot * 100)) + '%';
+    el.querySelector('b').textContent = Math.ceil(reste) + ' s';
+    $('#mt-m').classList.toggle('urgent', reste <= 5);
+  }
+  setInterval(() => { if (jeu === 'menteur') mtTemps(); }, 250);
+  function mtCarte(d) {
+    const c = $('#mt-carte'), f = c.querySelector('.face');
+    const menteur = d.role === 'menteur';
+    c.classList.toggle('menteur', menteur);
+    f.querySelector('small').textContent = menteur ? 'Chut…' : 'Le mot secret';
+    f.querySelector('b').textContent = menteur ? 'VOUS ÊTES LE MENTEUR' : (d.mot || '');
+    f.querySelector('em').textContent = menteur ? `Thème : ${d.theme}. Faites comme si vous saviez !` : `Thème : ${d.theme}`;
+  }
+  (function () {
+    const c = $('#mt-carte');
+    const ouvrir = (e) => { e.preventDefault(); c.classList.add('ouverte'); vibre(15); if (mtD && !mtD.vu) envoyer({ t: 'mt', a: 'vu' }); };
+    const fermer = () => c.classList.remove('ouverte');
+    c.addEventListener('pointerdown', ouvrir);
+    c.addEventListener('pointerup', fermer); c.addEventListener('pointercancel', fermer); c.addEventListener('pointerleave', fermer);
+    c.addEventListener('contextmenu', (e) => e.preventDefault());
+  })();
+  function majMenteur(d) {
+    mtD = d; mtTot = MT_TOT[d.etape] || 1;
+    mtFin = performance.now() + (d.reste || 0) * 1000;
+    const enJeu = d.phase === 'jeu', joue = enJeu && d.role !== 'spectateur';
+    $('#mt-go').style.display = enJeu ? 'none' : '';
+    $('#mt-menu').style.display = enJeu ? 'none' : '';
+    $('#mt-pts').textContent = d.phase === 'salle' ? '' : `${d.pts || 0} pts`;
+    const cle = `${d.phase}|${d.etape}|${d.manche}|${d.parleur}`;
+    const nouveau = cle !== mtCle; mtCle = cle;
+    const carte = joue && !['score'].includes(d.etape);
+    $('#mt-carte').style.display = carte ? 'flex' : 'none';
+    if (carte) mtCarte(d);
+    $('#mt-indice').style.display = joue && d.aMoi ? 'flex' : 'none';
+    if (joue && d.aMoi && nouveau) { $('#mt-ind').value = ''; $('#mt-refus').textContent = ''; vibre([60, 50, 60]); try { $('#mt-ind').focus(); } catch {} }
+    const liste = enJeu && ['indices', 'debat', 'vote'].includes(d.etape) && d.indices && d.indices.some((x) => x.txt.length);
+    $('#mt-liste').style.display = liste ? 'flex' : 'none';
+    if (liste) $('#mt-liste').innerHTML = d.indices.filter((x) => x.txt.length).map((x) => `<span style="--c:${ST_COUL[x.slot] || '#fff'}">${echap(x.nom)} : <i>${x.txt.map(echap).join(' · ')}</i></span>`).join('');
+    const pret = $('#mt-pret');
+    pret.style.display = joue && d.etape === 'debat' ? 'block' : 'none';
+    pret.classList.toggle('fait', !!d.pret); pret.textContent = d.pret ? 'PRÊT ✓' : 'ON VOTE !';
+    const v = $('#mt-votes');
+    v.style.display = joue && d.etape === 'vote' && d.cibles ? 'flex' : 'none';
+    if (joue && d.etape === 'vote' && d.cibles) {
+      v.innerHTML = d.cibles.map((x) => `<button data-slot="${x.slot}" class="${x.moi ? 'moi' : ''}" style="--c:${ST_COUL[x.slot] || '#888'}">${echap(x.nom)}</button>`).join('');
+      v.querySelectorAll('button').forEach((b) => { b.onclick = () => { envoyer({ t: 'mt', a: 'vote', slot: +b.dataset.slot }); vibre(25); v.querySelectorAll('button').forEach((x) => x.classList.toggle('moi', x === b)); }; });
+      if (nouveau) vibre([40, 40, 40]);
+    }
+    const ch = $('#mt-chance');
+    ch.style.display = d.etape === 'chance' && d.role === 'menteur' && d.choix ? 'grid' : 'none';
+    if (d.etape === 'chance' && d.role === 'menteur' && d.choix && ch.dataset.k !== d.choix.join('|')) {
+      ch.dataset.k = d.choix.join('|');
+      ch.innerHTML = d.choix.map((m) => `<button data-m="${echap(m)}">${echap(m)}</button>`).join('');
+      ch.querySelectorAll('button').forEach((b) => { b.onclick = () => { envoyer({ t: 'mt', a: 'chance', mot: b.dataset.m }); vibre(30); ch.style.display = 'none'; }; });
+      vibre([80, 60, 80]);
+    }
+    const res = $('#mt-res');
+    res.style.display = enJeu && d.etape === 'score' ? 'flex' : 'none';
+    if (enJeu && d.etape === 'score') {
+      const gagne = d.gain > 0;
+      res.style.color = gagne ? '#3ddc84' : '#ffd36a';
+      res.innerHTML = `${gagne ? '+' + d.gain + ' POINTS' : 'PAS DE POINTS'}<small>Le mot était « ${echap(d.mot || '')} » · le menteur : ${echap(d.menteur || '')}</small>`;
+      if (nouveau && gagne) vibre([40, 40, 160]);
+    }
+    const T = $('#mt-titre'), X = $('#mt-texte');
+    if (d.phase === 'salle') { T.textContent = 'QUI EST LE MENTEUR ?'; X.textContent = d.souris ? 'Pour jouer, il faut un téléphone.' : d.nb < 3 ? 'Il faut au moins 3 joueurs.' : 'Tout le monde a le même mot, sauf le menteur. Lancez quand tout le monde est là.'; }
+    else if (d.phase === 'fin') { T.textContent = 'QUI EST LE MENTEUR ?'; X.textContent = 'Fin de la partie !'; }
+    else if (d.role === 'spectateur') { T.textContent = 'EN COULISSES'; X.textContent = 'Vous regardez cette partie : vous jouerez à la suivante.'; }
+    else if (d.etape === 'lecture') { T.textContent = `MANCHE ${d.manche}/${d.manches}`; X.textContent = 'Maintenez la carte pour voir votre mot, sans le montrer !'; if (nouveau) vibre([30, 40, 30]); }
+    else if (d.etape === 'indices') { T.textContent = d.aMoi ? 'À VOUS !' : 'LES INDICES'; X.textContent = d.aMoi ? (d.role === 'menteur' ? 'Un mot qui colle au thème, sans vous trahir…' : 'Un mot qui fait penser au mot secret, sans le donner au menteur.') : `${d.parleur} cherche son indice…`; }
+    else if (d.etape === 'debat') { T.textContent = 'DÉBATTEZ !'; X.textContent = 'Discutez à voix haute : qui a l\'air de bluffer ?'; }
+    else if (d.etape === 'vote') { T.textContent = d.aVote ? 'A VOTÉ !' : 'QUI MENT ?'; X.textContent = d.aVote ? 'Vous pouvez encore changer d\'avis.' : 'Touchez le joueur que vous soupçonnez.'; }
+    else if (d.etape === 'devoile') { T.textContent = 'LES VOTES…'; X.textContent = 'Regardez la télé !'; }
+    else if (d.etape === 'chance') { T.textContent = d.role === 'menteur' ? 'DÉMASQUÉ !' : 'IL EST DÉMASQUÉ !'; X.textContent = d.role === 'menteur' ? 'Dernière chance : quel était le mot secret ?' : `${d.menteur} cherche le mot secret…`; }
+    else if (d.etape === 'score') { T.textContent = d.attrape ? (d.role === 'menteur' ? 'DÉMASQUÉ…' : 'BIEN JOUÉ !') : (d.role === 'menteur' ? 'BIEN MENTI !' : 'BERNÉS !'); X.textContent = ''; }
+    mtTemps();
+  }
+  function retourMenteur(d) {
+    if (d.ev === 'refus') { $('#mt-refus').textContent = d.pourquoi || ''; const m = $('#mt-m'); m.classList.remove('secoue'); void m.offsetWidth; m.classList.add('secoue'); vibre(60); }
+  }
+  $('#mt-indice').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = $('#mt-ind').value.trim(); if (!v) return;
+    envoyer({ t: 'mt', a: 'indice', txt: v }); vibre(20);
+  });
+  $('#mt-pret').onclick = () => { envoyer({ t: 'mt', a: 'pret' }); vibre(20); };
+  $('#mt-go').onclick = () => envoyer({ t: 'lancer' });
+  $('#mt-menu').onclick = () => envoyer({ t: 'menu' });
+
+  // ================= CHASSE AUX FANTÔMES =================
+  // Le téléphone est une lampe torche : on le bouge pour viser (ou on glisse le doigt). Secouer recharge la dynamo.
+  let faMode = null, faOri = null, faCentre = null, faGyroVu = false, faD = null;
+  const faVise = { x: 0, y: 0 }, faEnv = { x: 9, y: 9 };
+  let faDyn = 0, faDerAcc = null;
+  const faBorne = (v) => Math.max(-1.15, Math.min(1.15, v));
+  addEventListener('deviceorientation', (e) => {
+    if (jeu !== 'fantomes' || e.alpha == null) return;
+    faGyroVu = true; faOri = { a: e.alpha, b: e.beta };
+    if (!faCentre) faCentre = { ...faOri };
+  });
+  addEventListener('devicemotion', (e) => {
+    if (jeu !== 'fantomes') return;
+    const a = e.accelerationIncludingGravity || e.acceleration; if (!a || a.x == null) return;
+    if (faDerAcc) {
+      const d = Math.abs(a.x - faDerAcc.x) + Math.abs(a.y - faDerAcc.y) + Math.abs(a.z - faDerAcc.z);
+      if (d > 6) faDyn += Math.min(1, (d - 6) / 30);
+    }
+    faDerAcc = { x: a.x, y: a.y, z: a.z };
+  });
+  function faChoisirMode(m) {
+    faMode = m;
+    $('#fa-m').classList.toggle('doigt', m === 'doigt');
+    $('#fa-mgyro').classList.toggle('on', m === 'gyro'); $('#fa-mdoigt').classList.toggle('on', m === 'doigt');
+    $('#fa-centre').style.display = m === 'gyro' ? '' : 'none';
+    if (m === 'gyro') {
+      faCentre = faOri ? { ...faOri } : null; faVise.x = 0; faVise.y = 0;
+      setTimeout(() => { if (faMode === 'gyro' && !faGyroVu) { faChoisirMode('doigt'); $('#fa-texte').textContent = 'Capteur de mouvement indisponible : glissez le doigt.'; } }, 1500);
+    }
+  }
+  $('#fa-mgyro').onclick = async () => {
+    try { if (typeof DeviceOrientationEvent?.requestPermission === 'function') await DeviceOrientationEvent.requestPermission(); } catch {}
+    try { if (typeof DeviceMotionEvent?.requestPermission === 'function') await DeviceMotionEvent.requestPermission(); } catch {}
+    faChoisirMode('gyro'); vibre(20);
+  };
+  $('#fa-mdoigt').onclick = () => { faChoisirMode('doigt'); vibre(20); };
+  $('#fa-centre').onclick = () => { if (faOri) faCentre = { ...faOri }; faVise.x = 0; faVise.y = 0; vibre(20); $('#fa-texte').textContent = 'Recentré : la lumière revient au milieu.'; };
+  {
+    const pave = $('#fa-pave'); let der = null;
+    pave.addEventListener('pointerdown', (e) => { der = { x: e.clientX, y: e.clientY }; pave.setPointerCapture(e.pointerId); });
+    pave.addEventListener('pointermove', (e) => {
+      if (!der) return;
+      const r = pave.getBoundingClientRect(), k = 2.8 / Math.max(r.width, 200);
+      faVise.x = faBorne(faVise.x + (e.clientX - der.x) * k);
+      faVise.y = faBorne(faVise.y - (e.clientY - der.y) * k);
+      der = { x: e.clientX, y: e.clientY };
+    });
+    const fin = () => { der = null; };
+    pave.addEventListener('pointerup', fin); pave.addEventListener('pointercancel', fin);
+  }
+  $('#fa-rech').addEventListener('pointerdown', (e) => { e.preventDefault(); faDyn += .3; vibre(12); });
+  setInterval(() => {
+    if (jeu !== 'fantomes' || !faD || faD.phase !== 'jeu') return;
+    if (faMode === 'gyro' && faOri && faCentre) {
+      const da = ((faOri.a - faCentre.a + 540) % 360) - 180;
+      const db = faOri.b - faCentre.b;
+      faVise.x = faBorne(faVise.x + (-da / 24 - faVise.x) * .6);
+      faVise.y = faBorne(faVise.y + (db / 17 - faVise.y) * .6);
+    }
+    const m = {};
+    if (Math.abs(faVise.x - faEnv.x) + Math.abs(faVise.y - faEnv.y) > .004) { faEnv.x = faVise.x; faEnv.y = faVise.y; m.x = +faVise.x.toFixed(3); m.y = +faVise.y.toFixed(3); }
+    if (faDyn > .02) { m.dyn = +Math.min(1, faDyn).toFixed(2); faDyn = 0; }
+    if (m.x != null || m.dyn) envoyer({ t: 'fa', ...m });
+  }, 50);
+  function majFantomes(d) {
+    faD = d;
+    if (faMode === null) faChoisirMode(typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function' ? 'gyro' : 'doigt');
+    const enJeu = d.phase === 'jeu', m = $('#fa-m');
+    $('#fa-go').style.display = enJeu ? 'none' : '';
+    $('#fa-menu').style.display = enJeu ? 'none' : '';
+    $('#fa-pts').textContent = d.phase === 'salle' ? '' : `${d.pts || 0} pts`;
+    m.classList.toggle('faible', enJeu && !d.eteinte && d.bat < 20);
+    m.classList.toggle('off', enJeu && (d.eteinte || d.bat <= 1));
+    $('#fa-bat i').style.width = (d.eteinte ? 100 : d.bat) + '%';
+    $('#fa-bat b').textContent = d.eteinte ? 'ÉTEINTE' : d.bat + ' %';
+    const T = $('#fa-titre'), X = $('#fa-texte');
+    if (d.phase === 'salle') { T.textContent = 'CHASSE AUX FANTÔMES'; X.textContent = 'Choisissez comment viser, puis lancez la partie. Attention au grand fantôme violet !'; }
+    else if (d.phase === 'fin') { T.textContent = 'LUMIÈRE !'; X.textContent = 'Fin de la chasse.'; }
+    else if (d.eteinte) { T.textContent = 'BOUH !'; X.textContent = 'Le grand fantôme a éteint votre lampe…'; }
+    else { T.textContent = `${d.reste} s`; X.textContent = faMode === 'gyro' ? 'Pointez la télé et bougez le téléphone pour éclairer.' : 'Glissez le doigt pour déplacer la lumière.'; }
+  }
+  function retourFantomes(d) {
+    if (d.ev === 'attrape') vibre(d.or ? [40, 30, 40, 30, 120] : [30, 30, 80]);
+    else if (d.ev === 'bouh') { vibre([300, 80, 300]); const m = $('#fa-m'); m.classList.remove('flash'); void m.offsetWidth; m.classList.add('flash'); }
+    else if (d.ev === 'vide') vibre([100, 60, 100]);
+  }
+  $('#fa-go').onclick = () => envoyer({ t: 'lancer' });
+  $('#fa-menu').onclick = () => envoyer({ t: 'menu' });
 
   // ================= 1, 2, 3… BOOMIX ! =================
   // GAUCHE, DROITE, GAUCHE… pour courir ; quand le lama se retourne (l'écran devient rouge), on ne touche plus à rien.
