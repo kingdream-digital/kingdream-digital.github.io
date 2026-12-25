@@ -125,6 +125,8 @@
     if (d.t === 'so') { retourSoldes(d); return; }
     if (d.t === 'pt') { retourPeinture(d); return; }
     if (d.t === 'cs') { retourCaisses(d); return; }
+    if (d.t === 'gc') { gcPlateau(d); return; }
+    if (d.t === 'gce') { retourCafe(d); return; }
     if (d.t === 'cr') { retourCrepes(d); return; }
     if (d.t === 'pz') { retourPizza(d); return; }
     if (d.t === 'ro') { retourRodeo(d); return; }
@@ -197,6 +199,7 @@
     if (jeu === 'pizza') { ecran('pz-m'); majPizza(d); }
     if (jeu === 'peinture') { ecran('pt-m'); majPeinture(d); }
     if (jeu === 'caisses') { ecran('cs-m'); majCaisses(d); }
+    if (jeu === 'cafe') { ecran('gc-m'); majCafe(d); }
   }
 
   // ----- Menu -----
@@ -2229,6 +2232,159 @@
   });
   $('#pt-go').onclick = () => envoyer({ t: 'lancer' });
   $('#pt-menu').onclick = () => envoyer({ t: 'menu' });
+
+  // ================= GARÇONS DE CAFÉ =================
+  // Le plateau vu de dessus (les verres glissent en direct) ; on marche en penchant le téléphone
+  // ou avec le doigt (un joystick qui naît là où l'on pose le doigt).
+  const GC_BOISSONS = ['cafe', 'chocolat', 'menthe', 'grenadine', 'orange', 'citron'];
+  const GC_NOMS = { cafe: 'Café', chocolat: 'Chocolat chaud', menthe: "Menthe à l'eau", grenadine: 'Grenadine', orange: "Jus d'orange", citron: 'Citronnade' };
+  const GC_TEINTE = { cafe: '#5a3018', chocolat: '#6a3a1c', menthe: '#2fcf6a', grenadine: '#e8243a', orange: '#ff9a1a', citron: '#f4ea9a' };
+  let gcMode = null, gcZero = null, gcJoy = { x: 0, y: 0 }, gcEnv = '', gcTEnv = 0, gcT = 0, gcMsgT = 0, gcCle = '', gcD = null;
+  let gcVerres = [], gcVus = [], gcDoigt = null, gcRaf = 0, gcOrient = false;
+  function majCafe(d) {
+    gcD = d;
+    const m = $('#gc-m'), enJeu = d.phase === 'jeu';
+    $('#gc-go').style.display = enJeu ? 'none' : '';
+    $('#gc-menu').style.display = enJeu ? 'none' : '';
+    m.classList.toggle('off', !enJeu || d.etape !== 'jeu');
+    m.style.setProperty('--c', d.couleur || '#e8433a');
+    $('#gc-pts').textContent = d.phase === 'salle' ? '' : `${d.pts || 0} €`;
+    const r = d.reste || 0;
+    $('#gc-titre').textContent = d.etape === 'pret' ? 'EN SERVICE !' : enJeu ? `${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}` : 'GARÇONS DE CAFÉ';
+    m.classList.toggle('vite', enJeu && r <= 10);
+    const c = $('#gc-cmd');
+    if (enJeu && d.table) {
+      c.innerHTML = `<b>TABLE ${d.table}</b><span>${(d.commande || []).map((s) => GC_NOMS[s] || s).join(' · ')}</span>`;
+      c.classList.add('pleine');
+    } else { c.innerHTML = enJeu ? '<b>AU COMPTOIR</b><span>Arrêtez-vous devant le comptoir pour prendre une commande.</span>' : '<b>VOTRE PLATEAU</b><span>Les verres glissent si vous allez trop vite.</span>'; c.classList.remove('pleine'); }
+    if (performance.now() > gcMsgT) {
+      const x = $('#gc-texte');
+      if (d.phase === 'salle') x.textContent = 'Penchez le téléphone pour marcher (ou utilisez le doigt). Lancez la partie quand tout le monde est là.';
+      else if (d.phase === 'fin') x.textContent = 'Fin du service ! Regardez la télé.';
+      else if (d.etape === 'pret') x.textContent = 'Tenez le téléphone devant vous, bien à plat : c\u2019est votre plateau.';
+      else x.textContent = d.table ? 'Doucement dans les virages !' : 'Direction le comptoir !';
+    }
+    const cle = d.phase + d.etape;
+    if (cle !== gcCle) { gcCle = cle; if (d.etape === 'pret') gcZero = null; if (d.phase !== 'jeu') gcVerres = []; }
+    if (gcMode === null) gcModeChoisir(typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function' && /Android|iPhone|iPad/i.test(navigator.userAgent) ? 'penche' : 'doigt');
+    if (!gcRaf) gcRaf = requestAnimationFrame(gcDessin);
+  }
+  function gcPlateau(d) {
+    gcVerres = (d.v || []).map(([u, v, k]) => ({ u, v, s: GC_BOISSONS[k] || 'cafe' }));
+    if (gcVus.length !== gcVerres.length) gcVus = gcVerres.map((q) => ({ ...q }));
+  }
+  function retourCafe(d) {
+    const x = $('#gc-texte'); const msg = (t, ms = 1800) => { x.textContent = t; gcMsgT = performance.now() + ms; };
+    const aie = () => { const m = $('#gc-m'); m.classList.remove('aie'); void m.offsetWidth; m.classList.add('aie'); };
+    if (d.ev === 'charge') { vibre([30, 40, 30]); msg(`Commande pour la table ${d.table} !`); }
+    else if (d.ev === 'servi') { vibre([40, 30, 40, 30, 120]); msg(d.complet ? `Parfait ! +${d.gain} € de pourboire` : `Servi : +${d.gain} €`); }
+    else if (d.ev === 'tombe') { vibre([160, 50, 80]); msg('CRAC ! Un verre de moins…'); aie(); }
+    else if (d.ev === 'rate') { vibre([300]); msg('Plateau vide… retour au comptoir.', 2400); }
+    else if (d.ev === 'chien') { vibre([100, 40, 100]); msg('Ouaf ! Le chien vous a bousculé.'); aie(); }
+    else if (d.ev === 'pigeon') { vibre([40, 20, 40, 20, 40]); msg('Frrrt ! Les pigeons s\u2019envolent sous votre nez.'); }
+  }
+  function gcEnvoyer(force) {
+    const cle = gcJoy.x.toFixed(2) + ',' + gcJoy.y.toFixed(2), t = performance.now();
+    if (cle === gcEnv) return;
+    if (!force && t - gcTEnv < 50) { clearTimeout(gcT); gcT = setTimeout(() => gcEnvoyer(true), 55); return; }
+    gcEnv = cle; gcTEnv = t; envoyer({ t: 'joy', x: +gcJoy.x.toFixed(2), y: +gcJoy.y.toFixed(2) });
+  }
+  function gcModeChoisir(m) {
+    gcMode = m; gcZero = null; gcDoigt = null;
+    $('#gc-mpenche').classList.toggle('on', m === 'penche'); $('#gc-mdoigt').classList.toggle('on', m !== 'penche');
+    gcJoy = { x: 0, y: 0 }; gcEnvoyer(true);
+    if (m === 'penche') { gcOrient = false; setTimeout(() => { if (gcMode === 'penche' && !gcOrient) { gcModeChoisir('doigt'); const x = $('#gc-texte'); x.textContent = 'Capteur de mouvement indisponible : utilisez le doigt.'; gcMsgT = performance.now() + 2500; } }, 1500); }
+  }
+  // pencher : beta (avant / arrière) et gamma (gauche / droite), par rapport à la position de départ
+  addEventListener('deviceorientation', (e) => {
+    if (jeu !== 'cafe' || gcMode !== 'penche' || e.beta == null) return;
+    gcOrient = true;
+    if (!gcZero) gcZero = { b: e.beta, g: e.gamma };
+    const morte = 3, plein = 20;
+    const f = (a) => Math.sign(a) * Math.max(0, Math.min(1, (Math.abs(a) - morte) / (plein - morte)));
+    gcJoy = { x: f(e.gamma - gcZero.g), y: f(gcZero.b - e.beta) };
+    gcEnvoyer();
+  });
+  $('#gc-mpenche').onclick = async () => {
+    try { if (typeof DeviceOrientationEvent?.requestPermission === 'function') await DeviceOrientationEvent.requestPermission(); } catch {}
+    gcModeChoisir('penche'); vibre(20);
+    const x = $('#gc-texte'); x.textContent = 'Penchez le téléphone vers l\u2019avant pour avancer. Touchez encore ce bouton pour recentrer.'; gcMsgT = performance.now() + 3500;
+  };
+  $('#gc-mdoigt').onclick = () => { gcModeChoisir('doigt'); vibre(20); const x = $('#gc-texte'); x.textContent = 'Posez le doigt sur le plateau et glissez dans la direction voulue.'; gcMsgT = performance.now() + 2500; };
+  {
+    const z = $('#gc-zone');
+    const suivre = (e) => {
+      const r = z.getBoundingClientRect(), R = Math.min(r.width, r.height) * .22;
+      let dx = e.clientX - gcDoigt.x0, dy = e.clientY - gcDoigt.y0; const m = Math.hypot(dx, dy); if (m > R) { dx *= R / m; dy *= R / m; }
+      gcDoigt.x = gcDoigt.x0 + dx; gcDoigt.y = gcDoigt.y0 + dy;
+      gcJoy = { x: dx / R, y: -dy / R }; gcEnvoyer();
+    };
+    z.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); if (gcMode !== 'doigt') gcModeChoisir('doigt');
+      gcDoigt = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY }; try { z.setPointerCapture(e.pointerId); } catch {} suivre(e);
+    });
+    z.addEventListener('pointermove', (e) => { if (gcDoigt && e.pointerId === gcDoigt.id) suivre(e); });
+    const fin = (e) => { if (!gcDoigt || e.pointerId !== gcDoigt.id) return; gcDoigt = null; gcJoy = { x: 0, y: 0 }; gcEnvoyer(true); };
+    z.addEventListener('pointerup', fin); z.addEventListener('pointercancel', fin);
+  }
+  // le dessin du plateau : inox, rebord, zone rouge près du bord, les verres vus de dessus
+  function gcDessin() {
+    gcRaf = 0;
+    if (jeu !== 'cafe') return;
+    gcRaf = requestAnimationFrame(gcDessin);
+    const cv = $('#gc-plateau'), z = $('#gc-zone'), r0 = z.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    if (!r0.width) return;
+    if (cv.width !== Math.round(r0.width * dpr) || cv.height !== Math.round(r0.height * dpr)) { cv.width = Math.round(r0.width * dpr); cv.height = Math.round(r0.height * dpr); }
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const W = r0.width, H = r0.height, cx = W / 2, cy = H / 2, Rp = Math.min(W, H) * .44, k = Rp / .3;
+    g.clearRect(0, 0, W, H);
+    // les verres glissent en douceur vers leur position reçue
+    for (let i = 0; i < gcVerres.length; i++) { const a = gcVus[i] || (gcVus[i] = { ...gcVerres[i] }), b = gcVerres[i]; a.u += (b.u - a.u) * .35; a.v += (b.v - a.v) * .35; a.s = b.s; }
+    gcVus.length = gcVerres.length;
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.arc(cx + 4, cy + 8, Rp * 1.02, 0, Math.PI * 2); g.fill();
+    let gr = g.createRadialGradient(cx - Rp * .3, cy - Rp * .35, Rp * .1, cx, cy, Rp);
+    gr.addColorStop(0, '#fbfdff'); gr.addColorStop(.55, '#d4dae2'); gr.addColorStop(1, '#a8b0ba');
+    g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, Rp, 0, Math.PI * 2); g.fill();
+    gr = g.createRadialGradient(cx, cy, Rp * .62, cx, cy, Rp * .94);
+    gr.addColorStop(0, 'rgba(232,40,40,0)'); gr.addColorStop(1, 'rgba(232,40,40,.45)');
+    g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, Rp * .94, 0, Math.PI * 2); g.fill();
+    g.lineWidth = Rp * .06; g.strokeStyle = '#8a929c'; g.beginPath(); g.arc(cx, cy, Rp * .97, 0, Math.PI * 2); g.stroke();
+    g.lineWidth = Rp * .02; g.strokeStyle = '#ffffffaa'; g.beginPath(); g.arc(cx, cy, Rp * .99, Math.PI * 1.1, Math.PI * 1.6); g.stroke();
+    for (const q of gcVus) {
+      const x = cx + q.u * k, y = cy - q.v * k, rv = .05 * k;
+      if (q.s === 'cafe') {
+        g.fillStyle = '#f8f6f0'; g.beginPath(); g.arc(x, y, rv * 1.6, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#d8d2c6'; g.lineWidth = 1.5; g.stroke();
+        g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x, y, rv * .95, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.fillStyle = '#a8743a'; g.beginPath(); g.arc(x, y, rv * .75, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#ffffff'; g.fillRect(x + rv * .9, y - rv * .15, rv * .5, rv * .3);
+      } else if (q.s === 'chocolat') {
+        g.fillStyle = '#f2c23a'; g.beginPath(); g.arc(x, y, rv * 1.1, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#fbf6ee'; g.beginPath(); g.arc(x, y, rv * .85, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#efe6d8'; g.beginPath(); g.arc(x + rv * .1, y + rv * .1, rv * .45, 0, Math.PI * 2); g.fill();
+      } else {
+        g.fillStyle = 'rgba(230,244,255,.9)'; g.beginPath(); g.arc(x, y, rv, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#9ab0c4'; g.lineWidth = 2; g.stroke();
+        g.fillStyle = GC_TEINTE[q.s] || '#ccc'; g.beginPath(); g.arc(x, y, rv * .8, 0, Math.PI * 2); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(x - rv * .3, y - rv * .3, rv * .25, 0, Math.PI * 2); g.fill();
+      }
+    }
+    if (!gcVus.length) {
+      g.fillStyle = '#6a7480'; g.font = `800 ${Math.round(Rp * .11)}px Nunito, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(gcD && gcD.phase === 'jeu' ? 'Plateau vide' : 'Votre plateau', cx, cy);
+    }
+    // le joystick du doigt, ou le niveau à bulle quand on penche
+    if (gcMode === 'doigt' && gcDoigt) {
+      const a = gcDoigt.x0 - r0.left, b = gcDoigt.y0 - r0.top, R = Math.min(W, H) * .22;
+      g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 3; g.beginPath(); g.arc(a, b, R, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(gcDoigt.x - r0.left, gcDoigt.y - r0.top, R * .35, 0, Math.PI * 2); g.fill();
+    } else if (gcMode === 'penche') {
+      const bx = cx + gcJoy.x * Rp * .8, by = cy - gcJoy.y * Rp * .8;
+      g.strokeStyle = 'rgba(30,40,60,.35)'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, Rp * .12, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = 'rgba(255,210,26,.85)'; g.beginPath(); g.arc(bx, by, Rp * .07, 0, Math.PI * 2); g.fill();
+    }
+  }
+  $('#gc-go').onclick = () => envoyer({ t: 'lancer' });
+  $('#gc-menu').onclick = () => envoyer({ t: 'menu' });
 
   // ================= CAISSES À SAVON =================
   // Le téléphone est un volant : on le tourne comme un volant (ou on glisse le doigt sur le volant), FREIN pour ralentir.

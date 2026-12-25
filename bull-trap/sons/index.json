@@ -4,6 +4,17 @@
 "bip": 1,
 "boum": 2,
 "bravo": 3,
+"cafe.annonce": 1,
+"cafe.caisse": 1,
+"cafe.casse": 4,
+"cafe.charge": 2,
+"cafe.choc": 3,
+"cafe.ouaf": 4,
+"cafe.pigeons": 3,
+"cafe.rate": 1,
+"cafe.servi": 3,
+"cafe.tic": 1,
+"cafe.tinte": 4,
 "caisses.arrivee": 1,
 "caisses.bip": 1,
 "caisses.botte": 2,
@@ -84,6 +95,10 @@
 "bowling": [
 0.5,
 29.09091
+],
+"cafe": [
+0.5,
+23.41463
 ],
 "caisses": [
 0.5,

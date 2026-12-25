@@ -261,6 +261,24 @@ button.sec{background:#e3dccb;color:var(--ink);box-shadow:0 5px 0 #b7ae99;font-s
 #cr-mode{display:flex;gap:8px;justify-content:center}
 #cr-mode button{padding:6px 12px;font-size:13px;border-radius:14px;background:#ffffff40;color:#3a1a08;box-shadow:none}
 #cr-mode button.on{background:#2f5f9a;color:#fff}
+/* garçons de café */
+#gc-m{background:radial-gradient(circle at 50% 0,#e8564a,#b8262a 45%,#4a0e10);color:#fff}
+#gc-m .nom{color:#fff}
+#gc-m .score{color:#ffe7b0;font-size:26px}
+#gc-titre{margin:0;text-align:center;font-size:34px;line-height:1.05;color:#ffe7b0;text-shadow:0 3px 0 #4a0e10}
+#gc-m.vite #gc-titre{color:#fff;animation:soVite .5s infinite alternate}
+#gc-texte{margin:0;text-align:center;font-weight:800;font-size:15px;color:#ffe4dc;min-height:40px}
+#gc-cmd{background:#fffdf5;color:#3a1a10;border-radius:16px;padding:8px 12px;text-align:center;box-shadow:0 4px 0 #0004;border-left:10px solid var(--c,#e8433a)}
+#gc-cmd b{display:block;font:400 24px/1.1 'Lilita One',sans-serif;color:#b8262a}
+#gc-cmd span{display:block;font-weight:800;font-size:14px}
+#gc-cmd.pleine b{font-size:30px}
+#gc-modes{display:flex;gap:8px;justify-content:center}
+#gc-modes button{font-size:15px;padding:8px 12px;min-height:0}
+#gc-modes button.on{background:#ffe7b0;color:#4a0e10}
+#gc-zone{flex:1;min-height:0;position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+#gc-plateau{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#gc-m.off #gc-zone{opacity:.55}
+#gc-m.aie{animation:stAie .2s 5}
 /* caisses à savon */
 #cs-m{background:radial-gradient(circle at 50% 0,#8ac85a,#4a8a2a 45%,#1f4a14);color:#fff}
 #cs-m .nom{color:#fff}
@@ -891,6 +909,7 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
     <button class="soiree" data-choix="soiree"><span class="pile"><img alt="" src="vignettes/petites/soldes.webp"><img alt="" src="vignettes/petites/petanque.webp"><img alt="" src="vignettes/petites/encheres.webp"></span><b>MODE SOIRÉE</b><span>Plusieurs jeux d'affilée et un champion !</span></button>
     <h3>Courses et défis</h3>
     <div class="grille">
+      <button class="tuile" data-choix="cafe" aria-label="GARÇONS DE CAFÉ"><img alt="" src="vignettes/petites/cafe.webp" loading="lazy"><em>NOUVEAU</em><i class="etoile">★</i></button>
       <button class="tuile" data-choix="caisses" aria-label="CAISSES À SAVON"><img alt="" src="vignettes/petites/caisses.webp" loading="lazy"><em>NOUVEAU</em><i class="etoile">★</i></button>
       <button class="tuile" data-choix="rodeo" aria-label="RODÉO MÉCANIQUE"><img alt="" src="vignettes/petites/rodeo.webp" loading="lazy"><i class="etoile">★</i></button>
       <button class="tuile" data-choix="statues" aria-label="1, 2, 3… BOOMIX !"><img alt="" src="vignettes/petites/statues.webp" loading="lazy"><i class="etoile">★</i></button>
@@ -1165,6 +1184,15 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
   <button id="cr-attrape" disabled>RATTRAPER</button>
   <div class="modes"><button class="sec" id="cr-go">Lancer la partie</button><button class="sec" id="cr-menu">Menu</button></div>
 </section>
+<section id="gc-m" class="ecran">
+  <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="gc-pts"></div></div>
+  <h2 id="gc-titre">GARÇONS DE CAFÉ</h2>
+  <p id="gc-texte"></p>
+  <div id="gc-cmd"></div>
+  <div id="gc-modes"><button class="sec" id="gc-mpenche">Pencher le téléphone</button><button class="sec on" id="gc-mdoigt">Au doigt</button></div>
+  <div id="gc-zone" aria-label="Plateau"><canvas id="gc-plateau"></canvas></div>
+  <div class="modes"><button class="sec" id="gc-go">Lancer la partie</button><button class="sec" id="gc-menu">Menu</button></div>
+</section>
 <section id="cs-m" class="ecran">
   <div class="haut"><div class="pastille num">1</div><div class="nom"></div><div class="score" id="cs-rang"></div></div>
   <h2 id="cs-titre">CAISSES À SAVON</h2>
@@ -1232,7 +1260,7 @@ button.sec:active{box-shadow:0 0 0 2px #ffffff33,0 1px 0 #0006}
 <script src="perso-options.js?v=11"></script>
 <script src="boomix/lama.js?v=2"></script>
 <script>BoomixLama.creer(document.getElementById('logo-mini'));</script>
-<script src="manette.js?v=31"></script>
+<script src="manette.js?v=32"></script>
 <script>
 // L'intro de la manette : bienvenue, chargement (tac, tac…), BOUM ! puis le prénom.
 (() => {
